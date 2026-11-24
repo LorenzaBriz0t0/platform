@@ -179,11 +179,11 @@ def _build_controls(source: _SurfaceInput) -> list[ControlSurfaceType]:
     ]
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = ArgumentParser(description="Validate aircraft geometry and report projected dimensions.")
     parser.add_argument("geometry_file", type=Path)
     parser.add_argument("--json", action="store_true", help="print the normalized geometry and validation results")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     result = evaluate_geometry(args.geometry_file)
     if args.json:
