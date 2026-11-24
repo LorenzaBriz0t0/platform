@@ -4,6 +4,8 @@ from argparse import ArgumentParser
 from pathlib import Path
 
 from aircraft_platform.geometry.validate_geometry_repository import main as geometry_main
+from aircraft_platform.pipeline.evaluate import evaluate_case
+from aircraft_platform.solvers.avl.export import load_case
 from aircraft_platform.solvers.avl.reports import AvlError
 from aircraft_platform.solvers.avl.runner import evaluate_native
 
@@ -18,6 +20,10 @@ def main() -> None:
 
     native = commands.add_parser("native", help="evaluate MIT's native Bubble Dancer files")
     native.add_argument("--out", type=Path, required=True)
+
+    evaluate = commands.add_parser("evaluate", help="evaluate a platform flight case with AVL")
+    evaluate.add_argument("flightcase_file", type=Path)
+    evaluate.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     if args.command == "geometry":
@@ -25,7 +31,10 @@ def main() -> None:
         return
 
     try:
-        result = evaluate_native(args.out)
+        if args.command == "native":
+            result = evaluate_native(args.out)
+        else:
+            result = evaluate_case(load_case(args.flightcase_file), args.out)
     except (AvlError, OSError, ValueError) as error:
         parser.error(str(error))
     print(result.model_dump_json(indent=2))

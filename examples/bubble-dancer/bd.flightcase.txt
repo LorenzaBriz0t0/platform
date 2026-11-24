@@ -5,6 +5,7 @@
   "geometry_file": "bd.geom.txt",
   "mass_file": "bd.mass.txt",
   "bank_deg": 0.0,
+  "speed_m_s": 5.64806,
   "mach": 0.0,
   "air_density_kg_m3": 1.225,
   "gravity_m_s2": 9.81,
