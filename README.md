@@ -31,3 +31,11 @@ Choose a fresh output directory for each run. Each evaluation saves AVL's total-
 and stability reports, its eigenvalues, and a structured `evaluation.json`.
 The native command replays MIT's supplied input files. The evaluate command
 exports the platform's JSON inputs and uses the same trim targets.
+
+Use the three-point sweep to check that the evaluator preserves wing area
+and reproduces the standalone stock result at the center point.
+
+```sh
+docker compose exec -T avl python -m aircraft_platform sweep \
+  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-sweep
+```

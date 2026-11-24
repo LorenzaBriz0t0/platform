@@ -5,6 +5,7 @@ from pathlib import Path
 
 from aircraft_platform.geometry.validate_geometry_repository import main as geometry_main
 from aircraft_platform.pipeline.evaluate import evaluate_case
+from aircraft_platform.pipeline.study import print_summary, sweep
 from aircraft_platform.solvers.avl.export import load_case
 from aircraft_platform.solvers.avl.reports import AvlError
 from aircraft_platform.solvers.avl.runner import evaluate_native
@@ -24,6 +25,10 @@ def main() -> None:
     evaluate = commands.add_parser("evaluate", help="evaluate a platform flight case with AVL")
     evaluate.add_argument("flightcase_file", type=Path)
     evaluate.add_argument("--out", type=Path, required=True)
+
+    sweep_parser = commands.add_parser("sweep", help="compare the stock wing and two span variants")
+    sweep_parser.add_argument("flightcase_file", type=Path)
+    sweep_parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     if args.command == "geometry":
@@ -34,7 +39,11 @@ def main() -> None:
         if args.command == "native":
             result = evaluate_native(args.out)
         else:
-            result = evaluate_case(load_case(args.flightcase_file), args.out)
+            inputs = load_case(args.flightcase_file)
+            if args.command == "sweep":
+                print_summary(sweep(inputs, args.out), args.out)
+                return
+            result = evaluate_case(inputs, args.out)
     except (AvlError, OSError, ValueError) as error:
         parser.error(str(error))
     print(result.model_dump_json(indent=2))
