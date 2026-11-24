@@ -3,20 +3,18 @@ function output = check_stability(input_json)
 data = jsondecode(input_json);
 alpha = deg2rad(data.alpha_deg);
 baseline = data.coefficients(:);
-drag = baseline(1);
-lift = baseline(3);
 weight = data.mass_kg * data.gravity_m_s2;
 
-% Use the AVL trim coefficients to balance aerodynamic force and weight
-% in a steady descent. The fixed-CL AVL case speed can differ slightly.
-gamma = -atan2(drag, lift);
-speed = sqrt(2 * weight / (data.density_kg_m3 * data.area_m2 * hypot(lift, drag)));
+% Validate the same airspeed and attitude that AVL used for glide trim.
+speed = data.avl_airspeed_m_s;
+theta = deg2rad(data.pitch_deg);
+gamma = theta - alpha;
 aircraft = Aero.FixedWing("ReferenceArea", data.area_m2, ...
     "ReferenceLength", data.chord_m, "ReferenceSpan", data.span_m, ...
     "UnitSystem", "Metric", "AngleSystem", "Radians", "DegreesOfFreedom", "6DOF");
 
 state = Aero.FixedWing.State("Mass", data.mass_kg, "Airspeed", speed, ...
-    "Alpha", alpha, "Beta", 0, "Theta", alpha + gamma, "AngleSystem", "Radians");
+    "Alpha", alpha, "Beta", 0, "Theta", theta, "AngleSystem", "Radians");
 state.Environment = Aero.Aircraft.Environment("Density", data.density_kg_m3, ...
     "Gravity", data.gravity_m_s2);
 

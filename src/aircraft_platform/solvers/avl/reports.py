@@ -25,6 +25,14 @@ class TotalForces(BaseModel):
     alpha_deg: FiniteFloat
     beta_deg: FiniteFloat
     elevator_deg: FiniteFloat
+    side: FiniteFloat = 0.0
+
+
+class GlideTrim(BaseModel):
+    airspeed_m_s: PositiveFiniteFloat
+    flight_path_angle_deg: FiniteFloat
+    pitch_deg: FiniteFloat
+    force_residual_over_weight: FiniteFloat
 
 
 class StabilityDerivatives(BaseModel):
@@ -43,6 +51,7 @@ class CandidateEvaluation(BaseModel):
     derivatives: StabilityDerivatives
     eigenvalues: list[Eigenvalue]
     trim_residuals: dict[str, float]
+    glide_trim: GlideTrim | None = None
     stall_speed_status: str = "unevaluated"
 
     @computed_field
@@ -92,22 +101,27 @@ def read_eigenvalues(text: str, case_index: int) -> list[Eigenvalue]:
     return eigenvalues
 
 
+def read_total_forces(path: Path) -> TotalForces:
+    ft = path.read_text()
+    return TotalForces(
+        cl=report_value(ft, "CLtot"),
+        cd=report_value(ft, "CDtot"),
+        roll=report_value(ft, "Cltot"),
+        pitch=report_value(ft, "Cmtot"),
+        yaw=report_value(ft, "Cntot"),
+        alpha_deg=report_value(ft, "Alpha"),
+        beta_deg=report_value(ft, "Beta"),
+        elevator_deg=report_value(ft, "elevator"),
+        side=report_value(ft, "CYtot"),
+    )
+
+
 def read_evaluation(
     directory: Path, targets: dict[str, float], case_index: int = 1
 ) -> CandidateEvaluation:
     try:
-        ft = (directory / "forces.ft").read_text()
         st = (directory / "stability.st").read_text()
-        forces = TotalForces(
-            cl=report_value(ft, "CLtot"),
-            cd=report_value(ft, "CDtot"),
-            roll=report_value(ft, "Cltot"),
-            pitch=report_value(ft, "Cmtot"),
-            yaw=report_value(ft, "Cntot"),
-            alpha_deg=report_value(ft, "Alpha"),
-            beta_deg=report_value(ft, "Beta"),
-            elevator_deg=report_value(ft, "elevator"),
-        )
+        forces = read_total_forces(directory / "forces.ft")
         residuals = {
             name: getattr(forces, _TRIM_FIELDS[name]) - target for name, target in targets.items()
         }

@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+from collections.abc import Callable
 from importlib import import_module
 from math import isclose
 from pathlib import Path
@@ -10,8 +11,9 @@ from pathlib import Path
 from pydantic import BaseModel, Field, FiniteFloat, computed_field
 
 from aircraft_platform.domain.entities import Coordinates, PositiveFiniteFloat
-from aircraft_platform.pipeline.study import StudyResult
+from aircraft_platform.pipeline.study import StudyResult, Trial, rank_passing_trials
 from aircraft_platform.solvers.avl.reports import (
+    AvlError,
     CandidateEvaluation,
     Eigenvalue,
     StabilityDerivatives,
@@ -55,9 +57,26 @@ class ToolboxStability(BaseModel):
 class StabilityCheck(BaseModel):
     candidate: str
     directory: Path
-    avl_airspeed_m_s: PositiveFiniteFloat
-    avl_largest_real_eigenvalue: FiniteFloat
-    toolbox: ToolboxStability
+    avl_airspeed_m_s: PositiveFiniteFloat | None = None
+    avl_largest_real_eigenvalue: FiniteFloat | None = None
+    lift_to_drag: FiniteFloat | None = None
+    toolbox: ToolboxStability | None = None
+    error: str | None = None
+
+    @computed_field
+    @property
+    def passed(self) -> bool:
+        return (
+            self.toolbox is not None
+            and self.toolbox.static_stability_passed
+            and self.toolbox.dynamic_stability_passed
+        )
+
+
+class StabilitySelection(BaseModel):
+    stock: StabilityCheck | None = None
+    checks: list[StabilityCheck]
+    winner: StabilityCheck | None = None
 
 
 def read_toolbox_input(directory: Path) -> dict:
@@ -98,6 +117,7 @@ def read_toolbox_input(directory: Path) -> dict:
         "density_kg_m3": report_value(run, "density"),
         "gravity_m_s2": report_value(run, "grav.acc."),
         "avl_airspeed_m_s": report_value(run, "velocity"),
+        "pitch_deg": report_value(run, "elevation"),
         "alpha_deg": report_value(ft, "Alpha"),
         "coefficients": [report_value(ft, field) for field in totals],
         "angle_derivatives": [[report_value(st, coefficient + axis) for axis in "ab"] for coefficient in coefficients],
@@ -120,44 +140,67 @@ def _engine_module(matlab_root: Path | None):
         raise MatlabError("MATLAB Engine is unavailable; run this command on the host with --matlab-root") from error
 
 
-def _candidates(directory: Path) -> list[tuple[str, Path]]:
+def confirm_ranked_trials(
+    study: StudyResult, directory: Path, check: Callable[[str, Path], StabilityCheck]
+) -> StabilitySelection:
+    stock = check("stock", directory / study.baseline.directory.name)
+    checks = []
+    for trial in rank_passing_trials(study.trials):
+        path = directory / trial.directory.name
+        result = stock if path == stock.directory else check(trial.directory.name, path)
+        checks.append(result)
+        if result.passed:
+            return StabilitySelection(stock=stock, checks=checks, winner=result)
+    return StabilitySelection(stock=stock, checks=checks)
+
+
+def check_candidates(directory: Path, matlab_root: Path | None = None) -> StabilitySelection:
     comparison = directory / "comparison.json"
-    if not comparison.is_file():
-        return [("candidate", directory)]
-    study = StudyResult.model_validate_json(comparison.read_text())
-    candidates = [("stock", directory / study.baseline.directory.name)]
-    if study.best is not None and study.best.directory != study.baseline.directory:
-        candidates.append(("best", directory / study.best.directory.name))
-    return candidates
-
-
-def check_candidates(directory: Path, matlab_root: Path | None = None) -> list[StabilityCheck]:
-    candidates = []
-    for name, path in _candidates(directory):
-        data = read_toolbox_input(path)
-        avl = CandidateEvaluation.model_validate_json((path / "evaluation.json").read_text())
-        candidates.append((name, path, data, avl))
+    study = StudyResult.model_validate_json(comparison.read_text()) if comparison.is_file() else None
+    baseline = study.baseline.evaluation if study is not None else CandidateEvaluation.model_validate_json(
+        (directory / "evaluation.json").read_text()
+    )
+    if baseline is None or baseline.glide_trim is None:
+        raise MatlabError("rerun the case or study to generate a balanced glide at the configured airspeed")
 
     engine = _engine_module(matlab_root)
     try:
         session = engine.start_matlab("-nodesktop -nosplash")
         try:
             session.addpath(str(Path(__file__).resolve().parent), nargout=0)
-            checks = [
-                StabilityCheck(
-                    candidate=name,
-                    directory=path,
-                    avl_airspeed_m_s=data["avl_airspeed_m_s"],
-                    avl_largest_real_eigenvalue=avl.largest_real_eigenvalue,
-                    toolbox=ToolboxStability.model_validate_json(session.check_stability(json.dumps(data))),
+
+            def check(name: str, path: Path) -> StabilityCheck:
+                result = StabilityCheck(candidate=name, directory=path)
+                try:
+                    avl = CandidateEvaluation.model_validate_json((path / "evaluation.json").read_text())
+                    data = read_toolbox_input(path)
+                    if avl.glide_trim is None or not (
+                        isclose(data["avl_airspeed_m_s"], avl.glide_trim.airspeed_m_s)
+                        and isclose(data["pitch_deg"], avl.glide_trim.pitch_deg, abs_tol=1e-8)
+                    ):
+                        raise MatlabError("AVL inputs do not match the saved balanced glide")
+                    result.avl_airspeed_m_s = avl.glide_trim.airspeed_m_s
+                    result.avl_largest_real_eigenvalue = avl.largest_real_eigenvalue
+                    result.lift_to_drag = avl.lift_to_drag
+                    result.toolbox = ToolboxStability.model_validate_json(
+                        session.check_stability(json.dumps(data))
+                    )
+                except (AvlError, MatlabError, OSError, ValueError, engine.MatlabExecutionError) as error:
+                    result.error = str(error)
+                return result
+
+            if study is None:
+                result = check("candidate", directory)
+                passed_avl = baseline.static_stability_passed and baseline.dynamic_stability_passed
+                selection = StabilitySelection(
+                    checks=[result], winner=result if passed_avl and result.passed else None
                 )
-                for name, path, data, avl in candidates
-            ]
+            else:
+                selection = confirm_ranked_trials(study, directory, check)
         finally:
             session.quit()
     except (engine.EngineError, engine.MatlabExecutionError) as error:
         raise MatlabError(f"MATLAB stability check failed: {error}") from error
 
-    report = [check.model_dump(mode="json") for check in checks]
-    (directory / "matlab-stability.json").write_text(json.dumps(report, indent=2) + "\n")
-    return checks
+    (directory / "matlab-stability.json").write_text(selection.model_dump_json(indent=2) + "\n")
+    return selection

@@ -230,7 +230,7 @@ def _mass_text(inputs: EvaluationInput, mass: MassProperties) -> str:
     ])
 
 
-def _run_text(inputs: EvaluationInput) -> str:
+def write_avl_run(inputs: EvaluationInput, directory: Path, lift_target: float, pitch_deg: float = 0.0) -> None:
     flight, reference = inputs.flight, inputs.reference
     rates = flight.angular_rates_rad_s
     denominator = 2 * flight.speed_m_s
@@ -243,17 +243,18 @@ def _run_text(inputs: EvaluationInput) -> str:
     lines = [" ---------------------------------------------", " Run case  1:   " + flight.case_id, ""]
     for constraint in flight.trim_constraints:
         label = labels[constraint.target_coefficient]
-        lines.append(f" {constraint.variable:<13} ->  {label:<12} = {constraint.target_value:.12g}")
+        target = lift_target if constraint.target_coefficient == "CL" else constraint.target_value
+        lines.append(f" {constraint.variable:<13} ->  {label:<12} = {target:.12g}")
     lines.extend(f" {name:<13} ->  {name:<12} = {value:.12g}" for name, value in normalized.items())
     lines.append("")
     parameters = {
-        "alpha": 0.0, "beta": 0.0, **normalized, "CL": flight.targets["CL"],
-        "CDo": flight.profile_drag_coefficient, "bank": flight.bank_deg, "elevation": 0.0,
+        "alpha": 0.0, "beta": 0.0, **normalized, "CL": lift_target,
+        "CDo": flight.profile_drag_coefficient, "bank": flight.bank_deg, "elevation": pitch_deg,
         "Mach": flight.mach, "velocity": flight.speed_m_s, "density": flight.air_density_kg_m3,
         "grav.acc.": flight.gravity_m_s2,
     }
     lines.extend(f" {name:<9} = {value:.12g}" for name, value in parameters.items())
-    return "\n".join(lines) + "\n\n"
+    (directory / "aircraft.run").write_text("\n".join(lines) + "\n\n")
 
 
 def write_avl_inputs(inputs: EvaluationInput, directory: Path) -> None:
@@ -263,4 +264,4 @@ def write_avl_inputs(inputs: EvaluationInput, directory: Path) -> None:
     directory.mkdir(parents=True)
     (directory / "aircraft.avl").write_text(_geometry_text(inputs, mass, directory))
     (directory / "aircraft.mass").write_text(_mass_text(inputs, mass))
-    (directory / "aircraft.run").write_text(_run_text(inputs))
+    write_avl_run(inputs, directory, inputs.flight.targets["CL"])

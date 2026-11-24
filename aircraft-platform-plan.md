@@ -575,7 +575,7 @@ Start with a small number of variables and progressively increase the dimensiona
 
 Initial objective:
 
-**Maximize trimmed lift-to-drag ratio at a specified glide speed.** Rank candidates that satisfy the configured trim and stability checks by AVL's `CLtot / CDtot`.
+**Maximize trimmed lift-to-drag ratio at a specified glide speed.** Solve for steady unpowered glide at that speed, including force balance and moment trim. Rank only candidates that satisfy the configured AVL trim and stability checks by AVL's `CLtot / CDtot`.
 
 \[
 \max \frac{L}{D}
@@ -678,7 +678,7 @@ Use the same candidate evaluator for the baseline, evaluator checks, and optimiz
 
 Use a three-point wingspan sweep to verify that the evaluator preserves wing area, re-trims each candidate, and reproduces the stock result at the center point.
 
-For the first optimization study, use SciPy differential evolution over bounded span and taper multipliers. Seed the initial population with the unmodified Bubble Dancer at `(1.0, 1.0)` and sample the remaining population within the bounds. Derive section chords to preserve the stock wing area. Use common airspeed and density and hold mass, center of gravity, and inertia fixed for the initial geometry study. Re-trim and assess every candidate in AVL. Report the best candidate that passes the configured checks, its change in lift-to-drag ratio from stock, and the number of evaluations. Report explicitly when the search finds no passing candidate or finds no improvement over stock.
+For the first optimization study, use SciPy differential evolution over bounded span and taper multipliers. Seed the initial population with the unmodified Bubble Dancer at `(1.0, 1.0)` and sample the remaining population within the bounds. Derive section chords to preserve the stock wing area. Use common airspeed and density and hold mass, center of gravity, and inertia fixed for the initial geometry study. Re-trim and assess every candidate in AVL. Pass the AVL shortlist to Aerospace Toolbox on the host and check it in descending lift-to-drag ratio at the same speed and pitch attitude. Declare the first candidate that passes both solver checks as the winner. If the shortlist is exhausted, report that the study found no winner. Report the change in lift-to-drag ratio from stock and the number of evaluations.
 
 The optimization engine must support:
 

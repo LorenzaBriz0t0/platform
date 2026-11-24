@@ -15,20 +15,23 @@ def bundled_samples() -> Path:
     return Path(path)
 
 
-def run_avl(directory: Path, stem: str, *, apply_mass: bool = False) -> None:
+def run_avl(directory: Path, stem: str, *, apply_mass: bool = False, trim_report: str | None = None) -> None:
     commands = [f"LOAD {stem}.avl", f"MASS {stem}.mass", f"CASE {stem}.run"]
     if apply_mass:
         commands.extend(["MSET", "1"])
-    commands.extend([
-        "OPER", "1", "X", "FT", "forces.ft", "ST", "stability.st", "",
-        "MODE", "1", "N", "W", "modes.eig", "", "QUIT", "",
-    ])
+    commands.extend(["OPER", "1", "X", "FT", trim_report or "forces.ft"])
+    if trim_report is None:
+        commands.extend(["ST", "stability.st", "", "MODE", "1", "N", "W", "modes.eig", ""])
+    else:
+        commands.append("")
+    commands.extend(["QUIT", ""])
 
     argv = [os.environ.get("AVL_BIN", "avl")]
     if shutil.which("xvfb-run"):
         argv = ["xvfb-run", "-a", *argv]
 
-    stdout_path, stderr_path = directory / "avl.stdout", directory / "avl.stderr"
+    name = Path(trim_report).stem if trim_report else "avl"
+    stdout_path, stderr_path = directory / f"{name}.stdout", directory / f"{name}.stderr"
     try:
         with stdout_path.open("w") as stdout, stderr_path.open("w") as stderr:
             process = subprocess.run(

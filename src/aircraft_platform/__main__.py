@@ -27,6 +27,7 @@ def main() -> None:
     evaluate = commands.add_parser("evaluate", help="evaluate a platform flight case with AVL")
     evaluate.add_argument("flightcase_file", type=Path)
     evaluate.add_argument("--out", type=Path, required=True)
+    evaluate.add_argument("--replay-trim", action="store_true", help="replay the input coefficient targets for comparison")
 
     sweep_parser = commands.add_parser("sweep", help="compare the stock wing and two span variants")
     sweep_parser.add_argument("flightcase_file", type=Path)
@@ -51,17 +52,24 @@ def main() -> None:
 
     try:
         if args.command == "matlab-stability":
-            checks = check_candidates(args.run_directory, args.matlab_root)
+            selection = check_candidates(args.run_directory, args.matlab_root)
+            checks = selection.checks
+            if selection.stock is not None and selection.stock not in checks:
+                checks = [selection.stock, *checks]
             for check in checks:
                 result = check.toolbox
+                if result is None:
+                    print(f"{check.candidate}: check failed: {check.error}")
+                    continue
                 print(
                     f"{check.candidate}: trim={result.trim_passed}, static={result.static_stability_passed}, "
                     f"dynamic={result.dynamic_stability_passed}, max Re(λ)={result.largest_real_eigenvalue:.5f} 1/s"
                 )
             print(args.run_directory / "matlab-stability.json")
-            if any(not (check.toolbox.static_stability_passed and check.toolbox.dynamic_stability_passed)
-                   for check in checks):
+            if selection.winner is None:
+                print("No candidate passed the final stability checks.")
                 raise SystemExit(1)
+            print(f"Confirmed winner: {selection.winner.candidate} | L/D: {selection.winner.lift_to_drag:.3f}")
             return
         if args.command == "native":
             result = evaluate_native(args.out)
@@ -79,7 +87,7 @@ def main() -> None:
                 )
                 print_summary(optimize(inputs, args.out, settings), args.out)
                 return
-            result = evaluate_case(inputs, args.out)
+            result = evaluate_case(inputs, args.out, replay_trim=args.replay_trim)
     except (AvlError, MatlabError, OSError, ValueError) as error:
         parser.error(str(error))
     print(result.model_dump_json(indent=2))

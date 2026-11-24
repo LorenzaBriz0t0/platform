@@ -99,6 +99,10 @@ def _lift_to_drag(trial: Trial) -> float:
     return trial.evaluation.lift_to_drag if trial.evaluation is not None else float("-inf")
 
 
+def rank_passing_trials(trials: list[Trial]) -> list[Trial]:
+    return sorted((trial for trial in trials if trial.passed), key=_lift_to_drag, reverse=True)
+
+
 def compare_trials(
     baseline: Trial,
     trials: list[Trial],
@@ -111,7 +115,7 @@ def compare_trials(
         for trial in trials:
             if trial.evaluation is not None:
                 trial.lift_to_drag_change = trial.evaluation.lift_to_drag - baseline.evaluation.lift_to_drag
-    best = max((trial for trial in trials if trial.passed), key=_lift_to_drag, default=None)
+    best = next(iter(rank_passing_trials(trials)), None)
     result = StudyResult(baseline=baseline, best=best, trials=trials, settings=settings, stop_reason=stop_reason)
     (directory / "comparison.json").write_text(result.model_dump_json(indent=2) + "\n")
     return result
@@ -135,7 +139,7 @@ def print_summary(study: StudyResult, directory: Path) -> None:
         print("No candidate passed trim and the stability checks.")
     elif study.best.evaluation is not None:
         best = study.best
-        print(f"Best L/D: {best.evaluation.lift_to_drag:.3f} at span {best.span_m:.3f} m")
+        print(f"Best AVL L/D (pending MATLAB): {best.evaluation.lift_to_drag:.3f} at span {best.span_m:.3f} m")
         print(f"Span factor: {best.span_factor:.4f} | Taper factor: {best.taper_factor:.4f}")
         if study.lift_to_drag_change is not None:
             print(f"Change from stock: {study.lift_to_drag_change:+.3f}")

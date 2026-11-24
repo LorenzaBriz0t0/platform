@@ -1,4 +1,5 @@
 import os
+from math import hypot
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
@@ -18,7 +19,7 @@ class AvlEvaluationTests(TestCase):
     def test_exported_bubble_dancer_matches_the_native_run(self):
         with TemporaryDirectory() as directory:
             native = evaluate_native(Path(directory) / "native")
-            exported = evaluate_case(load_case(CASE), Path(directory) / "exported")
+            exported = evaluate_case(load_case(CASE), Path(directory) / "exported", replay_trim=True)
 
         for coefficient in ("cl", "cd", "pitch"):
             self.assertAlmostEqual(
@@ -35,9 +36,15 @@ class AvlEvaluationTests(TestCase):
 
         self.assertEqual([trial.span_factor for trial in study.trials], [0.95, 1.0, 1.05])
         self.assertEqual(study.baseline.evaluation, stock)
+        dynamic_pressure = 0.5 * inputs.flight.air_density_kg_m3 * inputs.flight.speed_m_s**2
+        weight = inputs.aircraft.mass_properties.mass_kg * inputs.flight.gravity_m_s2
         for trial in study.trials:
             self.assertIsNotNone(trial.evaluation)
             self.assertAlmostEqual(trial.wing_area_m2, study.baseline.wing_area_m2)
+            result = trial.evaluation
+            self.assertEqual(result.glide_trim.airspeed_m_s, inputs.flight.speed_m_s)
+            force = dynamic_pressure * inputs.reference.area_m2 * hypot(result.forces.cl, result.forces.cd)
+            self.assertAlmostEqual(force / weight, 1.0, delta=1e-4)
 
     def test_optimization_seeds_stock_and_ranks_passing_models_by_lift_to_drag(self):
         inputs = load_case(CASE)
