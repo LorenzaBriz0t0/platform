@@ -1,0 +1,15 @@
+services:
+  avl:
+    build: .
+    volumes:
+      - .:/workspace
+      - avl_cache:/opt/avl-cache
+    healthcheck:
+      test: ["CMD", "test", "-x", "/opt/avl-cache/3.52/bin/avl"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5m
+
+volumes:
+  avl_cache:
