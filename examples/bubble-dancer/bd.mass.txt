@@ -1,0 +1,17 @@
+{
+  "aircraft_id": "bd",
+  "source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.run",
+  "source_case": "Saved zero-bank case, aggregate mass properties",
+  "component_mass_source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.mass",
+  "mass_kg": 0.9195,
+  "center_of_gravity_xyz_m": [0.08636, 0.0, 0.0127],
+  "inertia_reference": "Center of gravity, with axes parallel to the geometry frame",
+  "avl_moments_and_products_of_inertia_kg_m2": {
+    "Ixx": 0.205156,
+    "Iyy": 0.0775783,
+    "Izz": 0.279039,
+    "Ixy": 0.0,
+    "Ixz": -0.00170174,
+    "Iyz": 0.0
+  }
+}

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aircraft-platform"
+version = "0.1.0"
+description = "Educational aircraft geometry and flight analysis platform"
+requires-python = "==3.13.*"
+dependencies = ["pydantic>=2,<3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

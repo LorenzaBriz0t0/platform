@@ -1,0 +1,57 @@
+{
+  "aircraft_id": "bd",
+  "name": "Bubble Dancer RES",
+  "source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.avl",
+  "profile_source_directory": "https://web.mit.edu/drela/Public/web/avl/runs/",
+  "frame": {
+    "origin": "Main wing root leading edge at the centerline",
+    "positive_x": "aft",
+    "positive_y": "right",
+    "positive_z": "up"
+  },
+  "published_avl_reference": {
+    "area_m2": 0.64516,
+    "chord_m": 0.254,
+    "span_m": 2.96164
+  },
+  "bodies": [
+    {
+      "name": "fuselage_pod",
+      "profile_file": "fuseBD.dat",
+      "translation_xyz_m": [-0.3175, 0.0, -0.03556]
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "wing",
+      "mirror_about_centerline": true,
+      "sections": [
+        {"leading_edge_xyz_m": [0.0, 0.0, 0.0], "chord_m": 0.2667, "incidence_deg": 1.4, "airfoil_file": "ag35.dat"},
+        {"leading_edge_xyz_m": [0.004064, 0.4572, 0.0], "chord_m": 0.254, "incidence_deg": 1.4, "airfoil_file": "ag35.dat"},
+        {"leading_edge_xyz_m": [0.023114, 1.058164, 0.10795], "chord_m": 0.2032, "incidence_deg": 0.4, "airfoil_file": "ag36.dat"},
+        {"leading_edge_xyz_m": [0.0411988, 1.41605, 0.238252], "chord_m": 0.1397, "incidence_deg": 0.4, "airfoil_file": "ag37.dat"},
+        {"leading_edge_xyz_m": [0.062484, 1.464056, 0.2556256], "chord_m": 0.11176, "incidence_deg": 0.4, "airfoil_file": "ag37.dat"},
+        {"leading_edge_xyz_m": [0.086614, 1.48082, 0.26416], "chord_m": 0.085725, "incidence_deg": 0.4, "airfoil_file": "ag37.dat"}
+      ]
+    },
+    {
+      "name": "horizontal_tail",
+      "mirror_about_centerline": true,
+      "controls": [{"name": "elevator", "hinge_chord_fraction": 0.0, "first_section": 0, "last_section": 1}],
+      "sections": [
+        {"leading_edge_xyz_m": [0.9652, 0.0, 0.034925], "chord_m": 0.1397, "incidence_deg": 0.0},
+        {"leading_edge_xyz_m": [1.01219, 0.3048, 0.034925], "chord_m": 0.0762, "incidence_deg": 0.0}
+      ]
+    },
+    {
+      "name": "vertical_tail",
+      "mirror_about_centerline": false,
+      "controls": [{"name": "rudder", "hinge_chord_fraction": 0.4, "first_section": 0, "last_section": 2}],
+      "sections": [
+        {"leading_edge_xyz_m": [1.1303, 0.0, -0.0889], "chord_m": 0.127, "incidence_deg": 0.0},
+        {"leading_edge_xyz_m": [1.10998, 0.0, 0.0], "chord_m": 0.1778, "incidence_deg": 0.0},
+        {"leading_edge_xyz_m": [1.15062, 0.0, 0.2667], "chord_m": 0.0762, "incidence_deg": 0.0}
+      ]
+    }
+  ]
+}

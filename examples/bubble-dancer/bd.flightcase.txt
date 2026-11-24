@@ -1,0 +1,19 @@
+{
+  "aircraft_id": "bd",
+  "case_id": "zero_bank",
+  "source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.run",
+  "geometry_file": "bd.geom.txt",
+  "mass_file": "bd.mass.txt",
+  "bank_deg": 0.0,
+  "mach": 0.0,
+  "air_density_kg_m3": 1.225,
+  "gravity_m_s2": 9.81,
+  "profile_drag_coefficient": 0.017,
+  "angular_rates_rad_s": {"roll": 0.0, "pitch": 0.0, "yaw": 0.0},
+  "trim_constraints": [
+    {"variable": "alpha", "target_coefficient": "CL", "target_value": 0.7},
+    {"variable": "beta", "target_coefficient": "Cl", "target_value": 0.0},
+    {"variable": "elevator", "target_coefficient": "Cm", "target_value": 0.0},
+    {"variable": "rudder", "target_coefficient": "Cn", "target_value": 0.0}
+  ]
+}

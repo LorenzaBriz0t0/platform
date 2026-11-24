@@ -1,0 +1,53 @@
+# Bubble Dancer RES | zero_bank
+# Illustrative output assembled from three shortened AVL report layouts.
+# Reference dimensions and trim targets come from the published sample.
+# Aerodynamic results, control deflections, and strip rows are synthetic.
+# Geometry lengths are in inches and areas are in square inches, as in bd.avl.
+# Sources:
+# https://web.mit.edu/drela/Public/web/avl/runs/bd.avl
+# https://web.mit.edu/drela/Public/web/avl/runs/bd.run
+# https://web.mit.edu/drela/Public/web/avl/AVL_User_Primer.pdf
+
+FT | Total forces
+---------------------------------------------------------------------
+Configuration: Bubble Dancer RES
+Run case: 0 deg. bank
+
+Sref = 1000.0000    Cref = 10.0000    Bref = 116.6000
+Xref =    3.4000    Yref =  0.0000    Zref =   0.5000
+Alpha =   2.6900    Beta =  0.0000    Mach =   0.0000
+
+CLtot =  0.70000    CDtot =  0.03050    CYtot =  0.00000
+Cltot =  0.00000    Cmtot =  0.00000    Cntot =  0.00000
+CDvis =  0.01700    CDind =  0.01350
+
+elevator = -1.20 deg
+rudder   =  0.00 deg
+
+ST | Selected stability-axis derivatives
+---------------------------------------------------------------------
+# Alpha and beta derivatives are per radian. Rate derivatives use
+# normalized rates; q is scaled by Cref/(2V), p and r by Bref/(2V).
+# Control derivatives in this example are per degree; d1 is elevator.
+
+                   alpha                 beta
+lift               CLa =   5.120000      CLb =   0.000000
+side force         CYa =   0.000000      CYb =  -0.260000
+roll moment        Cla =   0.000000      Clb =  -0.120000
+pitch moment       Cma =  -0.680000      Cmb =   0.000000
+yaw moment         Cna =   0.000000      Cnb =   0.085000
+
+                   normalized rate       elevator
+lift               CLq =   7.800000      CLd1 =  0.006000
+pitch moment       Cmq = -13.400000      Cmd1 = -0.014000
+
+FS | Selected strip forces
+---------------------------------------------------------------------
+Surface: WING (right half)
+# Yle is the spanwise leading-edge coordinate of the strip.
+# cl is local lift coefficient. Only three example rows are shown.
+
+  j       Yle       Chord        cl
+  1     1.200     10.4670    0.7600
+ 15    32.000      8.8170    0.7250
+ 29    57.800      4.1520    0.3800
