@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
 from aircraft_platform.pipeline.evaluate import evaluate_case
-from aircraft_platform.pipeline.study import sweep
+from aircraft_platform.pipeline.optimize import optimize
+from aircraft_platform.pipeline.study import SearchSettings, sweep
 from aircraft_platform.solvers.avl.export import load_case
 from aircraft_platform.solvers.avl.runner import evaluate_native
 
@@ -37,3 +38,16 @@ class AvlEvaluationTests(TestCase):
         for trial in study.trials:
             self.assertIsNotNone(trial.evaluation)
             self.assertAlmostEqual(trial.wing_area_m2, study.baseline.wing_area_m2)
+
+    def test_optimization_seeds_stock_and_ranks_passing_models_by_lift_to_drag(self):
+        inputs = load_case(CASE)
+        with TemporaryDirectory() as directory:
+            study = optimize(inputs, Path(directory) / "search", SearchSettings(generations=1))
+
+        self.assertEqual(study.trials[0], study.baseline)
+        self.assertEqual((study.baseline.span_factor, study.baseline.taper_factor), (1.0, 1.0))
+        self.assertGreater(len(study.trials), 3)
+        self.assertLessEqual(len(study.trials), 20)
+        passing_scores = [trial.evaluation.lift_to_drag for trial in study.trials if trial.passed]
+        self.assertEqual(study.best.evaluation.lift_to_drag, max(passing_scores))
+        self.assertTrue(all(abs(trial.wing_area_m2 - study.baseline.wing_area_m2) < 1e-12 for trial in study.trials))

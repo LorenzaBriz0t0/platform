@@ -5,7 +5,8 @@ from pathlib import Path
 
 from aircraft_platform.geometry.validate_geometry_repository import main as geometry_main
 from aircraft_platform.pipeline.evaluate import evaluate_case
-from aircraft_platform.pipeline.study import print_summary, sweep
+from aircraft_platform.pipeline.optimize import optimize
+from aircraft_platform.pipeline.study import SearchSettings, print_summary, sweep
 from aircraft_platform.solvers.avl.export import load_case
 from aircraft_platform.solvers.avl.reports import AvlError
 from aircraft_platform.solvers.avl.runner import evaluate_native
@@ -29,6 +30,14 @@ def main() -> None:
     sweep_parser = commands.add_parser("sweep", help="compare the stock wing and two span variants")
     sweep_parser.add_argument("flightcase_file", type=Path)
     sweep_parser.add_argument("--out", type=Path, required=True)
+
+    optimization = commands.add_parser("optimize", help="maximize trimmed L/D with the stock wing as a seed")
+    optimization.add_argument("flightcase_file", type=Path)
+    optimization.add_argument("--out", type=Path, required=True)
+    optimization.add_argument("--span-bounds", nargs=2, type=float, metavar="FACTOR", default=(0.9, 1.1))
+    optimization.add_argument("--taper-bounds", nargs=2, type=float, metavar="FACTOR", default=(0.8, 1.2))
+    optimization.add_argument("--generations", type=int, default=8)
+    optimization.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     if args.command == "geometry":
@@ -42,6 +51,15 @@ def main() -> None:
             inputs = load_case(args.flightcase_file)
             if args.command == "sweep":
                 print_summary(sweep(inputs, args.out), args.out)
+                return
+            if args.command == "optimize":
+                settings = SearchSettings(
+                    span_bounds=args.span_bounds,
+                    taper_bounds=args.taper_bounds,
+                    generations=args.generations,
+                    seed=args.seed,
+                )
+                print_summary(optimize(inputs, args.out, settings), args.out)
                 return
             result = evaluate_case(inputs, args.out)
     except (AvlError, OSError, ValueError) as error:

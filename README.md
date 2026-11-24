@@ -39,3 +39,22 @@ and reproduces the standalone stock result at the center point.
 docker compose exec -T avl python -m aircraft_platform sweep \
   examples/bubble-dancer/bd.flightcase.txt --out runs/bd-sweep
 ```
+
+## Optimize trimmed lift-to-drag ratio
+
+```sh
+docker compose exec -T avl python -m aircraft_platform optimize \
+  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-optimization
+```
+
+Differential evolution starts with the stock Bubble Dancer and searches span
+and taper factors. The defaults are 0.90–1.10 for span, 0.80–1.20 for taper,
+eight generations, and random seed 42. Use `--span-bounds`, `--taper-bounds`,
+`--generations`, and `--seed` to change them.
+
+The study holds the projected wing area, mass, CG, inertia, flight speed,
+density, and profile-drag input fixed. Every candidate runs in AVL and is
+re-trimmed. The reported winner has the highest trimmed L/D among the candidates
+that meet the static and dynamic stability checks. Stall speed remains
+unevaluated because the sample provides no applicable maximum lift coefficient.
+`comparison.json` records each trial, the baseline, and the best passing result.
