@@ -11,3 +11,6 @@ dependencies = ["pydantic>=2,<3", "scipy>=1.15,<2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"aircraft_platform.solvers.matlab" = ["*.m"]

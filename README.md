@@ -58,3 +58,25 @@ re-trimmed. The reported winner has the highest trimmed L/D among the candidates
 that meet the static and dynamic stability checks. Stall speed remains
 unevaluated because the sample provides no applicable maximum lift coefficient.
 `comparison.json` records each trial, the baseline, and the best passing result.
+
+## Check stability in MATLAB
+
+Run this command **on the host** with Python 3.13 and MATLAB R2026a or newer
+with Aerospace Toolbox. It checks the stock and best result from a study,
+or a single directory produced by `evaluate`.
+
+```sh
+PYTHONPATH=src venv/bin/python -m aircraft_platform matlab-stability \
+  runs/bd-optimization --matlab-root /Applications/MATLAB_R2026b.app
+```
+
+The command saves `matlab-stability.json` alongside the AVL results. It uses the
+AVL trim coefficients and derivatives to construct an `Aero.FixedWing` model.
+It checks force and moment balance, the static restoring derivatives in pitch,
+roll and yaw, and the eight rigid-body eigenvalues. The MATLAB model balances
+weight against lift and drag in a steady descent, so its trim airspeed can
+differ from the original fixed-`CL` AVL case. Both speeds are recorded.
+
+The dynamic check perturbs Aerospace Toolbox's `nonlinearDynamics` to obtain
+the state matrix. It runs with Aerospace Toolbox and base MATLAB. The controls
+are held at trim and the model uses the same AVL aerodynamic data.

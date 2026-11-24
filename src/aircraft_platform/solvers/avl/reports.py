@@ -71,7 +71,7 @@ def _number(token: str) -> float:
     return float(token.replace("D", "E").replace("d", "e"))
 
 
-def _value(text: str, label: str) -> float:
+def report_value(text: str, label: str) -> float:
     match = re.search(rf"(?<!\w){re.escape(label)}\s*=\s*({_NUMBER})(?![\w.])", text)
     if match is None:
         raise AvlError(f"AVL report is missing {label}")
@@ -99,14 +99,14 @@ def read_evaluation(
         ft = (directory / "forces.ft").read_text()
         st = (directory / "stability.st").read_text()
         forces = TotalForces(
-            cl=_value(ft, "CLtot"),
-            cd=_value(ft, "CDtot"),
-            roll=_value(ft, "Cltot"),
-            pitch=_value(ft, "Cmtot"),
-            yaw=_value(ft, "Cntot"),
-            alpha_deg=_value(ft, "Alpha"),
-            beta_deg=_value(ft, "Beta"),
-            elevator_deg=_value(ft, "elevator"),
+            cl=report_value(ft, "CLtot"),
+            cd=report_value(ft, "CDtot"),
+            roll=report_value(ft, "Cltot"),
+            pitch=report_value(ft, "Cmtot"),
+            yaw=report_value(ft, "Cntot"),
+            alpha_deg=report_value(ft, "Alpha"),
+            beta_deg=report_value(ft, "Beta"),
+            elevator_deg=report_value(ft, "elevator"),
         )
         residuals = {
             name: getattr(forces, _TRIM_FIELDS[name]) - target for name, target in targets.items()
@@ -117,9 +117,9 @@ def read_evaluation(
         return CandidateEvaluation(
             forces=forces,
             derivatives=StabilityDerivatives(
-                cm_alpha=_value(st, "Cma"),
-                cl_beta=_value(st, "Clb"),
-                cn_beta=_value(st, "Cnb"),
+                cm_alpha=report_value(st, "Cma"),
+                cl_beta=report_value(st, "Clb"),
+                cn_beta=report_value(st, "Cnb"),
             ),
             eigenvalues=read_eigenvalues((directory / "modes.eig").read_text(), case_index),
             trim_residuals=residuals,

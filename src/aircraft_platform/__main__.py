@@ -10,6 +10,7 @@ from aircraft_platform.pipeline.study import SearchSettings, print_summary, swee
 from aircraft_platform.solvers.avl.export import load_case
 from aircraft_platform.solvers.avl.reports import AvlError
 from aircraft_platform.solvers.avl.runner import evaluate_native
+from aircraft_platform.solvers.matlab.stability import MatlabError, check_candidates
 
 
 def main() -> None:
@@ -38,6 +39,10 @@ def main() -> None:
     optimization.add_argument("--taper-bounds", nargs=2, type=float, metavar="FACTOR", default=(0.8, 1.2))
     optimization.add_argument("--generations", type=int, default=8)
     optimization.add_argument("--seed", type=int, default=42)
+
+    matlab = commands.add_parser("matlab-stability", help="check AVL results with Aerospace Toolbox on the host")
+    matlab.add_argument("run_directory", type=Path)
+    matlab.add_argument("--matlab-root", type=Path)
     args = parser.parse_args()
 
     if args.command == "geometry":
@@ -45,6 +50,19 @@ def main() -> None:
         return
 
     try:
+        if args.command == "matlab-stability":
+            checks = check_candidates(args.run_directory, args.matlab_root)
+            for check in checks:
+                result = check.toolbox
+                print(
+                    f"{check.candidate}: trim={result.trim_passed}, static={result.static_stability_passed}, "
+                    f"dynamic={result.dynamic_stability_passed}, max Re(λ)={result.largest_real_eigenvalue:.5f} 1/s"
+                )
+            print(args.run_directory / "matlab-stability.json")
+            if any(not (check.toolbox.static_stability_passed and check.toolbox.dynamic_stability_passed)
+                   for check in checks):
+                raise SystemExit(1)
+            return
         if args.command == "native":
             result = evaluate_native(args.out)
         else:
@@ -62,7 +80,7 @@ def main() -> None:
                 print_summary(optimize(inputs, args.out, settings), args.out)
                 return
             result = evaluate_case(inputs, args.out)
-    except (AvlError, OSError, ValueError) as error:
+    except (AvlError, MatlabError, OSError, ValueError) as error:
         parser.error(str(error))
     print(result.model_dump_json(indent=2))
 
