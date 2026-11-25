@@ -35,6 +35,14 @@ class GlideTrim(BaseModel):
     force_residual_over_weight: FiniteFloat
 
 
+class LevelTrim(BaseModel):
+    airspeed_m_s: PositiveFiniteFloat
+    flight_path_angle_deg: FiniteFloat
+    pitch_deg: FiniteFloat
+    force_residual_over_weight: FiniteFloat
+    required_thrust_n: PositiveFiniteFloat
+
+
 class StabilityDerivatives(BaseModel):
     cm_alpha: FiniteFloat
     cl_beta: FiniteFloat
@@ -53,6 +61,7 @@ class CandidateEvaluation(BaseModel):
     trim_residuals: dict[str, float]
     glide_trim: GlideTrim | None = None
     stall_speed_status: str = "unevaluated"
+    level_trim: LevelTrim | None = None
 
     @computed_field
     @property
@@ -61,8 +70,8 @@ class CandidateEvaluation(BaseModel):
 
     @computed_field
     @property
-    def largest_real_eigenvalue(self) -> float:
-        return max(eigenvalue.real for eigenvalue in self.eigenvalues)
+    def largest_real_eigenvalue(self) -> float | None:
+        return max((eigenvalue.real for eigenvalue in self.eigenvalues), default=None)
 
     @computed_field
     @property
@@ -72,8 +81,9 @@ class CandidateEvaluation(BaseModel):
 
     @computed_field
     @property
-    def dynamic_stability_passed(self) -> bool:
-        return self.largest_real_eigenvalue < 0
+    def dynamic_stability_passed(self) -> bool | None:
+        largest = self.largest_real_eigenvalue
+        return largest < 0 if largest is not None else None
 
 
 def _number(token: str) -> float:
@@ -117,7 +127,7 @@ def read_total_forces(path: Path) -> TotalForces:
 
 
 def read_evaluation(
-    directory: Path, targets: dict[str, float], case_index: int = 1
+    directory: Path, targets: dict[str, float], case_index: int = 1, *, compute_modes: bool = True
 ) -> CandidateEvaluation:
     try:
         st = (directory / "stability.st").read_text()
@@ -135,7 +145,7 @@ def read_evaluation(
                 cl_beta=report_value(st, "Clb"),
                 cn_beta=report_value(st, "Cnb"),
             ),
-            eigenvalues=read_eigenvalues((directory / "modes.eig").read_text(), case_index),
+            eigenvalues=read_eigenvalues((directory / "modes.eig").read_text(), case_index) if compute_modes else [],
             trim_residuals=residuals,
         )
     except (OSError, ValueError) as error:

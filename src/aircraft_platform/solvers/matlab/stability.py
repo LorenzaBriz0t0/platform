@@ -160,6 +160,8 @@ def check_candidates(directory: Path, matlab_root: Path | None = None) -> Stabil
     baseline = study.baseline.evaluation if study is not None else CandidateEvaluation.model_validate_json(
         (directory / "evaluation.json").read_text()
     )
+    if baseline is not None and baseline.level_trim is not None:
+        raise MatlabError("MATLAB stability requires a steady glide; level-flight thrust dynamics are not modeled")
     if baseline is None or baseline.glide_trim is None:
         raise MatlabError("rerun the case or study to generate a balanced glide at the configured airspeed")
 

@@ -27,14 +27,30 @@ docker compose exec -T avl python -m aircraft_platform evaluate \
   examples/bubble-dancer/bd.flightcase.txt --out runs/bd-stock
 ```
 
-Choose a fresh output directory for each run. Each evaluation saves AVL's total-force
-and stability reports, its eigenvalues, and a structured `evaluation.json`.
+Choose a fresh output directory for each run. Evaluations save AVL's total-force
+and stability reports and a structured `evaluation.json`. Glide and replay runs
+also save AVL eigenvalues.
 The native command replays MIT's supplied input files. The evaluate command
 exports the platform's JSON inputs and solves the steady glide at the configured
 airspeed. It adjusts the lift target until the resultant of lift and drag
 balances weight, then gives AVL the corresponding pitch attitude for the
 eigenmode calculation. Use `evaluate --replay-trim` to reproduce the historical
 coefficient-target case for comparison.
+
+To solve straight and level flight at the configured airspeed, use:
+
+```sh
+docker compose exec -T avl python -m aircraft_platform evaluate \
+  examples/bubble-dancer/bd.flightcase.txt --trim level --out runs/bd-level
+```
+
+Level trim targets lift equal to weight and zero roll, pitch, and yaw moments,
+with zero bank and sideslip. The model assumes ideal thrust along the flight
+path through the center of gravity. The required thrust equals drag and is
+reported in newtons as `level_trim.required_thrust_n`. For the unpowered Bubble
+Dancer, this is a hypothetical thrust requirement. This mode saves AVL's
+aerodynamic derivatives and leaves dynamic stability unevaluated. The sweep,
+optimization, and MATLAB stability workflows continue to use steady glide.
 
 Use the three-point sweep to check that the evaluator preserves wing area
 and reproduces the standalone stock result at the center point.

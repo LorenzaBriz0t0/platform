@@ -27,7 +27,12 @@ def main() -> None:
     evaluate = commands.add_parser("evaluate", help="evaluate a platform flight case with AVL")
     evaluate.add_argument("flightcase_file", type=Path)
     evaluate.add_argument("--out", type=Path, required=True)
-    evaluate.add_argument("--replay-trim", action="store_true", help="replay the input coefficient targets for comparison")
+    trim = evaluate.add_mutually_exclusive_group()
+    trim.add_argument(
+        "--trim", choices=("glide", "level"), default="glide",
+        help="solve steady glide (default) or straight and level flight with ideal thrust",
+    )
+    trim.add_argument("--replay-trim", action="store_true", help="replay the input coefficient targets for comparison")
 
     sweep_parser = commands.add_parser("sweep", help="compare the stock wing and two span variants")
     sweep_parser.add_argument("flightcase_file", type=Path)
@@ -87,7 +92,7 @@ def main() -> None:
                 )
                 print_summary(optimize(inputs, args.out, settings), args.out)
                 return
-            result = evaluate_case(inputs, args.out, replay_trim=args.replay_trim)
+            result = evaluate_case(inputs, args.out, trim_mode=args.trim, replay_trim=args.replay_trim)
     except (AvlError, MatlabError, OSError, ValueError) as error:
         parser.error(str(error))
     print(result.model_dump_json(indent=2))

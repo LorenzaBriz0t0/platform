@@ -15,15 +15,19 @@ def bundled_samples() -> Path:
     return Path(path)
 
 
-def run_avl(directory: Path, stem: str, *, apply_mass: bool = False, trim_report: str | None = None) -> None:
+def run_avl(
+    directory: Path, stem: str, *, apply_mass: bool = False, trim_report: str | None = None,
+    compute_modes: bool = True,
+) -> None:
     commands = [f"LOAD {stem}.avl", f"MASS {stem}.mass", f"CASE {stem}.run"]
     if apply_mass:
         commands.extend(["MSET", "1"])
     commands.extend(["OPER", "1", "X", "FT", trim_report or "forces.ft"])
     if trim_report is None:
-        commands.extend(["ST", "stability.st", "", "MODE", "1", "N", "W", "modes.eig", ""])
-    else:
-        commands.append("")
+        commands.extend(["ST", "stability.st"])
+    commands.append("")
+    if trim_report is None and compute_modes:
+        commands.extend(["MODE", "1", "N", "W", "modes.eig", ""])
     commands.extend(["QUIT", ""])
 
     argv = [os.environ.get("AVL_BIN", "avl")]

@@ -16,6 +16,27 @@ CASE = Path(__file__).resolve().parents[1] / "examples" / "bubble-dancer" / "bd.
 
 @skipUnless(os.environ.get("AVL_SAMPLE_DIR"), "requires the Compose AVL service")
 class AvlEvaluationTests(TestCase):
+    def test_straight_level_trim_balances_weight_and_reports_required_thrust(self):
+        inputs = load_case(CASE)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "level"
+            result = evaluate_case(inputs, path, trim_mode="level")
+            self.assertFalse((path / "modes.eig").exists())
+
+        trim = result.level_trim
+        self.assertIsNotNone(trim)
+        self.assertIsNone(result.glide_trim)
+        self.assertEqual(trim.airspeed_m_s, inputs.flight.speed_m_s)
+        self.assertAlmostEqual(trim.flight_path_angle_deg, 0.0, delta=1e-4)
+        force_scale = 0.5 * inputs.flight.air_density_kg_m3 * trim.airspeed_m_s**2 * inputs.reference.area_m2
+        weight = inputs.aircraft.mass_properties.mass_kg * inputs.flight.gravity_m_s2
+        self.assertAlmostEqual(force_scale * result.forces.cl / weight, 1.0, delta=1e-4)
+        self.assertAlmostEqual(trim.required_thrust_n, force_scale * result.forces.cd)
+        self.assertLessEqual(trim.force_residual_over_weight, 1e-4)
+        for moment in (result.forces.roll, result.forces.pitch, result.forces.yaw):
+            self.assertAlmostEqual(moment, 0.0, delta=1e-4)
+        self.assertIsNone(result.dynamic_stability_passed)
+
     def test_exported_bubble_dancer_matches_the_native_run(self):
         with TemporaryDirectory() as directory:
             native = evaluate_native(Path(directory) / "native")
