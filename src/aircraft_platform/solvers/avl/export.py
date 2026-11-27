@@ -1,60 +1,13 @@
-"""Translate platform geometry and flight cases into AVL input files."""
+"""Render platform geometry and flight conditions as AVL inputs."""
 
-import os
-import shutil
+from collections.abc import Callable
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, Field, FiniteFloat, PositiveInt
 
-from aircraft_platform.domain.entities import (
-    Aircraft,
-    Coordinates,
-    FuselageProfileType,
-    MassProperties,
-    NonnegativeFiniteFloat,
-    PositiveFiniteFloat,
-)
-from aircraft_platform.geometry.factories import LiftingSurface, SurfaceName, surface_dimensions
-from aircraft_platform.geometry.validate_geometry_repository import load_aircraft
-
-
-class RotationRates(BaseModel):
-    roll: FiniteFloat
-    pitch: FiniteFloat
-    yaw: FiniteFloat
-
-
-class TrimConstraint(BaseModel):
-    variable: Literal["alpha", "beta", "elevator", "rudder"]
-    target_coefficient: Literal["CL", "Cl", "Cm", "Cn"]
-    target_value: FiniteFloat
-
-
-class FlightCase(BaseModel):
-    aircraft_id: str
-    case_id: str
-    geometry_file: Path
-    mass_file: Path
-    bank_deg: Literal[0]
-    speed_m_s: PositiveFiniteFloat
-    mach: NonnegativeFiniteFloat
-    air_density_kg_m3: PositiveFiniteFloat
-    gravity_m_s2: PositiveFiniteFloat
-    profile_drag_coefficient: NonnegativeFiniteFloat
-    angular_rates_rad_s: RotationRates
-    trim_constraints: list[TrimConstraint]
-
-    @property
-    def targets(self) -> dict[str, float]:
-        return {constraint.target_coefficient: constraint.target_value for constraint in self.trim_constraints}
-
-
-class _MassFile(BaseModel):
-    aircraft_id: str
-    mass_kg: PositiveFiniteFloat
-    center_of_gravity_xyz_m: Coordinates
-    avl_moments_and_products_of_inertia_kg_m2: dict[str, FiniteFloat]
+from aircraft_platform.domain.entities import Aircraft, FuselageProfileType, MassProperties, PositiveFiniteFloat
+from aircraft_platform.geometry.factories import LiftingSurface, SurfaceName
+from aircraft_platform.repositories.flight_cases import FlightCase, RotationRates, TrimConstraint
 
 
 class ReferenceDimensions(BaseModel):
@@ -92,65 +45,12 @@ class EvaluationInput(BaseModel):
     reference: ReferenceDimensions
 
 
-def load_case(path: Path) -> EvaluationInput:
-    flight = FlightCase.model_validate_json(path.read_text())
-    geometry_path = path.parent / flight.geometry_file
-    settings = _GeometrySettings.model_validate_json(geometry_path.read_text())
-    mass_file = _MassFile.model_validate_json((path.parent / flight.mass_file).read_text())
-    if flight.aircraft_id != settings.aircraft_id or flight.aircraft_id != mass_file.aircraft_id:
-        raise ValueError("aircraft_id must match in the flight case, geometry, and mass files")
-
-    expected = {"alpha": "CL", "beta": "Cl", "elevator": "Cm", "rudder": "Cn"}
-    constraints = {constraint.variable: constraint.target_coefficient for constraint in flight.trim_constraints}
-    if constraints != expected or len(flight.trim_constraints) != len(expected):
-        raise ValueError("the zero-bank case requires one trim target each for CL, Cl, Cm, and Cn")
-    if flight.targets["CL"] <= 0:
-        raise ValueError("trim target CL must be positive")
-
-    aircraft = load_aircraft(geometry_path)
-    if not {"elevator", "rudder"} <= {control.kind for control in aircraft.control_surfaces}:
-        raise ValueError("the zero-bank trim case requires an elevator and rudder")
-    inertia = mass_file.avl_moments_and_products_of_inertia_kg_m2
-    aircraft.mass_properties = MassProperties.model_validate({
-        "mass_kg": mass_file.mass_kg,
-        "center_of_gravity": mass_file.center_of_gravity_xyz_m,
-        **{f"{name.lower()}_kg_m2": value for name, value in inertia.items()},
-    })
-    geometry = surface_dimensions(aircraft.wing)
-    reference = settings.published_avl_reference or ReferenceDimensions(
-        area_m2=geometry.area_m2,
-        chord_m=geometry.mean_aerodynamic_chord_m,
-        span_m=geometry.projected_extent_m,
-    )
-    return EvaluationInput(
-        aircraft=aircraft, flight=flight, geometry_path=geometry_path, settings=settings, reference=reference
-    )
-
-
-def _asset(filename: str, source: Path, directory: Path) -> str:
-    path = source / filename
-    samples = os.environ.get("AVL_SAMPLE_DIR")
-    if not path.is_file() and samples:
-        path = Path(samples) / filename
-    if not path.is_file():
-        raise ValueError(f"profile file {filename!r} was not found beside the geometry or in the AVL sample bundle")
-
-    # Use a separate directory so profile names cannot overwrite AVL inputs.
-    target = directory / "profiles" / Path(filename).name
-    target.parent.mkdir(exist_ok=True)
-    if target.exists() and target.read_bytes() != path.read_bytes():
-        raise ValueError(f"more than one profile has the filename {target.name!r}")
-    if not target.exists():
-        shutil.copyfile(path, target)
-    return f'"profiles/{target.name}"'
-
-
 def _numbers(*values: float) -> str:
     return " ".join(f"{value:.12g}" for value in values)
 
 
 def _surface_text(
-    name: SurfaceName, surface: LiftingSurface, inputs: EvaluationInput, directory: Path
+    name: SurfaceName, surface: LiftingSurface, inputs: EvaluationInput, resolve_profile: Callable[[str], str],
 ) -> list[str]:
     settings, controls = inputs.settings.avl, inputs.aircraft.control_surfaces
     mesh = settings.surface_mesh.get(name, _SurfaceMesh())
@@ -173,24 +73,25 @@ def _surface_text(
 
     for index, section in enumerate(sections):
         xyz = [coordinate / settings.length_unit_m for coordinate in section.leading_edge_xyz_coordinates]
+        # AVL SECTION uses an x-direction chord and a separate incidence for flow tangency.
         values = [*xyz, section.chord_m / settings.length_unit_m, section.incidence_deg - root_angle]
         if index < len(mesh.section_spacing):
             values.extend(mesh.section_spacing[index])
         lines.extend(["SECTION", _numbers(*values)])
         if section.airfoil_file_path is not None:
-            profile = _asset(section.airfoil_file_path, inputs.geometry_path.parent, directory)
+            profile = resolve_profile(section.airfoil_file_path)
             lines.extend(["AFILE", profile])
 
-        station = (section.leading_edge_xyz_coordinates[axis] - root) / extent
+        span_fraction = (section.leading_edge_xyz_coordinates[axis] - root) / extent
         for control in controls:
-            if control.surface == name and control.span_start_fraction <= station <= control.span_end_fraction:
+            if control.surface == name and control.span_start_fraction <= span_fraction <= control.span_end_fraction:
                 hinge = "0 0 1" if vertical else "0 1 0"
                 mirror = -1 if control.kind == "aileron" else 1
                 lines.extend(["CONTROL", f"{control.kind} 1 {control.hinge_chord_fraction:g} {hinge} {mirror}"])
     return lines
 
 
-def _geometry_text(inputs: EvaluationInput, mass: MassProperties, directory: Path) -> str:
+def render_geometry(inputs: EvaluationInput, mass: MassProperties, resolve_profile: Callable[[str], str]) -> str:
     aircraft, settings, flight = inputs.aircraft, inputs.settings, inputs.flight
     reference, unit = inputs.reference, settings.avl.length_unit_m
     lines = [
@@ -201,21 +102,21 @@ def _geometry_text(inputs: EvaluationInput, mass: MassProperties, directory: Pat
     ]
     if isinstance(aircraft.fuselage, FuselageProfileType):
         body = aircraft.fuselage
-        profile = _asset(body.profile_file, inputs.geometry_path.parent, directory)
+        profile = resolve_profile(body.profile_file)
         position = _numbers(*(coordinate / unit for coordinate in body.translation_xyz_m))
         lines.extend(["BODY", body.name, f"{settings.avl.body_panels} 1", "TRANSLATE", position, "BFILE", profile])
     elif aircraft.fuselage is not None:
         raise ValueError("AVL evaluation requires a body profile file for the fuselage")
 
-    lines.extend(_surface_text("wing", aircraft.wing, inputs, directory))
+    lines.extend(_surface_text("wing", aircraft.wing, inputs, resolve_profile))
     if aircraft.horizontal_tail is not None:
-        lines.extend(_surface_text("horizontal_tail", aircraft.horizontal_tail, inputs, directory))
+        lines.extend(_surface_text("horizontal_tail", aircraft.horizontal_tail, inputs, resolve_profile))
     if aircraft.vertical_tail is not None:
-        lines.extend(_surface_text("vertical_tail", aircraft.vertical_tail, inputs, directory))
+        lines.extend(_surface_text("vertical_tail", aircraft.vertical_tail, inputs, resolve_profile))
     return "\n".join(lines) + "\n"
 
 
-def _mass_text(inputs: EvaluationInput, mass: MassProperties) -> str:
+def render_mass(inputs: EvaluationInput, mass: MassProperties) -> str:
     flight, unit = inputs.flight, inputs.settings.avl.length_unit_m
     x, y, z = (coordinate / unit for coordinate in mass.center_of_gravity)
     inertia = (
@@ -230,7 +131,7 @@ def _mass_text(inputs: EvaluationInput, mass: MassProperties) -> str:
     ])
 
 
-def write_avl_run(inputs: EvaluationInput, directory: Path, lift_target: float, pitch_deg: float = 0.0) -> None:
+def render_run(inputs: EvaluationInput, lift_target: float, pitch_deg: float = 0.0) -> str:
     flight, reference = inputs.flight, inputs.reference
     rates = flight.angular_rates_rad_s
     denominator = 2 * flight.speed_m_s
@@ -254,14 +155,22 @@ def write_avl_run(inputs: EvaluationInput, directory: Path, lift_target: float, 
         "grav.acc.": flight.gravity_m_s2,
     }
     lines.extend(f" {name:<9} = {value:.12g}" for name, value in parameters.items())
-    (directory / "aircraft.run").write_text("\n".join(lines) + "\n\n")
+    return "\n".join(lines) + "\n\n"
+
+
+def load_case(path: Path) -> EvaluationInput:
+    from aircraft_platform.repositories.avl import AvlCaseRepository
+
+    return AvlCaseRepository().load(path)
+
+
+def write_avl_run(inputs: EvaluationInput, directory: Path, lift_target: float, pitch_deg: float = 0.0) -> None:
+    from aircraft_platform.repositories.avl import AvlRunRepository
+
+    AvlRunRepository(directory).write_run(inputs, lift_target, pitch_deg)
 
 
 def write_avl_inputs(inputs: EvaluationInput, directory: Path) -> None:
-    mass = inputs.aircraft.mass_properties
-    if mass is None:
-        raise ValueError("AVL evaluation requires mass properties")
-    directory.mkdir(parents=True)
-    (directory / "aircraft.avl").write_text(_geometry_text(inputs, mass, directory))
-    (directory / "aircraft.mass").write_text(_mass_text(inputs, mass))
-    write_avl_run(inputs, directory, inputs.flight.targets["CL"])
+    from aircraft_platform.repositories.avl import AvlRunRepository
+
+    AvlRunRepository(directory).write_inputs(inputs)

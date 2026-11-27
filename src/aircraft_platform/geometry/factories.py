@@ -1,13 +1,14 @@
-"""Construct and measure lifting surfaces in the aircraft frame."""
+"""Construct and measure aircraft geometry in the aircraft frame."""
 
 from itertools import pairwise
-from math import atan2, degrees, isfinite, radians, tan
-from typing import Literal, cast
+from math import isfinite
+from typing import Any, Literal, get_args
 
-from pydantic import BaseModel
+from pydantic import BaseModel, NonNegativeInt, validate_call
 
 from aircraft_platform.domain.entities import (
-    Coordinates,
+    Aircraft,
+    ControlSurfaceType,
     HorizontalTailType,
     VerticalTailType,
     WingSectionType,
@@ -17,69 +18,126 @@ from aircraft_platform.domain.entities import (
 
 SurfaceName = Literal["wing", "horizontal_tail", "vertical_tail"]
 LiftingSurface = WingType | HorizontalTailType | VerticalTailType
+JsonObject = dict[str, Any]
 
 
 class SurfaceDimensions(BaseModel):
     projected_extent_m: float  # full span for horizontal surfaces, height for the vertical tail
     area_m2: float
-    mean_aerodynamic_chord_m: float
-    aspect_ratio: float
+    mean_aerodynamic_chord_m: float # 2/(S)*{c(y)ˆ2 dy
+    aspect_ratio: float # bˆ2/S
 
-
-def make_section(
-    leading_edge_xyz_m: Coordinates,
-    chord_m: float,
-    incidence_deg: float,
-    airfoil_file_path: str | None,
-    *,
-    vertical: bool = False,
-) -> WingSectionType:
-    """Construct section edges from a projected chord and local incidence."""
-    if not -90 < incidence_deg < 90:
-        raise ValueError("section incidence must be between -90 and 90 degrees")
-
-    x, y, z = leading_edge_xyz_m
-    offset = chord_m * tan(radians(incidence_deg))
-    # Positive incidence raises the leading edge along the section's local normal.
-    trailing_edge = (x + chord_m, y + offset, z) if vertical else (x + chord_m, y, z - offset)
-    return WingSectionType(
-        leading_edge_xyz_coordinates=leading_edge_xyz_m,
-        trailing_edge_xyz_coordinates=trailing_edge,
-        chord_m=chord_m,
-        incidence_deg=incidence_deg,
-        airfoil_file_path=airfoil_file_path,
-    )
+make_section = WingSectionType.from_projected_chord
 
 
 def make_surface(name: SurfaceName, sections: list[WingSectionType]) -> LiftingSurface:
-    """Construct a wing or tail and derive its geometric parameters from its sections."""
-    if len(sections) < 2:
-        raise ValueError("a lifting surface requires at least two sections")
-
-    root, tip = sections[0], sections[-1]
-    root_x, root_y, root_z = root.leading_edge_xyz_coordinates
-    tip_x, tip_y, tip_z = tip.leading_edge_xyz_coordinates
-    vertical = name == "vertical_tail"
-    extent = tip_z - root_z if vertical else tip_y - root_y
-    common = {
-        "root_chord": root.chord_m,
-        "tip_chord": tip.chord_m,
-        "sweep_angle": degrees(atan2(tip_x - root_x, extent)),
-        "airfoil_distribution": sections,
-        "geometric_reference_point": root.leading_edge_xyz_coordinates,
+    """Select a constructor when the surface type comes from input data."""
+    constructors = {
+        "wing": WingType.from_sections,
+        "horizontal_tail": HorizontalTailType.from_sections,
+        "vertical_tail": VerticalTailType.from_sections,
     }
-    if vertical:
-        return VerticalTailType(height=extent, **common)
+    return constructors[name](sections)
 
-    if name == "horizontal_tail":
-        return HorizontalTailType(span=2 * extent, incidence_angle=root.incidence_deg, **common)
 
-    return WingType(
-        span=2 * extent,
-        dihedral_angle=degrees(atan2(tip_z - root_z, extent)),
-        incidence_angle=root.incidence_deg,
-        **common,
-    )
+def make_aircraft(document: object, *, wing_only: bool = False) -> Aircraft:
+    """Build validated domain geometry from a decoded document."""
+    records, body = _geometry_records(document)
+    sources: dict[SurfaceName, JsonObject] = {"wing": _find_wing(records)}
+    for source in [] if wing_only else records:
+        name = source.get("name")
+        if name == "wing":
+            continue
+        if name not in get_args(SurfaceName):
+            raise ValueError(f"unknown surface name {name!r}")
+        if name in sources:
+            raise ValueError(f"geometry contains more than one surface named {name!r}")
+        sources[name] = source
+
+    surfaces: dict[SurfaceName, LiftingSurface] = {}
+    controls: list[ControlSurfaceType] = []
+    for name, source in sources.items():
+        sections = _make_sections(name, source.get("mirror_about_centerline"), source.get("sections"))
+        surfaces[name] = make_surface(name, sections)
+        controls.extend(_make_controls(name, source.get("controls", []), sections))
+    return Aircraft.model_validate({
+        **surfaces, "fuselage": body, "control_surfaces": controls,
+    })
+
+
+def _geometry_records(document: object) -> tuple[list[JsonObject], JsonObject | None]:
+    if not isinstance(document, dict):
+        raise ValueError("geometry must be a JSON object")
+    surfaces = _records(document.get("surfaces"), "surfaces")
+    bodies = _records(document.get("bodies", []), "bodies")
+    if len(bodies) > 1:
+        raise ValueError("geometry may contain at most one body")
+    return surfaces, bodies[0] if bodies else None
+
+
+def _records(value: object, field: str) -> list[JsonObject]:
+    if not isinstance(value, list) or any(not isinstance(item, dict) for item in value):
+        raise ValueError(f"{field} must be a list of JSON objects")
+    return value
+
+
+def _find_wing(surfaces: list[JsonObject]) -> JsonObject:
+    wings = [surface for surface in surfaces if surface.get("name") == "wing"]
+    if len(wings) != 1:
+        raise ValueError("geometry must contain exactly one surface named 'wing'")
+    return wings[0]
+
+
+@validate_call
+def _make_sections(
+    name: SurfaceName, mirror_about_centerline: bool, sections: list[JsonObject],
+) -> list[WingSectionType]:
+    vertical = name == "vertical_tail"
+    if mirror_about_centerline == vertical:
+        raise ValueError(f"{name}: invalid mirror_about_centerline for this surface")
+    return [
+        make_section(
+            leading_edge_xyz_m=section.get("leading_edge_xyz_m"),
+            chord_m=section.get("chord_m"),
+            incidence_deg=section.get("incidence_deg"),
+            airfoil_file_path=section.get("airfoil_file"),
+            vertical=vertical,
+        )
+        for section in sections
+    ]
+
+
+@validate_call
+def _make_controls(
+    name: SurfaceName, controls: list[JsonObject], sections: list[WingSectionType],
+) -> list[ControlSurfaceType]:
+    axis = 2 if name == "vertical_tail" else 1
+    section_positions = [section.leading_edge_xyz_coordinates[axis] for section in sections]
+    root = section_positions[0]
+    extent = section_positions[-1] - root
+    result = []
+    for control in controls:
+        kind = control.get("name")
+        first, last = _control_sections(
+            control.get("first_section"), control.get("last_section"), len(sections), f"{name}.{kind}",
+        )
+        result.append(ControlSurfaceType.model_validate({
+            "kind": kind,
+            "surface": name,
+            "span_start_fraction": (section_positions[first] - root) / extent,
+            "span_end_fraction": (section_positions[last] - root) / extent,
+            "hinge_chord_fraction": control.get("hinge_chord_fraction"),
+        }))
+    return result
+
+
+@validate_call
+def _control_sections(
+    first_section: NonNegativeInt, last_section: NonNegativeInt, section_count: int, control: str,
+) -> tuple[int, int]:
+    if not first_section < last_section < section_count:
+        raise ValueError(f"{control}: control section indices must increase within the surface")
+    return first_section, last_section
 
 
 def surface_dimensions(surface: LiftingSurface) -> SurfaceDimensions:
@@ -101,6 +159,15 @@ def surface_dimensions(surface: LiftingSurface) -> SurfaceDimensions:
         mean_aerodynamic_chord_m=chord_squared_integral / area,
         aspect_ratio=(sides * extent) ** 2 / (sides * area),
     )
+
+
+def aircraft_dimensions(aircraft: Aircraft) -> dict[SurfaceName, SurfaceDimensions]:
+    dimensions: dict[SurfaceName, SurfaceDimensions] = {"wing": surface_dimensions(aircraft.wing)}
+    if aircraft.horizontal_tail is not None:
+        dimensions["horizontal_tail"] = surface_dimensions(aircraft.horizontal_tail)
+    if aircraft.vertical_tail is not None:
+        dimensions["vertical_tail"] = surface_dimensions(aircraft.vertical_tail)
+    return dimensions
 
 
 def resize_wing(wing: WingType, span_factor: float, taper_factor: float = 1.0) -> WingType:
@@ -125,8 +192,8 @@ def resize_wing(wing: WingType, span_factor: float, taper_factor: float = 1.0) -
     sections = []
     for section, chord_m in zip(source, scaled_chords):
         x, y, z = section.leading_edge_xyz_coordinates
-        sections.append(make_section(
+        sections.append(WingSectionType.from_projected_chord(
             (x, y * span_factor, z), chord_m * chord_factor, section.incidence_deg, section.airfoil_file_path
         ))
 
-    return cast(WingType, make_surface("wing", sections))
+    return WingType.from_sections(sections)

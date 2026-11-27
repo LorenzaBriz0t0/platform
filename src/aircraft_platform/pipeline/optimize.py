@@ -7,11 +7,9 @@ from pathlib import Path
 from aircraft_platform.pipeline.study import SearchSettings, StudyResult, Trial, compare_trials, evaluate_trial
 from aircraft_platform.solvers.avl.export import EvaluationInput
 from aircraft_platform.solvers.avl.reports import AvlError
-
+from scipy.optimize import NonlinearConstraint, differential_evolution
 
 def optimize(inputs: EvaluationInput, directory: Path, settings: SearchSettings) -> StudyResult:
-    from scipy.optimize import NonlinearConstraint, differential_evolution
-
     directory.mkdir(parents=True)
     trials: dict[tuple[float, float], Trial] = {}
 

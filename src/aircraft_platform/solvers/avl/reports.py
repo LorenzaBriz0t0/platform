@@ -9,7 +9,6 @@ from aircraft_platform.domain.entities import PositiveFiniteFloat
 
 
 _NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][+-]?\d+)?"
-_TRIM_FIELDS = {"CL": "cl", "Cl": "roll", "Cm": "pitch", "Cn": "yaw"}
 
 
 class AvlError(RuntimeError):
@@ -111,8 +110,7 @@ def read_eigenvalues(text: str, case_index: int) -> list[Eigenvalue]:
     return eigenvalues
 
 
-def read_total_forces(path: Path) -> TotalForces:
-    ft = path.read_text()
+def parse_total_forces(ft: str) -> TotalForces:
     return TotalForces(
         cl=report_value(ft, "CLtot"),
         cd=report_value(ft, "CDtot"),
@@ -126,27 +124,15 @@ def read_total_forces(path: Path) -> TotalForces:
     )
 
 
+def read_total_forces(path: Path) -> TotalForces:
+    from aircraft_platform.repositories.avl import AvlRunRepository
+
+    return AvlRunRepository(path.parent).load_forces(path.name)
+
+
 def read_evaluation(
     directory: Path, targets: dict[str, float], case_index: int = 1, *, compute_modes: bool = True
 ) -> CandidateEvaluation:
-    try:
-        st = (directory / "stability.st").read_text()
-        forces = read_total_forces(directory / "forces.ft")
-        residuals = {
-            name: getattr(forces, _TRIM_FIELDS[name]) - target for name, target in targets.items()
-        }
-        if any(abs(residual) > 1e-4 for residual in residuals.values()):
-            raise AvlError(f"AVL trim failed (coefficient residuals: {residuals})")
+    from aircraft_platform.repositories.avl import AvlRunRepository
 
-        return CandidateEvaluation(
-            forces=forces,
-            derivatives=StabilityDerivatives(
-                cm_alpha=report_value(st, "Cma"),
-                cl_beta=report_value(st, "Clb"),
-                cn_beta=report_value(st, "Cnb"),
-            ),
-            eigenvalues=read_eigenvalues((directory / "modes.eig").read_text(), case_index) if compute_modes else [],
-            trim_residuals=residuals,
-        )
-    except (OSError, ValueError) as error:
-        raise AvlError(f"could not read AVL results in {directory}: {error}") from error
+    return AvlRunRepository(directory).load_evaluation(targets, case_index, compute_modes=compute_modes)

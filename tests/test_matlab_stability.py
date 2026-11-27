@@ -3,6 +3,7 @@ from shutil import copyfile
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from aircraft_platform.pipeline.comparison import comparison_markdown
 from aircraft_platform.pipeline.study import StudyResult, Trial
 from aircraft_platform.solvers.avl.reports import read_evaluation
 from aircraft_platform.solvers.matlab.stability import (
@@ -67,6 +68,10 @@ class ToolboxInputTests(TestCase):
         self.assertEqual(checked, ["stock", "best", "next"])
         self.assertEqual([result.passed for result in selection.checks], [False, True])
         self.assertEqual(selection.winner.candidate, "next")
+        report = comparison_markdown(study, selection)
+        self.assertIn("Líder da triagem no AVL `best`", report)
+        self.assertIn("Vencedor confirmado pelos dois solvers **next**", report)
+        self.assertIn("| `best` | Passou | Passou | -0.12205 | Passou | Passou | Falhou | 0.10000 |", report)
 
         def reject_all(name, directory):
             return StabilityCheck(candidate=name, directory=directory, error="toolbox could not evaluate the case")

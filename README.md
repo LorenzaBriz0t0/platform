@@ -2,6 +2,16 @@
 
 The terminal workflow uses Python 3.13. AVL runs inside Docker Compose.
 
+## Repository structure
+
+File access lives in `src/aircraft_platform/repositories`. `GeometryRepository`,
+`FlightCaseRepository`, and `MassRepository` load the three input documents.
+`AvlCaseRepository` assembles them for AVL, and `AvlRunRepository` manages the
+solver's input files, profiles, and reports. `RunResultsRepository` reads and
+saves the evaluation, study comparison, and MATLAB stability JSON files.
+Entity constructors derive geometry, the pipeline chooses the equilibrium
+method, and the solver adapters execute AVL and MATLAB.
+
 ## Start AVL
 
 ```sh
@@ -59,6 +69,25 @@ and reproduces the standalone stock result at the center point.
 docker compose exec -T avl python -m aircraft_platform sweep \
   examples/bubble-dancer/bd.flightcase.txt --out runs/bd-sweep
 ```
+
+## Run the complete optimization on the host
+
+From the checkout root, use the host Python environment with MATLAB Engine and
+Aerospace Toolbox available. Choose a new output directory inside the checkout.
+
+```sh
+PYTHONPATH=src venv/bin/python -m aircraft_platform run \
+  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-full \
+  --matlab-root /Applications/MATLAB_R2026b.app
+```
+
+`run` starts the AVL Compose service, runs `optimize` in the container, and
+passes the study directory to the host MATLAB check. `comparison.json` records
+the AVL study, `matlab-stability.json` records the final selection and checks,
+and `comparison.md` compares the baseline, the AVL leader, and the candidates
+checked in MATLAB. When no candidate passes both solvers, the command writes
+the comparison and exits with status 1. Use `matlab-stability` on the saved
+study directory to repeat that phase after a MATLAB setup issue.
 
 ## Optimize trimmed lift-to-drag ratio
 

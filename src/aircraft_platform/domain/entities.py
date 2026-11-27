@@ -5,9 +5,11 @@ positive y points right, and positive z points up. Dimensions are in SI units
 and input angles are in degrees.
 """
 
+from itertools import pairwise
+from math import atan2, degrees, radians, tan
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, FiniteFloat, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, Field, FiniteFloat, field_validator, model_validator, validate_call
 
 
 PositiveFiniteFloat = Annotated[FiniteFloat, Field(gt=0)]
@@ -17,31 +19,72 @@ Coordinates = tuple[FiniteFloat, FiniteFloat, FiniteFloat]
 AirfoilFilePath = Annotated[str, Field(min_length=1)]
 
 
-class Airfoil(BaseModel):
-    file_path: AirfoilFilePath  # path to the airfoil coordinates
-
-
 class WingSectionType(BaseModel):
     leading_edge_xyz_coordinates: Coordinates  # x, y, z coordinates of the leading edge
     trailing_edge_xyz_coordinates: Coordinates  # x, y, z coordinates of the trailing edge
-    chord_m: PositiveFiniteFloat  # chord length in meters
+    chord_m: PositiveFiniteFloat  # local chord projected onto x: x_trailing_edge - x_leading_edge
     incidence_deg: FiniteFloat  # local incidence angle in degrees
     airfoil_file_path: AirfoilFilePath | None = None  # omitted for a flat section
 
-    @property
-    def airfoil(self) -> Airfoil | None:
-        if self.airfoil_file_path is None:
-            return None
-        return Airfoil(file_path=self.airfoil_file_path)
+    @classmethod
+    def from_projected_chord(
+        cls, leading_edge_xyz_m: Coordinates, chord_m: PositiveFiniteFloat, incidence_deg: FiniteFloat,
+        airfoil_file_path: AirfoilFilePath | None = None, *, vertical: bool = False,
+    ) -> Self:
+        """Reconstruct the internal trailing edge from the x-projected chord.
+
+        The projected chord is the adjacent side of the incidence triangle,
+        so chord_m * tan(incidence) gives the signed transverse offset.
+        Positive incidence moves the trailing edge down for horizontal
+        surfaces and to the right for the vertical tail.
+        """
+        if not -90 < incidence_deg < 90:
+            raise ValueError("section incidence must be between -90 and 90 degrees")
+        x, y, z = leading_edge_xyz_m
+        x_trailing_edge = x + chord_m
+        incidence_offset_m = chord_m * tan(radians(incidence_deg))
+        trailing_edge = (
+            (x_trailing_edge, y + incidence_offset_m, z)
+            if vertical else (x_trailing_edge, y, z - incidence_offset_m)
+        )
+        return cls(
+            leading_edge_xyz_coordinates=leading_edge_xyz_m,
+            trailing_edge_xyz_coordinates=trailing_edge,
+            chord_m=chord_m,
+            incidence_deg=incidence_deg,
+            airfoil_file_path=airfoil_file_path,
+        )
 
 
 def validate_horizontal_sections(sections: list[WingSectionType]) -> list[WingSectionType]:
     lateral_positions = [section.leading_edge_xyz_coordinates[1] for section in sections]
     if lateral_positions[0] != 0:
         raise ValueError("the root leading edge must lie on the centerline (y = 0)")
-    if any(tip <= root for root, tip in zip(lateral_positions, lateral_positions[1:])):
+    if any(tip <= root for root, tip in pairwise(lateral_positions)):
         raise ValueError("section leading edges must increase in y from root to tip")
     return sections
+
+
+HorizontalSections = Annotated[
+    list[WingSectionType], Field(min_length=2), AfterValidator(validate_horizontal_sections)
+]
+
+
+def _surface_parameters(
+    sections: list[WingSectionType], axis: Literal[1, 2],
+) -> tuple[float, dict[str, object]]:
+    if len(sections) < 2:
+        raise ValueError("a lifting surface requires at least two sections")
+    root, tip = sections[0], sections[-1]
+    start, end = root.leading_edge_xyz_coordinates, tip.leading_edge_xyz_coordinates
+    extent = end[axis] - start[axis]
+    return extent, {
+        "root_chord": root.chord_m,
+        "tip_chord": tip.chord_m,
+        "sweep_angle": degrees(atan2(end[0] - start[0], extent)),
+        "airfoil_distribution": sections,
+        "geometric_reference_point": start,
+    }
 
 
 class WingType(BaseModel):
@@ -51,13 +94,19 @@ class WingType(BaseModel):
     sweep_angle: FiniteFloat  # leading-edge sweep in degrees, positive aft
     dihedral_angle: FiniteFloat  # dihedral angle in degrees, positive tip up
     incidence_angle: FiniteFloat  # root incidence in degrees, positive leading edge up
-    airfoil_distribution: list[WingSectionType] = Field(min_length=2)  # right-half sections in root-to-tip order
+    airfoil_distribution: HorizontalSections  # right-half sections in root-to-tip order
     geometric_reference_point: Coordinates  # x, y, z in the aircraft frame
 
-    @field_validator("airfoil_distribution")
     @classmethod
-    def _validate_sections(cls, sections: list[WingSectionType]) -> list[WingSectionType]:
-        return validate_horizontal_sections(sections)
+    def from_sections(cls, sections: list[WingSectionType]) -> Self:
+        extent, parameters = _surface_parameters(sections, 1)
+        root, tip = sections[0], sections[-1]
+        rise = tip.leading_edge_xyz_coordinates[2] - root.leading_edge_xyz_coordinates[2]
+        return cls.model_validate({
+            **parameters, "span": 2 * extent,
+            "dihedral_angle": degrees(atan2(rise, extent)),
+            "incidence_angle": root.incidence_deg,
+        })
 
     @property
     def taper_ratio(self) -> float:
@@ -75,13 +124,15 @@ class HorizontalTailType(BaseModel):
     tip_chord: PositiveFiniteFloat  # tip chord in meters
     sweep_angle: FiniteFloat  # leading-edge sweep in degrees, positive aft
     incidence_angle: FiniteFloat  # root incidence in degrees, positive leading edge up
-    airfoil_distribution: list[WingSectionType] = Field(min_length=2)  # right-half sections in root-to-tip order
+    airfoil_distribution: HorizontalSections  # right-half sections in root-to-tip order
     geometric_reference_point: Coordinates  # x, y, z in the aircraft frame
 
-    @field_validator("airfoil_distribution")
     @classmethod
-    def _validate_sections(cls, sections: list[WingSectionType]) -> list[WingSectionType]:
-        return validate_horizontal_sections(sections)
+    def from_sections(cls, sections: list[WingSectionType]) -> Self:
+        extent, parameters = _surface_parameters(sections, 1)
+        return cls.model_validate({
+            **parameters, "span": 2 * extent, "incidence_angle": sections[0].incidence_deg,
+        })
 
 
 class VerticalTailType(BaseModel):
@@ -92,11 +143,16 @@ class VerticalTailType(BaseModel):
     airfoil_distribution: list[WingSectionType] = Field(min_length=2)  # sections in root-to-tip order
     geometric_reference_point: Coordinates  # x, y, z in the aircraft frame
 
+    @classmethod
+    def from_sections(cls, sections: list[WingSectionType]) -> Self:
+        extent, parameters = _surface_parameters(sections, 2)
+        return cls.model_validate({**parameters, "height": extent})
+
     @field_validator("airfoil_distribution")
     @classmethod
     def validate_section_order(cls, sections: list[WingSectionType]) -> list[WingSectionType]:
         heights = [section.leading_edge_xyz_coordinates[2] for section in sections]
-        if any(tip <= root for root, tip in zip(heights, heights[1:])):
+        if any(tip <= root for root, tip in pairwise(heights)):
             raise ValueError("section leading edges must increase in z from root to tip")
         return sections
 

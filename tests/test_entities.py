@@ -87,7 +87,7 @@ class DomainModelTests(TestCase):
         wing = WingType.model_validate(self.wing)
         self.assertEqual(wing.taper_ratio, 0.5)
         self.assertEqual(wing.twist_distribution_deg, [0.0, -2.0])
-        self.assertEqual(wing.airfoil_distribution[0].airfoil.file_path, "root.dat")
+        self.assertEqual(wing.airfoil_distribution[0].airfoil_file_path, "root.dat")
         self.assertEqual(wing.model_dump(), self.wing)
 
     def test_existing_aircraft_constructor(self):

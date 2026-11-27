@@ -4,17 +4,17 @@ from math import atan2, degrees, hypot, sqrt
 from pathlib import Path
 from typing import Literal
 
-from aircraft_platform.solvers.avl.export import EvaluationInput, write_avl_inputs, write_avl_run
+from aircraft_platform.repositories.avl import AvlRunRepository
+from aircraft_platform.repositories.results import RunResultsRepository
+from aircraft_platform.solvers.avl.export import EvaluationInput
 from aircraft_platform.solvers.avl.reports import (
     AvlError,
     CandidateEvaluation,
     GlideTrim,
     LevelTrim,
     TotalForces,
-    read_evaluation,
-    read_total_forces,
 )
-from aircraft_platform.solvers.avl.runner import run_avl, save_evaluation
+from aircraft_platform.solvers.avl.runner import run_avl
 
 
 _FORCE_TOLERANCE = 1e-4
@@ -39,11 +39,14 @@ def _straight_trim_reference(inputs: EvaluationInput) -> tuple[float, float]:
     return mass.mass_kg * flight.gravity_m_s2 / force_scale, force_scale
 
 
-def _run_trim_pass(inputs: EvaluationInput, directory: Path, lift_target: float, report: str) -> TotalForces:
-    write_avl_run(inputs, directory, lift_target)
+def _run_trim_pass(
+    inputs: EvaluationInput, repository: AvlRunRepository, lift_target: float, report: str,
+) -> TotalForces:
+    directory = repository.directory
+    repository.write_run(inputs, lift_target)
     run_avl(directory, "aircraft", apply_mass=True, trim_report=report)
     try:
-        forces = read_total_forces(directory / report)
+        forces = repository.load_forces(report)
     except (OSError, ValueError) as error:
         raise AvlError(f"could not read trim report {directory / report}: {error}") from error
     if abs(forces.cl - lift_target) > _FORCE_TOLERANCE:
@@ -51,10 +54,10 @@ def _run_trim_pass(inputs: EvaluationInput, directory: Path, lift_target: float,
     return forces
 
 
-def _trim_glide(inputs: EvaluationInput, directory: Path, required: float) -> tuple[float, float]:
+def _trim_glide(inputs: EvaluationInput, repository: AvlRunRepository, required: float) -> tuple[float, float]:
     lift_target = required
     for attempt in range(1, 6):
-        forces = _run_trim_pass(inputs, directory, lift_target, f"trim-{attempt}.ft")
+        forces = _run_trim_pass(inputs, repository, lift_target, f"trim-{attempt}.ft")
         if _glide_residual(forces, required) <= _FORCE_TOLERANCE and abs(forces.beta_deg) <= 1e-4:
             gamma_deg = -degrees(atan2(forces.cd, forces.cl))
             return lift_target, forces.alpha_deg + gamma_deg
@@ -64,14 +67,14 @@ def _trim_glide(inputs: EvaluationInput, directory: Path, required: float) -> tu
     raise AvlError("AVL could not balance lift, drag, and weight at the requested glide speed")
 
 
-def _evaluate_level(inputs: EvaluationInput, directory: Path) -> CandidateEvaluation:
+def _evaluate_level(inputs: EvaluationInput, repository: AvlRunRepository) -> CandidateEvaluation:
     lift_target, force_scale = _straight_trim_reference(inputs)
-    trim = _run_trim_pass(inputs, directory, lift_target, "trim-level.ft")
+    trim = _run_trim_pass(inputs, repository, lift_target, "trim-level.ft")
     pitch_deg = trim.alpha_deg
-    write_avl_run(inputs, directory, lift_target, pitch_deg)
-    run_avl(directory, "aircraft", apply_mass=True, compute_modes=False)
+    repository.write_run(inputs, lift_target, pitch_deg)
+    run_avl(repository.directory, "aircraft", apply_mass=True, compute_modes=False)
     targets = {**inputs.flight.targets, "CL": lift_target}
-    result = read_evaluation(directory, targets, compute_modes=False)
+    result = repository.load_evaluation(targets, compute_modes=False)
 
     forces = result.forces
     # Ideal thrust along the flight path cancels drag and adds no moment about the CG.
@@ -96,20 +99,22 @@ def evaluate_case(
         raise ValueError(f"unknown trim mode: {trim_mode}")
     if trim_mode == "level" and replay_trim:
         raise ValueError("level trim cannot replay coefficient targets")
-    write_avl_inputs(inputs, directory)
+    repository = AvlRunRepository(directory)
+    results = RunResultsRepository(directory)
+    repository.write_inputs(inputs)
     if trim_mode == "level":
-        result = _evaluate_level(inputs, directory)
-        save_evaluation(directory, result)
+        result = _evaluate_level(inputs, repository)
+        results.save_evaluation(result)
         return result
 
     targets = inputs.flight.targets
     if not replay_trim:
         required, _ = _straight_trim_reference(inputs)
-        targets["CL"], pitch_deg = _trim_glide(inputs, directory, required)
-        write_avl_run(inputs, directory, targets["CL"], pitch_deg)
+        targets["CL"], pitch_deg = _trim_glide(inputs, repository, required)
+        repository.write_run(inputs, targets["CL"], pitch_deg)
 
     run_avl(directory, "aircraft", apply_mass=True)
-    result = read_evaluation(directory, targets)
+    result = repository.load_evaluation(targets)
     if not replay_trim:
         forces = result.forces
         residual = _glide_residual(forces, required)
@@ -122,5 +127,5 @@ def evaluate_case(
             pitch_deg=pitch_deg,
             force_residual_over_weight=residual,
         )
-    save_evaluation(directory, result)
+    results.save_evaluation(result)
     return result

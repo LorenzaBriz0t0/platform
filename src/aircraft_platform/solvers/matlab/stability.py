@@ -8,86 +8,25 @@ from importlib import import_module
 from math import isclose
 from pathlib import Path
 
-from pydantic import BaseModel, Field, FiniteFloat, computed_field
-
-from aircraft_platform.domain.entities import Coordinates, PositiveFiniteFloat
-from aircraft_platform.pipeline.study import StudyResult, Trial, rank_passing_trials
-from aircraft_platform.solvers.avl.reports import (
-    AvlError,
-    CandidateEvaluation,
-    Eigenvalue,
-    StabilityDerivatives,
-    report_value,
-)
+from aircraft_platform.pipeline.study import StudyResult, rank_passing_trials
+from aircraft_platform.repositories.avl import AvlRunRepository
+from aircraft_platform.repositories.results import RunResultsRepository
+from aircraft_platform.solvers.avl.reports import AvlError, report_value
+from aircraft_platform.solvers.matlab.models import StabilityCheck, StabilitySelection, ToolboxStability
 
 
 class MatlabError(RuntimeError):
     pass
 
 
-class ToolboxStability(BaseModel):
-    matlab_release: str
-    trim_airspeed_m_s: PositiveFiniteFloat
-    glide_angle_deg: FiniteFloat
-    force_residual_n: Coordinates
-    moment_residual_nm: Coordinates
-    trim_passed: bool
-    derivatives: StabilityDerivatives
-    a_matrix: list[list[FiniteFloat]]
-    state_order: list[str] = Field(min_length=8, max_length=8)
-    eigenvalues: list[Eigenvalue] = Field(min_length=8, max_length=8)
-
-    @computed_field
-    @property
-    def static_stability_passed(self) -> bool:
-        derivatives = self.derivatives
-        return derivatives.cm_alpha < 0 and derivatives.cl_beta < 0 and derivatives.cn_beta > 0
-
-    @computed_field
-    @property
-    def largest_real_eigenvalue(self) -> float:
-        return max(eigenvalue.real for eigenvalue in self.eigenvalues)
-
-    @computed_field
-    @property
-    def dynamic_stability_passed(self) -> bool:
-        return self.trim_passed and self.largest_real_eigenvalue < 0
-
-
-class StabilityCheck(BaseModel):
-    candidate: str
-    directory: Path
-    avl_airspeed_m_s: PositiveFiniteFloat | None = None
-    avl_largest_real_eigenvalue: FiniteFloat | None = None
-    lift_to_drag: FiniteFloat | None = None
-    toolbox: ToolboxStability | None = None
-    error: str | None = None
-
-    @computed_field
-    @property
-    def passed(self) -> bool:
-        return (
-            self.toolbox is not None
-            and self.toolbox.static_stability_passed
-            and self.toolbox.dynamic_stability_passed
-        )
-
-
-class StabilitySelection(BaseModel):
-    stock: StabilityCheck | None = None
-    checks: list[StabilityCheck]
-    winner: StabilityCheck | None = None
-
-
 def read_toolbox_input(directory: Path) -> dict:
     """Recover a symmetric glide's operating point from the generated AVL case."""
-    if not (directory / "aircraft.mass").is_file():
+    case = AvlRunRepository(directory).load_platform_case()
+    if case is None:
         raise MatlabError(f"{directory}: run 'evaluate' or 'optimize' to generate the platform AVL inputs")
 
-    ft = (directory / "forces.ft").read_text()
-    st = (directory / "stability.st").read_text()
-    run = (directory / "aircraft.run").read_text()
-    mass = (directory / "aircraft.mass").read_text().strip()
+    ft, st, run, mass = case
+    mass = mass.strip()
     if "X fwd, Z down" not in ft:
         raise MatlabError("the MATLAB stability check requires AVL's standard force and moment axes")
     if any(abs(report_value(ft, field)) > 1e-4 for field in ("Beta", "pb/2V", "qc/2V", "rb/2V", "CYtot")):
@@ -155,11 +94,9 @@ def confirm_ranked_trials(
 
 
 def check_candidates(directory: Path, matlab_root: Path | None = None) -> StabilitySelection:
-    comparison = directory / "comparison.json"
-    study = StudyResult.model_validate_json(comparison.read_text()) if comparison.is_file() else None
-    baseline = study.baseline.evaluation if study is not None else CandidateEvaluation.model_validate_json(
-        (directory / "evaluation.json").read_text()
-    )
+    results = RunResultsRepository(directory)
+    study = results.find_study()
+    baseline = study.baseline.evaluation if study is not None else results.load_evaluation()
     if baseline is not None and baseline.level_trim is not None:
         raise MatlabError("MATLAB stability requires a steady glide; level-flight thrust dynamics are not modeled")
     if baseline is None or baseline.glide_trim is None:
@@ -174,7 +111,7 @@ def check_candidates(directory: Path, matlab_root: Path | None = None) -> Stabil
             def check(name: str, path: Path) -> StabilityCheck:
                 result = StabilityCheck(candidate=name, directory=path)
                 try:
-                    avl = CandidateEvaluation.model_validate_json((path / "evaluation.json").read_text())
+                    avl = RunResultsRepository(path).load_evaluation()
                     data = read_toolbox_input(path)
                     if avl.glide_trim is None or not (
                         isclose(data["avl_airspeed_m_s"], avl.glide_trim.airspeed_m_s)
@@ -204,5 +141,5 @@ def check_candidates(directory: Path, matlab_root: Path | None = None) -> Stabil
     except (engine.EngineError, engine.MatlabExecutionError) as error:
         raise MatlabError(f"MATLAB stability check failed: {error}") from error
 
-    (directory / "matlab-stability.json").write_text(selection.model_dump_json(indent=2) + "\n")
+    results.save_matlab_stability(selection)
     return selection

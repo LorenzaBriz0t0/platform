@@ -5,14 +5,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from aircraft_platform.solvers.avl.reports import AvlError, CandidateEvaluation, read_evaluation
-
-
-def bundled_samples() -> Path:
-    path = os.environ.get("AVL_SAMPLE_DIR")
-    if not path:
-        raise AvlError("AVL_SAMPLE_DIR is unset; run this command inside the Compose AVL service")
-    return Path(path)
+from aircraft_platform.repositories.avl import AvlRunRepository, bundled_samples
+from aircraft_platform.repositories.results import RunResultsRepository
+from aircraft_platform.solvers.avl.reports import AvlError, CandidateEvaluation
 
 
 def run_avl(
@@ -49,16 +44,14 @@ def run_avl(
 
 
 def save_evaluation(directory: Path, result: CandidateEvaluation) -> None:
-    (directory / "evaluation.json").write_text(result.model_dump_json(indent=2) + "\n")
+    RunResultsRepository(directory).save_evaluation(result)
 
 
 def evaluate_native(directory: Path) -> CandidateEvaluation:
     """Replay the bundled Bubble Dancer case with its published mass and trim."""
-    samples = bundled_samples()
-    directory.mkdir(parents=True)
-    for filename in ("bd.avl", "bd.mass", "bd.run", "fuseBD.dat", "ag35.dat", "ag36.dat", "ag37.dat"):
-        shutil.copyfile(samples / filename, directory / filename)
+    repository = AvlRunRepository(directory)
+    repository.stage_native_case()
     run_avl(directory, "bd")
-    result = read_evaluation(directory, {"CL": 0.7, "Cl": 0.0, "Cm": 0.0, "Cn": 0.0})
-    save_evaluation(directory, result)
+    result = repository.load_evaluation({"CL": 0.7, "Cl": 0.0, "Cm": 0.0, "Cn": 0.0})
+    RunResultsRepository(directory).save_evaluation(result)
     return result
