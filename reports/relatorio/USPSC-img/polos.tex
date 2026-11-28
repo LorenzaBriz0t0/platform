@@ -1,0 +1,32 @@
+\begin{tikzpicture}[font=\scriptsize,>=Latex]
+\begin{scope}[x=.27cm,y=.33cm]
+\fill[cinza] (-24,-5) rectangle (0,5);
+\draw[gray!40] (-24,-4)--(0,-4) (-24,4)--(0,4);
+\draw[->] (-24,0)--(1,0);
+\draw[->] (0,-5)--(0,5.3);
+\foreach \x in {-20,-15,-10,-5,0} {
+ \draw (\x,0)--(\x,-.17) node[below] {$\x$};
+}
+\node[above right] at (-24,5) {Todos os polos};
+\node[below] at (-12,-5.25) {$\mathrm{Re}(\lambda)$ [$\mathrm{s}^{-1}$]};
+\node[rotate=90,above] at (-24,0) {$\mathrm{Im}(\lambda)$ [$\mathrm{s}^{-1}$]};
+\foreach \x/\y in {-22.150691/0,-1.5092098/3.1966721,-1.5092098/-3.1966721,-.22048066/0,-10.916864/4.1897779,-10.916864/-4.1897779,-.12205025/1.1023368,-.12205025/-1.1023368}
+  \fill[azul] (\x,\y) circle (2pt);
+\end{scope}
+\begin{scope}[shift={(8.05cm,0)},x=1.38cm,y=.33cm]
+\fill[cinza] (-2.2,-5) rectangle (0,5);
+\draw[gray!40] (-2.2,-4)--(0,-4) (-2.2,4)--(0,4);
+\draw[->] (-2.2,0)--(.32,0);
+\draw[->] (0,-5)--(0,5.3);
+\foreach \x in {-2,-1,0} {
+ \draw (\x,0)--(\x,-.17) node[below] {$\x$};
+}
+\foreach \y in {-4,-2,2,4} {
+ \draw (0,\y)--(.08,\y) node[right] {$\y$};
+}
+\node[below] at (-1.1,-5.25) {$\mathrm{Re}(\lambda)$ [$\mathrm{s}^{-1}$]};
+\node[above right] at (-2.2,5) {Ampliação};
+\foreach \x/\y in {-1.5092098/3.1966721,-1.5092098/-3.1966721,-.22048066/0,-.12205025/1.1023368,-.12205025/-1.1023368}
+ \fill[azul] (\x,\y) circle (2pt);
+\end{scope}
+\end{tikzpicture}

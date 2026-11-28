@@ -26,11 +26,8 @@ def optimize_in_compose(flightcase: Path, directory: Path, settings: SearchSetti
     try:
         subprocess.run([*compose, "up", "-d", "--wait", "avl"], cwd=root, check=True)
         subprocess.run([
-            *compose, "exec", "-T", "avl", "python", "-m", "aircraft_platform", "optimize",
-            case.as_posix(), "--out", output.as_posix(),
-            "--span-bounds", *map(str, settings.span_bounds),
-            "--taper-bounds", *map(str, settings.taper_bounds),
-            "--generations", str(settings.generations), "--seed", str(settings.seed),
+            *compose, "exec", "-T", "avl", "python", "-m", "aircraft_platform.pipeline.optimize",
+            case.as_posix(), output.as_posix(), settings.model_dump_json(),
         ], cwd=root, check=True)
     except subprocess.CalledProcessError as error:
         raise AvlError(f"Docker Compose exited with status {error.returncode}: {' '.join(error.cmd)}") from error

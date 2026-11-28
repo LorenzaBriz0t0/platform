@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=.62cm,y=2.1cm,>=Latex,font=\scriptsize]
+\draw[azul!18] (0,.5)--(10,.5) (0,1)--(10,1);
+\draw[->] (0,0)--(10.5,0) node[right] {$t$ (s)};
+\draw[->] (0,0)--(0,1.16) node[above] {Amplitude};
+\foreach \x in {0,2,4,6,8,10} {\draw (\x,0)--(\x,-.02) node[below] {\x};}
+\foreach \y/\rotulo in {.5/{0,5},1/1} {\draw (0,\y)--(-.11,\y) node[left] {\rotulo};}
+\draw[verde,thick,domain=0:10,samples=80,smooth] plot(\x,{exp(-.12205*\x)});
+\draw[azul,thick,dashed,domain=0:10,samples=80,smooth] plot(\x,{exp(-1.50921*\x)});
+\draw[black!65,thick,dashdotted,domain=0:2,samples=65,smooth] plot(\x,{exp(-10.91686*\x)});
+\draw[verde,thick] (11.5,.82)--(12.6,.82) node[right,text=tinta] {Fugoide};
+\draw[azul,thick,dashed] (11.5,.58)--(12.6,.58) node[right,text=tinta] {Dutch Roll};
+\draw[black!65,thick,dashdotted] (11.5,.34)--(12.6,.34) node[right,text=tinta] {Curto Período};
+\end{tikzpicture}

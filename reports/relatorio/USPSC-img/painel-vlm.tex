@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\definecolor{ligado}{HTML}{17637C}
+\definecolor{esteira}{HTML}{B95D23}
+\filldraw[fill=black!4,draw=black!65] (0,0) rectangle (6.4,2.65);
+\draw[black!32,dotted] (4.8,0)--(4.8,2.65);
+\draw[ligado,very thick,-Latex] (1.6,2.65)--(1.6,0);
+\draw[esteira,thick,dashed,-Latex] (1.6,0)--(8.5,0);
+\draw[esteira,thick,dashed] (1.6,2.65)--(8.5,2.65);
+\draw[esteira,thick,-Latex] (7.4,2.65)--(6.54,2.65);
+\draw[->,thick] (-1.12,1.32)--(-.14,1.32) node[midway,above] {$\mathbf V_\infty$};
+\fill[ligado] (4.8,1.32) circle (2.7pt) node[above left=4pt,align=right,text=black] {Ponto de\\colocação};
+\node[anchor=west,text=ligado] at (1.72,.72) {Segmento ligado};
+\node[anchor=west,text=esteira] at (6.56,1.31) {Esteira};
+\foreach \x in {0,1.6,4.8,6.4}
+  \draw[black!50] (\x,-.14)--(\x,-.59);
+\draw[<->] (0,-.51)--(1.6,-.51) node[midway,below] {$c_p/4$};
+\draw[<->] (0,-1.09)--(4.8,-1.09) node[midway,below] {$3c_p/4$};
+\draw[<->] (0,-1.68)--(6.4,-1.68) node[midway,below] {$c_p$};
+\end{tikzpicture}

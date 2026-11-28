@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,node distance=4mm,font=\small,
+  etapa/.style={fill=cinza,draw=azul!45,rounded corners=2pt,minimum height=9mm,minimum width=2.48cm,align=center},
+  caminho/.style={->,thick,azul}]
+\node[etapa] (files) {Geometria, massa\\e caso de voo};
+\node[etapa,right=of files] (flow) {VLM e trimagem\\\texttt{OPER}};
+\node[etapa,right=of flow] (mode) {Análise modal\\\texttt{MODE}};
+\node[etapa,right=of mode] (data) {Leitura e checagem\\em Python};
+\draw[caminho] (files)--(flow);
+\draw[caminho] (flow)--(mode);
+\draw[caminho] (mode)--(data);
+\end{tikzpicture}

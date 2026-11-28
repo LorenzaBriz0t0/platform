@@ -1,0 +1,10 @@
+\subsection{Limites do objeto de saída e tratamento de falhas}
+\label{sec:contrato-saida}
+
+O contrato executável opera sobre arquivos produzidos pelo processo externo. O adaptador registra a saída padrão e a saída de erro, usa um limite de 60 segundos e gera erro quando o processo falha. Depois da execução, o leitor ainda pode rejeitar relatórios incompletos. Um rótulo ausente em \code{FT} ou \code{ST} e uma lista sem polos para o caso solicitado impedem a montagem do resultado. Um relatório lido com sucesso pode descrever um caso fisicamente instável, que continua sendo um resultado válido. Nesse caso, o indicador de estabilidade vale falso. Se a trimagem exceder a tolerância, a avaliação termina com erro antes de produzir o resumo.
+
+Essa distinção se estende à análise de desempenho. O campo \campo{stall_speed_status} vale \code{unevaluated}; ele informa ausência de avaliação. Uma execução com estática e dinâmica aprovadas não fornece por isso um $C_{L,\max}$. O plano prevê documentar o valor de $C_{L,\max}$, a sua fonte e o método usado para obter a velocidade de estol. Um resultado sem essa informação permite usar a eficiência $C_L/C_D$ apenas na condição de voo resolvida. Ele não encerra a verificação de restrições de desempenho de um candidato.
+
+O resultado deve ser interpretado com o conjunto de evidências da execução. O par de autovalores da fugoide, por exemplo, é fornecido em partes real e imaginária, mas a estrutura \code{Eigenvalue} não armazena o autovetor, a classificação modal ou a velocidade de referência. É o relatório em \code{avl.stdout} que permite examinar os estados participantes. O estudo de caso une os dois arquivos para identificar os modos e calcular amortecimento, frequência e envoltória.
+
+\contract{No resultado atual, o teste dinâmico usa todos os polos lidos para o índice selecionado. Já a classificação física de cada modo acrescenta informação extraída dos autovetores. Preservar o arquivo bruto permite auditar essa classificação ou aplicar métricas diferentes sem reconstruir o significado do JSON por inferência.}

@@ -39,6 +39,7 @@ def evaluate_trial(
         span_m=dimensions.projected_extent_m,
         wing_area_m2=dimensions.area_m2,
         directory=directory,
+        wing_geometry=variant.aircraft.wing,
     )
     try:
         trial.evaluation = evaluate_case(variant, directory)

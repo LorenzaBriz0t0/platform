@@ -1,0 +1,272 @@
+\section{Confirmação com MATLAB Aerospace Toolbox}
+\label{sec:aerospace-toolbox}
+\label{sec:fonte-aerodinamica-toolbox}
+\label{sec:sobreposicao-modos}
+
+AVL e Aerospace Toolbox se sobrepõem na análise modal, com a mesma base física de Newton--Euler, mas caminhos distintos de montagem da dinâmica. O AVL resolve a aerodinâmica e usa massa, CG e inércias para calcular modos em \campo{MODE}. O Toolbox recebe os coeficientes e derivadas desse resultado, reconstrói as cargas e calcula os modos pela dinâmica de corpo rígido acrescida dos termos de massa e inércia aparentes usados pelo AVL. Assim, a concordância verifica a integração das duas implementações; não constitui validação aerodinâmica independente \cite{avl,aerospace-toolbox}.
+
+\campo{Aero.FixedWing} precisa de uma fonte de dados aerodinâmicos: coeficientes, derivadas ou tabelas. Poderia receber ensaios, CFD, equações do usuário ou dados importados do Digital DATCOM. Neste projeto, a fonte é o AVL. O Toolbox dimensiona as cargas, por exemplo $L=\bar qSC_L$ e $M=\bar qSc_{\mathrm{ref}}C_m$, e avalia sua participação nas equações de movimento. As hipóteses de escoamento do AVL, portanto, também limitam a previsão obtida no MATLAB.
+
+\subsection{Dados enviados ao MATLAB e ponto de operação}
+\label{sec:ponte-matlab-codigo}
+
+\campo{read_toolbox_input}, em \campo{solvers/matlab/stability.py}, lê \campo{forces.ft}, \campo{stability.st}, \campo{aircraft.run}, \campo{aircraft.mass} e \campo{avl.stdout}. Exige eixos padrão do AVL, voo simétrico com taxas nulas, força lateral desprezível, linha agregada de massa e coincidência entre CG e referência de momentos. Converte comprimentos, área, massa e inércias para SI por \campo{Lunit} e \campo{Munit}.
+
+O conjunto de dados enviado ao MATLAB contém referências geométricas, massa, CG, seis componentes de inércia, os tensores aparentes e o arrasto de perfil, densidade, gravidade, velocidade, $\alpha_0$, $\theta_0$ e as matrizes aerodinâmicas. As linhas são ordenadas como $(C_D,C_Y,C_L,C_\ell,C_m,C_n)$, usando \campo{Cl'tot} e \campo{Cn'tot} para os momentos nos eixos de estabilidade. As colunas de \campo{angle_derivatives} são $(\alpha,\beta)$; as de \campo{rate_derivatives}, $(\hat p',\hat q',\hat r')$.
+
+A confirmação exige o planeio equilibrado da Seção~\ref{sec:avaliador-fisico}: velocidade e atitude do \campo{.run} devem coincidir com \campo{glide_trim} em \campo{evaluation.json}. O replay nativo de alvos fixos e o voo nivelado com tração ideal não entram nessa verificação. Dessa forma, a comparação mantém o mesmo ponto de operação nos dois ambientes.
+
+\campo{_engine_module} encontra o Engine pela instalação informada, por \campo{MATLAB_ROOT} ou pela busca em \campo{/Applications}. \campo{check_candidates} abre a sessão, adiciona a pasta do script, chama a função MATLAB e valida sua resposta JSON:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{SingleSpace}\small\begin{verbatim}
+engine = _engine_module(matlab_root)
+session = engine.start_matlab("-nodesktop -nosplash")
+session.addpath(str(Path(__file__).resolve().parent), nargout=0)
+result.toolbox = ToolboxStability.model_validate_json(
+    session.check_stability(json.dumps(data))
+)
+\end{verbatim}
+\end{SingleSpace}
+\end{minipage}\par
+
+\campo{start_matlab} inicia o MATLAB instalado; \campo{addpath} permite localizar \campo{check_stability.m}; \campo{session.check_stability} é a chamada que executa esse arquivo. O auxiliar interno \campo{check} conserva o resultado ou erro de cada candidato. A sessão é encerrada por \campo{session.quit} em \campo{finally}, mesmo em caso de falha. Erros da integração usam \campo{MatlabError}.
+
+\subsection{Reconstrução das cargas e conversões}
+\label{sec:script-matlab}
+
+\campo{check_stability.m} interpreta a entrada com \campo{jsondecode} e cria a aeronave, o estado e o ambiente em unidades métricas, radianos e seis graus de liberdade. O tensor utiliza os produtos de inércia com sinal negativo fora da diagonal. A rotação $T=\operatorname{diag}(-1,1,-1)$ leva a base geométrica, orientada para trás, direita e cima, à base de corpo, para frente, direita e baixo:
+\[
+ I_b=TI_gT^T.
+\]
+A posição do CG é convertida pela mesma transformação. \campo{CenterOfPressure} recebe as coordenadas do CG para conservar a referência dos momentos importados; isso não representa um novo cálculo físico do centro de pressão.
+
+O vetor aerodinâmico na vizinhança do trim é
+\[
+ \mathbf C\simeq\mathbf C_0+
+ D_{\alpha\beta}\begin{bmatrix}\alpha-\alpha_0\\\beta\end{bmatrix}
+ +D_{\Omega,b}\begin{bmatrix}p\\q\\r\end{bmatrix}.
+\]
+O modelo mantém as derivadas no ponto de operação e as deflexões de trimagem fixas. Para que a parcela constante e os termos de ângulo recuperem $\mathbf C_0$, o script usa $\mathbf C_{\mathrm{off}}=\mathbf C_0-D_{\alpha\beta}[\alpha_0,0]^T$. As taxas do AVL são adimensionais e expressas na base de estabilidade; sua conversão para taxas dimensionais de corpo é
+\[
+ D_{\Omega,b}=D_\Omega\,
+ \operatorname{diag}\!\left(\frac{b}{2V_0},
+                \frac{c_{\mathrm{ref}}}{2V_0},\frac{b}{2V_0}\right)
+ R_{b\to s}.
+\]
+
+\begin{table}[!htbp]
+\centering
+\caption{Operações do script MATLAB e sua finalidade}
+\label{tab:comandos-toolbox}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.39\linewidth}X@{}}
+\toprule
+Objeto ou comando & Papel na análise \\
+\midrule
+\campo{Aero.FixedWing} & Representar a aeronave e suas escalas de referência. \\
+\campo{Aero.FixedWing.State}; \campo{Aero.Aircraft.Environment} & Registrar massa, inércia, velocidade, orientação, densidade e gravidade. \\
+\campo{Aero.FixedWing.Coefficient} & Associar os seis coeficientes ao termo constante, ângulos e taxas. \\
+\campo{forcesAndMoments} & Conferir o balanço de forças e momentos no trim. \\
+\campo{staticStability} & Calcular derivadas por diferenças centrais e conferir os sinais restauradores. \\
+\campo{setBodyVelocity}; \campo{nonlinearDynamics} & Atualizar o estado perturbado e obter suas derivadas temporais. \\
+\campo{eig(A)} & Calcular os oito autovalores da matriz montada pelo script. \\
+\campo{jsondecode}; \campo{jsonencode} & Receber e devolver os dados para o Python. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir de \campo{check_stability.m}.}
+\end{table}
+
+\subsection{Resíduos, linearização e diferenças em relação ao AVL}
+\label{sec:diferencas-avl-toolbox}
+
+A trimagem exige norma da força residual dividida pelo peso até $10^{-4}$ e cada momento residual dividido por sua escala até $10^{-4}$. \campo{staticStability} calcula as inclinações dimensionais dos momentos; a divisão por $\bar qSc_{\mathrm{ref}}$ para arfagem e $\bar qSb$ para rolagem e guinada recupera os três coeficientes por radiano dos testes estáticos.
+
+Para a dinâmica, o script seleciona $\mathbf x=(U,V,W,P,Q,R,\Phi,\Theta)^T$. As posições e o rumo absoluto são estados cinemáticos retirados da comparação no voo reto. A função auxiliar \campo{dynamics_at} atualiza velocidade, taxas e atitude e chama \campo{nonlinearDynamics}. Cada coluna da matriz é calculada por
+\[
+ A_{:i}\simeq\frac{f(\mathbf x_0+h_i\mathbf e_i)-f(\mathbf x_0-h_i\mathbf e_i)}{2h_i},
+ \qquad h_i=10^{-5}\max(1,|x_{0,i}|).
+\]
+Os índices 4 a 11 selecionam as derivadas desses estados na saída de seis graus de liberdade. \campo{eig(A)} fornece os polos. O script usa MATLAB base e Aerospace Toolbox, com diferenciação explícita: não chama \campo{linearize}, \campo{ss}, \campo{damp} ou \campo{lsim}, e não constrói $B$.
+
+\begin{table}[!htbp]
+\centering
+\caption{Diferenças entre os dois caminhos de análise modal}
+\label{tab:comparacao-calculo-dinamica}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}XX@{}}
+\toprule
+Etapa & AVL & Aerospace Toolbox na plataforma \\
+\midrule
+Aerodinâmica & Resolve a rede de vórtices e suas derivadas. & Recebe a expansão local dos coeficientes AVL. \\
+Dinâmica & \campo{MODE} monta o sistema linear com massa, inércia e aerodinâmica quase estacionária. & \campo{nonlinearDynamics} avalia a mecânica no estado perturbado; o auxiliar acrescenta os termos aparentes e diferencia as saídas para formar $A$. \\
+Modos & Calcula autovalores e autovetores; disponibiliza $A$ e $B$ no solver. & Calcula autovalores de $A$ para oito estados e comandos fixos. \\
+Saída usada & Relatórios de forças, derivadas e \campo{modes.eig}. & Matriz, polos, resíduos e derivadas em \campo{matlab-stability.json}. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria com base em \citeonline{avl,aerospace-toolbox}.}
+\end{table}
+
+A aproximação quase estacionária do AVL admite que as cargas acompanhem o estado instantâneo, com validade ligada a pequenas frequências reduzidas \cite{avl}. O MATLAB mantém a mesma aerodinâmica local, mas avalia os termos mecânicos e cinemáticos pela sua implementação de corpo rígido. A ordem dinâmica do AVL, $(u,w,q,\theta,v,p,r,\phi)$, precisa ser compatibilizada com a ordem escolhida no script antes de comparar entradas de matrizes. Uma transformação constante inversível preserva polos por $A_2=TA_1T^{-1}$.
+
+A diferença observada na primeira implementação não era apenas arredondamento: faltavam termos presentes na dinâmica do AVL. No candidato 088, o polo de rolamento era $-27{,}346975~\mathrm{s^{-1}}$ no AVL e $-39{,}242988~\mathrm{s^{-1}}$ no MATLAB. A comparação do código-fonte da versão 3.52 e das matrizes permitiu identificar e corrigir duas causas.
+
+\subsubsection{O que significam massa e inércia aparentes}
+
+A massa do planador corresponde às suas peças e equipamentos. Seus momentos de inércia descrevem como essa massa se distribui em relação aos eixos: quanto mais distante do eixo estiver a massa, maior será a resistência a iniciar ou parar uma rotação. Em rolamento, por exemplo, uma asa sobe enquanto a outra desce; massas próximas às pontas dificultam mudar essa rotação.
+
+Quando a aeronave acelera ou muda sua rotação, também precisa acelerar parte do ar ao redor. A reação desse ar altera a relação entre as forças ou momentos aplicados e as acelerações resultantes. O AVL representa essa contribuição por uma matriz de massa aparente e outra de inércia aparente. Esses termos não representam peças adicionais nem aumentam o peso físico do planador.
+
+No candidato 088, o momento de inércia rígido de rolamento é aproximadamente $0{,}2052~\mathrm{kg\,m^2}$ e a contribuição aparente é $0{,}08818~\mathrm{kg\,m^2}$. A soma nessa direção é aproximadamente $0{,}2933~\mathrm{kg\,m^2}$. Ao considerar apenas a primeira parcela, a implementação anterior previa uma resposta de rolamento mais rápida. Esse exemplo ilustra uma componente; o cálculo utiliza os tensores completos, inclusive seus termos fora da diagonal.
+
+\campo{parse_apparent_mass} lê os tensores impressos por \campo{APPSHO} em \campo{avl.stdout}. Eles já estão em SI e já incluem a densidade de referência do arquivo de massa. O Python ajusta sua escala pela razão entre a densidade do caso e essa densidade de referência; o MATLAB transforma seus eixos pela mesma matriz $T$ aplicada à inércia rígida. As componentes fora da diagonal desse relatório já possuem o sinal do tensor e não recebem uma segunda inversão de sinal.
+
+Para reproduzir a formulação de \campo{SYSMAT}, definem-se, nos eixos de corpo,
+\[
+ M_e=mI_3+M_a,\qquad J_e=J+J_a,
+\]
+\[
+ \dot{\mathbf v}=M_e^{-1}\left[\mathbf F_a-
+ \boldsymbol\omega\times(M_e\mathbf v)\right]+\mathbf g_b,
+ \qquad
+ \dot{\boldsymbol\omega}=J_e^{-1}\left[\mathbf M_a-
+ \boldsymbol\omega\times(J_e\boldsymbol\omega)\right].
+\]
+Aqui $M_a$ e $J_a$ são os tensores aparentes; $\mathbf M_a$ é o momento aerodinâmico. A gravidade permanece como aceleração fora da inversa de $M_e$, conforme a implementação modal do AVL. A conferência independente do equilíbrio de forças continua usando a massa física e o peso $mg$. O auxiliar \campo{dynamics_at} recupera as cargas da dinâmica rígida do Toolbox e aplica essas relações antes da diferenciação. Trata-se de uma compatibilização com o modelo modal do AVL para o voo reto simétrico admitido pelo programa.
+
+\subsubsection{Derivada lateral e conferência numérica}
+
+A segunda diferença está na saída da versão 3.52: o termo de arrasto de perfil \campo{CDREF} participa da derivada de força usada internamente em \campo{MODE}, mas sua contribuição não aparece em $C_{Y\beta}$ no relatório \campo{ST}. Para reconstruir essa mesma força nos eixos de estabilidade, o MATLAB usa
+\[
+ C_{Y\beta,\mathrm{efetivo}}=C_{Y\beta,\mathrm{ST}}-C_{D0}.
+\]
+Os dados brutos exportados pelo AVL permanecem preservados. Sem essa correção, incluir os tensores aparentes alinha os modos longitudinais, mas ainda deixa uma diferença nos modos laterais.
+
+Após as duas correções, os polos foram novamente calculados pelo MATLAB instalado, para o original e o candidato 088, no mesmo ponto de operação. O pareamento minimiza a distância entre polos complexos, sem depender da ordem de saída dos solvers. O maior erro relativo $|\lambda_{\mathrm{MATLAB}}-\lambda_{\mathrm{AVL}}|/|\lambda_{\mathrm{AVL}}|$ foi $0{,}00736\%$ no original e $0{,}00441\%$ no vencedor. A impressão dos tensores aparentes pelo AVL tem quatro algarismos significativos; as derivadas também são importadas de relatórios com precisão limitada. A concordância alcançada é compatível com essas limitações de intercâmbio.
+
+A sensibilidade ao passo da diferença central foi conferida repetindo o cálculo com fatores $10^{-4}$ e $10^{-6}$, em torno do padrão $10^{-5}$. A maior mudança relativa de polo foi inferior a $1{,}5\times10^{-9}$. Assim, o erro residual observado não é explicado pelo passo nessa faixa. Os pares de polos e os resultados dessa verificação estão em \campo{reports/bubble-dancer/dynamics-validation.json}. Essa concordância verifica a montagem da dinâmica com dados compartilhados; não substitui uma validação experimental.
+
+\subsection{Confirmação, seleção e resultado registrado}
+
+\campo{ToolboxStability} guarda versão MATLAB, ponto de operação, resíduos, derivadas, matriz $A$, ordem dos estados e oito polos. Suas propriedades aplicam os testes estáticos e exigem trimagem e polos decrescentes na aprovação dinâmica. A classe valida valores finitos e listas de oito estados e polos; o formato $8\times8$ de $A$ decorre do script, sem validador adicional de matriz quadrada. \campo{StabilityCheck} associa candidato, diretório, indicadores AVL e resultado ou erro MATLAB; \campo{StabilitySelection} reúne original, verificações e vencedor opcional.
+
+\campo{confirm_ranked_trials} verifica o original e percorre os candidatos aprovados no AVL por $C_L/C_D$ decrescente, parando na primeira confirmação. Reaproveita a verificação do original quando necessário e admite ausência de vencedor. Assim, a decisão final mantém a eficiência do AVL e exige também os critérios do Toolbox.
+
+A aplicação desse procedimento ao original e ao candidato 088 está reunida nas tabelas e nos gráficos da subseção seguinte.
+
+\subsection{Relatório do vencedor e visualização dos polos}
+\label{sec:relatorio-vencedor}
+
+A execução registrada em \campo{runs/bd-common-glide} avaliou 89 geometrias com semente 42 e oito gerações. A busca foi delimitada pelos fatores de envergadura $[0{,}9,1{,}1]$ e de afilamento $[0{,}8,1{,}2]$. Esses intervalos foram definidos como parâmetros da implementação inicial do otimizador. O projeto não registra uma justificativa estrutural ou experimental para seus valores específicos. O fator de envergadura do vencedor, $1{,}09994$, ficou próximo do limite superior. Assim, o ganho apresentado depende do domínio de busca adotado e das hipóteses de massa, CG e inércia rígida constantes; os termos aparentes acompanham a geometria.
+
+O ganho absoluto e o percentual em relação ao original são calculados por
+\[
+\Delta(L/D)=(L/D)_{\mathrm{vencedor}}-(L/D)_{\mathrm{original}},
+\qquad
+g_{L/D}=100\frac{\Delta(L/D)}{(L/D)_{\mathrm{original}}}.
+\]
+Nesta execução, $\Delta(L/D)=1{,}8742$ e $g_{L/D}=7{,}55\%$, com $L/D$ passando de $24{,}8171$ para $26{,}6913$ na mesma velocidade de $5{,}64806~\mathrm{m/s}$.
+
+\begin{table}[H]
+\centering
+\caption{Coeficientes e trimagem do original e do vencedor confirmado}
+\label{tab:coeficientes-vencedor}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Grandeza & Original & Vencedor & Variação \\
+\midrule
+$C_L$ & $0{,}714980$ & $0{,}715060$ & $0{,}000080$ \\
+$C_D$ & $0{,}028810$ & $0{,}026790$ & $-0{,}002020$ \\
+$C_Y$ & $0{,}000000$ & $0{,}000000$ & $0{,}000000$ \\
+$C_\ell$ & $0{,}000000$ & $0{,}000000$ & $0{,}000000$ \\
+$C_m$ & $0{,}000000$ & $0{,}000000$ & $0{,}000000$ \\
+$C_n$ & $0{,}000000$ & $0{,}000000$ & $0{,}000000$ \\
+$C_{m\alpha}$ ($\mathrm{rad^{-1}}$) & $-0{,}908144$ & $-0{,}981098$ & $-0{,}072954$ \\
+$C_{\ell\beta}$ ($\mathrm{rad^{-1}}$) & $-0{,}232505$ & $-0{,}232433$ & $0{,}000072$ \\
+$C_{n\beta}$ ($\mathrm{rad^{-1}}$) & $0{,}055059$ & $0{,}049220$ & $-0{,}005839$ \\
+$\alpha$ (graus) & $2{,}934750$ & $2{,}720610$ & $-0{,}214140$ \\
+$\delta_e$ (graus) & $-0{,}628790$ & $-0{,}230610$ & $0{,}398180$ \\
+$\gamma$ (graus) & $-2{,}307476$ & $-2{,}145605$ & $0{,}161871$ \\
+$\theta$ (graus) & $0{,}627274$ & $0{,}575005$ & $-0{,}052269$ \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir dos registros de \campo{runs/bd-common-glide}.}
+\end{table}
+
+Os coeficientes totais de rolagem e guinada da Tabela~\ref{tab:coeficientes-vencedor} seguem os eixos do relatório de forças \campo{forces.ft}. As derivadas estáticas seguem os rótulos \campo{Cma}, \campo{Clb} e \campo{Cnb} de \campo{stability.st}. A transformação para os eixos de estabilidade empregada no MATLAB foi descrita anteriormente.
+
+\begin{table}[H]
+\centering
+\caption{Mudanças geométricas da asa na configuração vencedora}
+\label{tab:geometria-vencedor}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Grandeza & Original & Vencedor & Variação \\
+\midrule
+Envergadura (m) & $2{,}961640$ & $3{,}257629$ & $0{,}295989$ \\
+Área projetada ($\mathrm{m^2}$) & $0{,}650926$ & $0{,}650926$ & $0{,}000000$ \\
+Alongamento & $13{,}475126$ & $16{,}303152$ & $2{,}828026$ \\
+Corda na raiz (m) & $0{,}266700$ & $0{,}224137$ & $-0{,}042563$ \\
+Corda na ponta (m) & $0{,}085725$ & $0{,}085500$ & $-0{,}000225$ \\
+Razão ponta/raiz & $0{,}321429$ & $0{,}381462$ & $0{,}060033$ \\
+MAC (m) & $0{,}227667$ & $0{,}204367$ & $-0{,}023301$ \\
+Enflechamento (graus) & $3{,}347449$ & $3{,}043899$ & $-0{,}303550$ \\
+Diedro (graus) & $10{,}114467$ & $9{,}211983$ & $-0{,}902484$ \\
+Incidência na raiz (graus) & $1{,}400000$ & $1{,}400000$ & $0{,}000000$ \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir dos registros de \campo{runs/bd-common-glide}.}
+\end{table}
+
+A transformação conserva a área projetada ao corrigir as cordas após alterar envergadura e afilamento. As coordenadas $x$ e $z$ dos bordos de ataque e as incidências das seções são preservadas; a ampliação das coordenadas $y$ altera também os ângulos de enflechamento e diedro calculados entre raiz e ponta. A massa da asa não é atualizada separadamente no modelo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{USPSC-TA-Textual/polos-otimizacao.png}
+\caption{Polos do original e do candidato 088 no planeio equilibrado. Os painéis superiores mostram todos os polos; os inferiores ampliam a região próxima ao eixo imaginário. Os círculos azuis representam o original e as cruzes laranjas, o vencedor. As colunas correspondem ao AVL e ao MATLAB.}
+\label{fig:polos-otimizacao}
+\fonte{Elaboração própria com \campo{plot_poles.m} e os registros dos dois solvers.}
+\end{figure}
+
+Todos os polos apresentados têm parte real negativa. As coordenadas completas do vencedor estão na Tabela~\ref{tab:polos-vencedor}; cada linha compara o mesmo modo físico nos dois solvers, reunindo os polos conjugados com o símbolo $\pm$. A ordem de saída dos arquivos não define a correspondência.
+
+\begin{table}[H]
+\centering
+\caption{Comparação dos polos do candidato 088 por modo físico}
+\label{tab:polos-vencedor}
+\label{tab:toolbox-glide}
+\begin{SingleSpace}\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Modo & AVL ($\mathrm{s^{-1}}$) & MATLAB ($\mathrm{s^{-1}}$) & Erro relativo \\
+\midrule
+Rolamento & $-27{,}346975$ & $-27{,}345879$ & $0{,}004007\%$ \\
+Dutch roll & $-1{,}661879\pm 3{,}129724i$ & $-1{,}661795\pm 3{,}129745i$ & $0{,}002422\%$ \\
+Espiral & $-0{,}157662$ & $-0{,}157669$ & $0{,}004405\%$ \\
+Curto período & $-11{,}200760\pm 4{,}268592i$ & $-11{,}200787\pm 4{,}268621i$ & $0{,}000332\%$ \\
+Fugoide & $-0{,}128824\pm 1{,}082948i$ & $-0{,}128824\pm 1{,}082945i$ & $0{,}000278\%$ \\
+\bottomrule
+\end{tabular}\end{SingleSpace}
+\fonte{Elaboração própria com os pares de \campo{dynamics-validation.json}.}
+\end{table}
+
+O erro relativo compara os autovalores complexos completos, $100|\lambda_M-\lambda_A|/|\lambda_A|$, e não apenas suas partes reais. Para os modos oscilatórios, o polo de parte imaginária positiva é comparado ao de parte imaginária positiva; os conjugados negativos produzem o mesmo erro. O pareamento por distância é adequado aos modos separados deste caso. Em condições com modos próximos ou que mudem de natureza, os autovetores devem complementar sua identificação física.
+
+A geração desses gráficos integra a confirmação MATLAB de cada estudo. A função Python \campo{pole_plot_data} reúne os polos do original e do vencedor confirmado; \campo{session.plot_poles} chama \campo{plot_poles.m}, que grava \campo{poles.png} e a figura editável \campo{poles.fig}. O relatório \campo{comparison.md} inclui os coeficientes, as diferenças geométricas e os ganhos absoluto e percentual de $L/D$. Novos estudos salvam \campo{Trial.wing_geometry}; estudos anteriores recuperam as dimensões de \campo{aircraft.avl} e \campo{aircraft.mass} por \campo{AvlRunRepository.load_wing_geometry}.
+
+\subsection{Comandos de reprodução}
+
+Executado na raiz do projeto, o comando seguinte encadeia otimização AVL e confirmação MATLAB. O Engine e o Aerospace Toolbox devem estar disponíveis na instalação escolhida:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{SingleSpace}\small\begin{verbatim}
+PYTHONPATH=src venv/bin/python -m aircraft_platform run \
+  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-estudo \
+  --matlab-root /Applications/MATLAB_R2026b.app
+\end{verbatim}
+\end{SingleSpace}
+\end{minipage}\par
+
+Para repetir apenas a confirmação, usa-se \campo{matlab-stability} com o diretório já produzido por \campo{run}. Os registros finais são \campo{matlab-stability.json} e, nos estudos, \campo{comparison.md}. A resposta a comandos requer a inclusão das entradas e da matriz $B$, conforme discutido anteriormente.

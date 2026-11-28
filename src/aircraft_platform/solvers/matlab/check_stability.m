@@ -26,18 +26,26 @@ inertia(1,2) = -products(1); inertia(2,1) = inertia(1,2);
 inertia(1,3) = -products(2); inertia(3,1) = inertia(1,3);
 inertia(2,3) = -products(3); inertia(3,2) = inertia(2,3);
 state.Inertia.Variables = avl_to_body * inertia * avl_to_body.';
+rigid_inertia = state.Inertia.Variables;
+apparent_mass = avl_to_body * data.apparent_mass_matrix_kg * avl_to_body.';
+apparent_inertia = avl_to_body * data.apparent_inertia_matrix_kg_m2 * avl_to_body.';
+effective_mass = data.mass_kg * eye(3) + apparent_mass;
+effective_inertia = rigid_inertia + apparent_inertia;
 reference = avl_to_body * data.center_of_gravity_m(:);
 state.CenterOfGravity = reference.';
 state.CenterOfPressure = reference.';
 
 coefficients = Aero.FixedWing.Coefficient("ReferenceFrame", "Stability");
 coefficients.StateVariables = ["Zero", "Alpha", "Beta", "P", "Q", "R"];
-offset = baseline - data.angle_derivatives * [alpha; 0];
+% AVL 3.52 ST omits CDREF from CYb, although MODE includes it.
+angle_derivatives = data.angle_derivatives;
+angle_derivatives(2,2) = angle_derivatives(2,2) - data.profile_drag_coefficient;
+offset = baseline - angle_derivatives * [alpha; 0];
 % AVL derivatives use normalized stability-axis rates. The coefficient
 % object's P, Q and R entries multiply dimensional body rates in rad/s.
 rate_scale = diag([data.span_m, data.chord_m, data.span_m]) / (2 * speed);
 body_rate_derivatives = data.rate_derivatives * rate_scale * state.BodyToStabilityMatrix;
-coefficients.Values = num2cell([offset, data.angle_derivatives, body_rate_derivatives]);
+coefficients.Values = num2cell([offset, angle_derivatives, body_rate_derivatives]);
 aircraft.Coefficients = coefficients;
 
 [force, moment] = forcesAndMoments(aircraft, state, OutputReferenceFrame="Stability");
@@ -58,13 +66,17 @@ A = zeros(numel(x));
 for index = 1:numel(x)
     dx = zeros(size(x));
     dx(index) = 1e-5 * max(1, abs(x(index)));
-    forward = dynamics_at(aircraft, state, x + dx);
-    backward = dynamics_at(aircraft, state, x - dx);
+    forward = dynamics_at(aircraft, state, x + dx, effective_mass, effective_inertia);
+    backward = dynamics_at(aircraft, state, x - dx, effective_mass, effective_inertia);
     A(:, index) = (forward(indices) - backward(indices)) / (2 * dx(index));
 end
 
 poles = eig(A);
-result = struct("matlab_release", version("-release"), "trim_airspeed_m_s", speed, ...
+result = struct("dynamics_model", "avl-3.52-apparent-mass", ...
+    "apparent_mass_matrix_body_kg", apparent_mass, ...
+    "apparent_inertia_matrix_body_kg_m2", apparent_inertia, ...
+    "effective_cy_beta", angle_derivatives(2,2), ...
+    "matlab_release", version("-release"), "trim_airspeed_m_s", speed, ...
     "glide_angle_deg", rad2deg(gamma), "force_residual_n", force(:).', ...
     "moment_residual_nm", moment(:).', "trim_passed", trim_passed, ...
     "derivatives", static, "a_matrix", A, ...
@@ -74,7 +86,7 @@ output = jsonencode(result);
 end
 
 
-function dx = dynamics_at(aircraft, state, x)
+function dx = dynamics_at(aircraft, state, x, effective_mass, effective_inertia)
 state = setBodyVelocity(state, x(1), x(2), x(3));
 state.P = x(4);
 state.Q = x(5);
@@ -82,4 +94,14 @@ state.R = x(6);
 state.Phi = x(7);
 state.Theta = x(8);
 dx = nonlinearDynamics(aircraft, state);
+% Match AVL SYSMAT: gravity is an acceleration outside the effective-mass
+% inverse. Keep the physical mass for the independent force/trim check.
+velocity = x(1:3);
+omega = x(4:6);
+gravity = state.Environment.Gravity * [-sin(x(8)); sin(x(7))*cos(x(8)); cos(x(7))*cos(x(8))];
+force = state.Mass * (dx(4:6) - gravity + cross(omega, velocity));
+inertia = state.Inertia.Variables;
+moment = inertia * dx(7:9) + cross(omega, inertia * omega);
+dx(4:6) = effective_mass \ (force - cross(omega, effective_mass * velocity)) + gravity;
+dx(7:9) = effective_inertia \ (moment - cross(omega, effective_inertia * omega));
 end

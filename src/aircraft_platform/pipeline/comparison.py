@@ -2,11 +2,17 @@
 
 from math import hypot
 
+from scipy.optimize import linear_sum_assignment
+
+from aircraft_platform.geometry.factories import surface_dimensions
+
 from aircraft_platform.pipeline.study_models import StudyResult
 from aircraft_platform.solvers.matlab.models import StabilitySelection
 
 
-def comparison_markdown(study: StudyResult, selection: StabilitySelection) -> str:
+def comparison_markdown(
+    study: StudyResult, selection: StabilitySelection, *, pole_plot: str | None = None,
+) -> str:
     stock = study.baseline.directory.name
     leader = study.best.directory.name if study.best is not None else None
     winner = selection.winner.directory.name if selection.winner is not None else None
@@ -68,6 +74,9 @@ def comparison_markdown(study: StudyResult, selection: StabilitySelection) -> st
         "",
         f"Configuração original `{stock}`. Líder da triagem no AVL `{leader or '—'}`. {outcome}",
         "",
+        *winner_markdown(study, selection),
+        "",
+        *([f"![Polos no plano complexo]({pole_plot})", "", "[Abrir figura no MATLAB](poles.fig)", ""] if pole_plot else []),
         *performance,
         "",
         *stability,
@@ -79,3 +88,164 @@ def comparison_markdown(study: StudyResult, selection: StabilitySelection) -> st
         *errors,
         "",
     ])
+
+
+def pole_plot_data(study: StudyResult | None, selection: StabilitySelection) -> dict:
+    """Collect stock and confirmed-winner poles for MATLAB plotting."""
+    series = []
+    if study is not None and study.baseline.evaluation is not None:
+        series.append({
+            "label": "Stock", "solver": "AVL",
+            "poles": [pole.model_dump() for pole in study.baseline.evaluation.eigenvalues],
+        })
+    if selection.stock is not None and selection.stock.toolbox is not None:
+        series.append({
+            "label": "Stock", "solver": "MATLAB",
+            "poles": [pole.model_dump() for pole in selection.stock.toolbox.eigenvalues],
+        })
+    winner = selection.winner
+    if winner is not None:
+        if study is not None:
+            trial = next(trial for trial in study.trials if trial.directory.name == winner.directory.name)
+            series.append({
+                "label": "Winner", "solver": "AVL",
+                "poles": [pole.model_dump() for pole in trial.evaluation.eigenvalues],
+            })
+        series.append({
+            "label": "Winner", "solver": "MATLAB",
+            "poles": [pole.model_dump() for pole in winner.toolbox.eigenvalues],
+        })
+    return {"series": series}
+
+
+def winner_markdown(study: StudyResult, selection: StabilitySelection) -> list[str]:
+    """Compare the confirmed winner against stock using saved candidate data."""
+    if selection.winner is None:
+        return []
+    winner = next(
+        trial for trial in study.trials
+        if trial.directory.name == selection.winner.directory.name
+    )
+    stock = study.baseline
+    baseline, optimized = stock.evaluation, winner.evaluation
+    change = optimized.lift_to_drag - baseline.lift_to_drag
+    percent = 100 * change / baseline.lift_to_drag
+    lines = [
+        "## Resultado do vencedor",
+        "",
+        f"Candidato confirmado **{winner.directory.name}**.",
+        "",
+        f"L/D original **{baseline.lift_to_drag:.4f}**, L/D do vencedor **{optimized.lift_to_drag:.4f}**.",
+        f"Variação absoluta **{change:+.4f}**, variação percentual **{percent:+.2f}%**.",
+        "",
+        "Área projetada, massa, CG, inércia rígida, velocidade, densidade e entrada de arrasto de perfil "
+        "foram mantidos constantes durante a busca. Os termos aparentes acompanham a geometria. "
+        "O resultado corresponde ao ponto de planeio avaliado.",
+        "",
+        "### Coeficientes e trimagem",
+        "",
+        "| Grandeza | Original | Vencedor | Variação |",
+        "|---|---:|---:|---:|",
+    ]
+    quantities = [
+        ("C_L", baseline.forces.cl, optimized.forces.cl),
+        ("C_D", baseline.forces.cd, optimized.forces.cd),
+        ("C_Y", baseline.forces.side, optimized.forces.side),
+        ("C_l (eixos do relatório FT)", baseline.forces.roll, optimized.forces.roll),
+        ("C_m", baseline.forces.pitch, optimized.forces.pitch),
+        ("C_n (eixos do relatório FT)", baseline.forces.yaw, optimized.forces.yaw),
+        ("C_mα", baseline.derivatives.cm_alpha, optimized.derivatives.cm_alpha),
+        ("C_lβ", baseline.derivatives.cl_beta, optimized.derivatives.cl_beta),
+        ("C_nβ", baseline.derivatives.cn_beta, optimized.derivatives.cn_beta),
+        ("Alpha (°)", baseline.forces.alpha_deg, optimized.forces.alpha_deg),
+        ("Beta (°)", baseline.forces.beta_deg, optimized.forces.beta_deg),
+        ("Elevador (°)", baseline.forces.elevator_deg, optimized.forces.elevator_deg),
+    ]
+    if baseline.glide_trim is not None and optimized.glide_trim is not None:
+        quantities.extend([
+            ("Velocidade (m/s)", baseline.glide_trim.airspeed_m_s, optimized.glide_trim.airspeed_m_s),
+            ("Ângulo de planeio (°)", baseline.glide_trim.flight_path_angle_deg, optimized.glide_trim.flight_path_angle_deg),
+            ("Atitude de arfagem (°)", baseline.glide_trim.pitch_deg, optimized.glide_trim.pitch_deg),
+        ])
+    lines.extend(
+        f"| {label} | {before:.6f} | {after:.6f} | {after - before:+.6f} |"
+        for label, before, after in quantities
+    )
+    lines.extend([
+        "",
+        "### Alterações na geometria da asa",
+        "",
+        "| Grandeza | Original | Vencedor | Variação |",
+        "|---|---:|---:|---:|",
+    ])
+    geometry = [
+        ("Envergadura (m)", stock.span_m, winner.span_m),
+        ("Área projetada (m²)", stock.wing_area_m2, winner.wing_area_m2),
+        ("Alongamento", stock.span_m**2 / stock.wing_area_m2, winner.span_m**2 / winner.wing_area_m2),
+        ("Fator de envergadura", stock.span_factor, winner.span_factor),
+        ("Fator de afilamento", stock.taper_factor, winner.taper_factor),
+    ]
+    if stock.wing_geometry is not None and winner.wing_geometry is not None:
+        original, changed = stock.wing_geometry, winner.wing_geometry
+        geometry.extend([
+            ("Corda na raiz (m)", original.root_chord, changed.root_chord),
+            ("Corda na ponta (m)", original.tip_chord, changed.tip_chord),
+            ("Razão de afilamento ponta/raiz", original.taper_ratio, changed.taper_ratio),
+            (
+                "Corda aerodinâmica média (m)",
+                surface_dimensions(original).mean_aerodynamic_chord_m,
+                surface_dimensions(changed).mean_aerodynamic_chord_m,
+            ),
+            ("Enflechamento (°)", original.sweep_angle, changed.sweep_angle),
+            ("Diedro (°)", original.dihedral_angle, changed.dihedral_angle),
+            ("Incidência na raiz (°)", original.incidence_angle, changed.incidence_angle),
+        ])
+    lines.extend(
+        f"| {label} | {before:.6f} | {after:.6f} | {after - before:+.6f} |"
+        for label, before, after in geometry
+    )
+    if stock.wing_geometry is not None and winner.wing_geometry is not None:
+        lines.extend([
+            "",
+            "### Seções da asa",
+            "",
+            "| Seção | x original / vencedor (m) | y original / vencedor (m) | z original / vencedor (m) | Corda original / vencedor (m) | Incidência original / vencedor (°) |",
+            "|---|---:|---:|---:|---:|---:|",
+        ])
+        section_pairs = zip(
+            stock.wing_geometry.airfoil_distribution,
+            winner.wing_geometry.airfoil_distribution,
+        )
+        for index, (before, after) in enumerate(section_pairs):
+            values = [
+                f"{left:.6f} / {right:.6f}"
+                for left, right in zip(
+                    (*before.leading_edge_xyz_coordinates, before.chord_m, before.incidence_deg),
+                    (*after.leading_edge_xyz_coordinates, after.chord_m, after.incidence_deg),
+                )
+            ]
+            lines.append("| " + " | ".join([str(index), *values]) + " |")
+    lines.extend([
+        "",
+        "### Polos do vencedor",
+        "",
+        "Pareamento um a um pela menor soma das distâncias no plano complexo, "
+        "independente da ordem de saída. Para modos próximos ou degenerados, "
+        "a identificação física também exige examinar os autovetores.",
+        "",
+        "| Par | Polo AVL (s⁻¹) | Polo MATLAB (s⁻¹) | Erro relativo (%) |",
+        "|---:|---:|---:|---:|",
+    ])
+    avl_poles = [complex(p.real, p.imag) for p in optimized.eigenvalues]
+    matlab_poles = [complex(p.real, p.imag) for p in selection.winner.toolbox.eigenvalues]
+    rows, columns = linear_sum_assignment([
+        [abs(avl - matlab) for matlab in matlab_poles] for avl in avl_poles
+    ])
+    for index, (row, column) in enumerate(zip(rows, columns), start=1):
+        avl, matlab = avl_poles[row], matlab_poles[column]
+        error = f"{100 * abs(avl - matlab) / abs(avl):.6f}" if avl else "indefinido (polo AVL nulo)"
+        lines.append(
+            f"| {index} | {avl.real:.7f} {avl.imag:+.7f}i | "
+            f"{matlab.real:.7f} {matlab.imag:+.7f}i | {error} |"
+        )
+    return lines

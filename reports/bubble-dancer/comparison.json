@@ -1,0 +1,7207 @@
+{
+  "baseline": {
+    "span_factor": 1.0,
+    "taper_factor": 1.0,
+    "span_m": 2.96164,
+    "wing_area_m2": 0.6509261175,
+    "directory": "runs/bd-common-glide/candidate-000",
+    "evaluation": {
+      "forces": {
+        "cl": 0.71498,
+        "cd": 0.02881,
+        "roll": -0.0,
+        "pitch": -0.0,
+        "yaw": -0.0,
+        "alpha_deg": 2.93475,
+        "beta_deg": -0.0,
+        "elevator_deg": -0.62879,
+        "side": 0.0
+      },
+      "derivatives": {
+        "cm_alpha": -0.908144,
+        "cl_beta": -0.232505,
+        "cn_beta": 0.055059
+      },
+      "eigenvalues": [
+        {
+          "real": -22.121093,
+          "imag": 0.0
+        },
+        {
+          "real": -1.5394217,
+          "imag": 3.1949229
+        },
+        {
+          "real": -1.5394217,
+          "imag": -3.1949229
+        },
+        {
+          "real": -0.20541225,
+          "imag": 0.0
+        },
+        {
+          "real": -10.913296,
+          "imag": 4.2108899
+        },
+        {
+          "real": -10.913296,
+          "imag": -4.2108899
+        },
+        {
+          "real": -0.12528253,
+          "imag": 1.1160965
+        },
+        {
+          "real": -0.12528253,
+          "imag": -1.1160965
+        }
+      ],
+      "trim_residuals": {
+        "CL": -3.1968383267244604e-6,
+        "Cl": -0.0,
+        "Cm": -0.0,
+        "Cn": -0.0
+      },
+      "glide_trim": {
+        "airspeed_m_s": 5.64806,
+        "flight_path_angle_deg": -2.307475569142452,
+        "pitch_deg": 0.6272744308575482,
+        "force_residual_over_weight": 5.589665859878927e-6
+      },
+      "stall_speed_status": "unevaluated",
+      "lift_to_drag": 24.817077403679278,
+      "largest_real_eigenvalue": -0.12528253,
+      "static_stability_passed": true,
+      "dynamic_stability_passed": true
+    },
+    "error": null,
+    "lift_to_drag_change": 0.0,
+    "passed": true
+  },
+  "best": {
+    "span_factor": 1.0999409397266093,
+    "taper_factor": 1.1867694616207978,
+    "span_m": 3.2576290847319154,
+    "wing_area_m2": 0.6509261175,
+    "directory": "runs/bd-common-glide/candidate-088",
+    "evaluation": {
+      "forces": {
+        "cl": 0.71506,
+        "cd": 0.02679,
+        "roll": -0.0,
+        "pitch": -0.0,
+        "yaw": -0.0,
+        "alpha_deg": 2.72061,
+        "beta_deg": 0.0,
+        "elevator_deg": -0.23061,
+        "side": -0.0
+      },
+      "derivatives": {
+        "cm_alpha": -0.981098,
+        "cl_beta": -0.232433,
+        "cn_beta": 0.04922
+      },
+      "eigenvalues": [
+        {
+          "real": -27.346975,
+          "imag": 0.0
+        },
+        {
+          "real": -1.6618785,
+          "imag": 3.1297244
+        },
+        {
+          "real": -1.6618785,
+          "imag": -3.1297244
+        },
+        {
+          "real": -0.15766188,
+          "imag": 0.0
+        },
+        {
+          "real": -11.20076,
+          "imag": 4.2685921
+        },
+        {
+          "real": -11.20076,
+          "imag": -4.2685921
+        },
+        {
+          "real": -0.12882386,
+          "imag": 1.0829481
+        },
+        {
+          "real": -0.12882386,
+          "imag": -1.0829481
+        }
+      ],
+      "trim_residuals": {
+        "CL": -1.790729411976777e-6,
+        "Cl": -0.0,
+        "Cm": -0.0,
+        "Cn": -0.0
+      },
+      "glide_trim": {
+        "airspeed_m_s": 5.64806,
+        "flight_path_angle_deg": -2.1456050615929367,
+        "pitch_deg": 0.5750049384070635,
+        "force_residual_over_weight": 3.547597219921865e-6
+      },
+      "stall_speed_status": "unevaluated",
+      "lift_to_drag": 26.691302724897348,
+      "largest_real_eigenvalue": -0.12882386,
+      "static_stability_passed": true,
+      "dynamic_stability_passed": true
+    },
+    "error": null,
+    "lift_to_drag_change": 1.87422532121807,
+    "passed": true
+  },
+  "trials": [
+    {
+      "span_factor": 1.0,
+      "taper_factor": 1.0,
+      "span_m": 2.96164,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-000",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71498,
+          "cd": 0.02881,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.93475,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.62879,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.908144,
+          "cl_beta": -0.232505,
+          "cn_beta": 0.055059
+        },
+        "eigenvalues": [
+          {
+            "real": -22.121093,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5394217,
+            "imag": 3.1949229
+          },
+          {
+            "real": -1.5394217,
+            "imag": -3.1949229
+          },
+          {
+            "real": -0.20541225,
+            "imag": 0.0
+          },
+          {
+            "real": -10.913296,
+            "imag": 4.2108899
+          },
+          {
+            "real": -10.913296,
+            "imag": -4.2108899
+          },
+          {
+            "real": -0.12528253,
+            "imag": 1.1160965
+          },
+          {
+            "real": -0.12528253,
+            "imag": -1.1160965
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.1968383267244604e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.307475569142452,
+          "pitch_deg": 0.6272744308575482,
+          "force_residual_over_weight": 5.589665859878927e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.817077403679278,
+        "largest_real_eigenvalue": -0.12528253,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.0,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0965526234398517,
+      "taper_factor": 0.9514425722110782,
+      "span_m": 3.2475941116844025,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-001",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.67829,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.04686,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.913026,
+          "cl_beta": -0.22197,
+          "cn_beta": 0.049542
+        },
+        "eigenvalues": [
+          {
+            "real": -26.975128,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6467463,
+            "imag": 3.1305116
+          },
+          {
+            "real": -1.6467463,
+            "imag": -3.1305116
+          },
+          {
+            "real": -0.15371131,
+            "imag": 0.0
+          },
+          {
+            "real": -11.147359,
+            "imag": 4.1185294
+          },
+          {
+            "real": -11.147359,
+            "imag": -4.1185294
+          },
+          {
+            "real": -0.13168915,
+            "imag": 1.0616495
+          },
+          {
+            "real": -0.13168915,
+            "imag": -1.0616495
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.5893361204888379e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5254836295523138,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.13168915,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9154791209711193,
+      "taper_factor": 1.122552690244167,
+      "span_m": 2.7113195838329056,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-002",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71489,
+          "cd": 0.03104,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.24268,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.2982,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.912858,
+          "cl_beta": -0.244261,
+          "cn_beta": 0.061053
+        },
+        "eigenvalues": [
+          {
+            "real": -18.229608,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4340709,
+            "imag": 3.2575739
+          },
+          {
+            "real": -1.4340709,
+            "imag": -3.2575739
+          },
+          {
+            "real": -0.26268571,
+            "imag": 0.0
+          },
+          {
+            "real": -10.687315,
+            "imag": 4.3025876
+          },
+          {
+            "real": -10.687315,
+            "imag": -4.3025876
+          },
+          {
+            "real": -0.11908305,
+            "imag": 1.1734977
+          },
+          {
+            "real": -0.11908305,
+            "imag": -1.1734977
+          }
+        ],
+        "trim_residuals": {
+          "CL": 6.408952827330339e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.486179208318012,
+          "pitch_deg": 0.7565007916819879,
+          "force_residual_over_weight": 9.247091305388518e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.03125,
+        "largest_real_eigenvalue": -0.11908305,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.7858274036792778,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0710916957403167,
+      "taper_factor": 0.9190248940654703,
+      "span_m": 3.1721880097723516,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-003",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02735,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.73116,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.15395,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.899109,
+          "cl_beta": -0.222445,
+          "cn_beta": 0.050914
+        },
+        "eigenvalues": [
+          {
+            "real": -25.604041,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6175403,
+            "imag": 3.146501
+          },
+          {
+            "real": -1.6175403,
+            "imag": -3.146501
+          },
+          {
+            "real": -0.16501367,
+            "imag": 0.0
+          },
+          {
+            "real": -11.077645,
+            "imag": 4.1155353
+          },
+          {
+            "real": -11.077645,
+            "imag": -4.1155353
+          },
+          {
+            "real": -0.1305941,
+            "imag": 1.0712787
+          },
+          {
+            "real": -0.1305941,
+            "imag": -1.0712787
+          }
+        ],
+        "trim_residuals": {
+          "CL": -5.749054758918959e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.190473301994808,
+          "pitch_deg": 0.5406866980051919,
+          "force_residual_over_weight": 1.8715260182192957e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.144058500914078,
+        "largest_real_eigenvalue": -0.1305941,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3269810972347997,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9825622726535109,
+      "taper_factor": 1.1852665759648826,
+      "span_m": 2.9099957291815444,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-004",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02922,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.02839,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.90859,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.951412,
+          "cl_beta": -0.242118,
+          "cn_beta": 0.056218
+        },
+        "eigenvalues": [
+          {
+            "real": -21.370678,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5244285,
+            "imag": 3.2099663
+          },
+          {
+            "real": -1.5244285,
+            "imag": -3.2099663
+          },
+          {
+            "real": -0.22012591,
+            "imag": 0.0
+          },
+          {
+            "real": -10.904689,
+            "imag": 4.3293704
+          },
+          {
+            "real": -10.904689,
+            "imag": -4.3293704
+          },
+          {
+            "real": -0.12218261,
+            "imag": 1.1421146
+          },
+          {
+            "real": -0.12218261,
+            "imag": -1.1421146
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.4531873862597706e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3403100858516854,
+          "pitch_deg": 0.6880799141483145,
+          "force_residual_over_weight": 3.6800735860520928e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.468514715947983,
+        "largest_real_eigenvalue": -0.12218261,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.3485626877312953,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9371719583982276,
+      "taper_factor": 1.037070599553944,
+      "span_m": 2.775565958870527,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-005",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71492,
+          "cd": 0.03041,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.14393,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.06505,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.899663,
+          "cl_beta": -0.23897,
+          "cn_beta": 0.059363
+        },
+        "eigenvalues": [
+          {
+            "real": -19.175984,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4613083,
+            "imag": 3.2399391
+          },
+          {
+            "real": -1.4613083,
+            "imag": -3.2399391
+          },
+          {
+            "real": -0.24561999,
+            "imag": 0.0
+          },
+          {
+            "real": -10.736051,
+            "imag": 4.2519397
+          },
+          {
+            "real": -10.736051,
+            "imag": -4.2519397
+          },
+          {
+            "real": -0.12116469,
+            "imag": 1.153938
+          },
+          {
+            "real": -0.12116469,
+            "imag": -1.153938
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.112689906159538e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.435678056800389,
+          "pitch_deg": 0.708251943199611,
+          "force_residual_over_weight": 3.157842529637738e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.509371917132523,
+        "largest_real_eigenvalue": -0.12116469,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.3077054865467552,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0328773024016134,
+      "taper_factor": 0.8678947211623746,
+      "span_m": 3.059010733884714,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-006",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.02813,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.81858,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.32233,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.876735,
+          "cl_beta": -0.222789,
+          "cn_beta": 0.053097
+        },
+        "eigenvalues": [
+          {
+            "real": -23.594764,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5727047,
+            "imag": 3.1706978
+          },
+          {
+            "real": -1.5727047,
+            "imag": -3.1706978
+          },
+          {
+            "real": -0.18311316,
+            "imag": 0.0
+          },
+          {
+            "real": -10.963877,
+            "imag": 4.1061318
+          },
+          {
+            "real": -10.963877,
+            "imag": -4.1061318
+          },
+          {
+            "real": -0.12892674,
+            "imag": 1.0862857
+          },
+          {
+            "real": -0.12892674,
+            "imag": -1.0862857
+          }
+        ],
+        "trim_residuals": {
+          "CL": -2.9234630838370634e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2529747877220117,
+          "pitch_deg": 0.5656052122779882,
+          "force_residual_over_weight": 1.5073881053900529e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.41805901173125,
+        "largest_real_eigenvalue": -0.12892674,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.6009816080519705,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0488682839765466,
+      "taper_factor": 1.089089548871391,
+      "span_m": 3.1063702645562996,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-007",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02774,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.82031,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.42217,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.944084,
+          "cl_beta": -0.232694,
+          "cn_beta": 0.052077
+        },
+        "eigenvalues": [
+          {
+            "real": -24.624863,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6001269,
+            "imag": 3.1628897
+          },
+          {
+            "real": -1.6001269,
+            "imag": -3.1628897
+          },
+          {
+            "real": -0.18073209,
+            "imag": 0.0
+          },
+          {
+            "real": -11.063027,
+            "imag": 4.2415303
+          },
+          {
+            "real": -11.063027,
+            "imag": -4.2415303
+          },
+          {
+            "real": -0.12709776,
+            "imag": 1.0988572
+          },
+          {
+            "real": -0.12709776,
+            "imag": -1.0988572
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.45985394814663e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.221708530236659,
+          "pitch_deg": 0.598601469763341,
+          "force_residual_over_weight": 5.144037726793305e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.776135544340303,
+        "largest_real_eigenvalue": -0.12709776,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.9590581406610248,
+      "passed": true
+    },
+    {
+      "span_factor": 0.975222794039807,
+      "taper_factor": 0.9780154375158226,
+      "span_m": 2.888258835740054,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-008",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71496,
+          "cd": 0.02941,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.0052,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.76199,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.895587,
+          "cl_beta": -0.233322,
+          "cn_beta": 0.056677
+        },
+        "eigenvalues": [
+          {
+            "real": -20.911329,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5083943,
+            "imag": 3.2117198
+          },
+          {
+            "real": -1.5083943,
+            "imag": -3.2117198
+          },
+          {
+            "real": -0.21959539,
+            "imag": 0.0
+          },
+          {
+            "real": -10.836114,
+            "imag": 4.2066576
+          },
+          {
+            "real": -10.836114,
+            "imag": -4.2066576
+          },
+          {
+            "real": -0.12405586,
+            "imag": 1.1275584
+          },
+          {
+            "real": -0.12405586,
+            "imag": -1.1275584
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.2489093140777285e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3555435312092117,
+          "pitch_deg": 0.6496564687907882,
+          "force_residual_over_weight": 5.94726988009106e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.31009860591636,
+        "largest_real_eigenvalue": -0.12405586,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.506978797762919,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0074159604846515,
+      "taper_factor": 0.8175551375900821,
+      "span_m": 2.9836034052097635,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-009",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71499,
+          "cd": 0.02872,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.88061,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.42771,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.856225,
+          "cl_beta": -0.221842,
+          "cn_beta": 0.054645
+        },
+        "eigenvalues": [
+          {
+            "real": -22.266642,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5414208,
+            "imag": 3.1866629
+          },
+          {
+            "real": -1.5414208,
+            "imag": -3.1866629
+          },
+          {
+            "real": -0.19545424,
+            "imag": 0.0
+          },
+          {
+            "real": -10.875644,
+            "imag": 4.0860333
+          },
+          {
+            "real": -10.875644,
+            "imag": -4.0860333
+          },
+          {
+            "real": -0.12799118,
+            "imag": 1.0953423
+          },
+          {
+            "real": -0.12799118,
+            "imag": -1.0953423
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.1797989886728217e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.300242828612951,
+          "pitch_deg": 0.5803671713870489,
+          "force_residual_over_weight": 3.3179882079138163e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.895194986072426,
+        "largest_real_eigenvalue": -0.12799118,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.0781175823931477,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9874303837744661,
+      "taper_factor": 1.133071278423135,
+      "span_m": 2.92441332180181,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-010",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02909,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.00123,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.82863,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.939943,
+          "cl_beta": -0.239585,
+          "cn_beta": 0.055882
+        },
+        "eigenvalues": [
+          {
+            "real": -21.58825,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5287544,
+            "imag": 3.2057502
+          },
+          {
+            "real": -1.5287544,
+            "imag": -3.2057502
+          },
+          {
+            "real": -0.21605776,
+            "imag": 0.0
+          },
+          {
+            "real": -10.908573,
+            "imag": 4.2974361
+          },
+          {
+            "real": -10.908573,
+            "imag": -4.2974361
+          },
+          {
+            "real": -0.12302265,
+            "imag": 1.1348812
+          },
+          {
+            "real": -0.12302265,
+            "imag": -1.1348812
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.8515865874979553e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3299095287725056,
+          "pitch_deg": 0.6713204712274945,
+          "force_residual_over_weight": 3.7220986188094604e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.577861808181506,
+        "largest_real_eigenvalue": -0.12302265,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.23921559549777172,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0094613726748136,
+      "taper_factor": 0.8799632809900434,
+      "span_m": 2.989661179768635,
+      "wing_area_m2": 0.6509261174999997,
+      "directory": "runs/bd-common-glide/candidate-011",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71499,
+          "cd": 0.02863,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.88486,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.46748,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.875712,
+          "cl_beta": -0.225382,
+          "cn_beta": 0.054493
+        },
+        "eigenvalues": [
+          {
+            "real": -22.457713,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5461966,
+            "imag": 3.1864625
+          },
+          {
+            "real": -1.5461966,
+            "imag": -3.1864625
+          },
+          {
+            "real": -0.19642626,
+            "imag": 0.0
+          },
+          {
+            "real": -10.903954,
+            "imag": 4.127644
+          },
+          {
+            "real": -10.903954,
+            "imag": -4.127644
+          },
+          {
+            "real": -0.12732379,
+            "imag": 1.0999543
+          },
+          {
+            "real": -0.12732379,
+            "imag": -1.0999543
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.322165111370069e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.29304225333862,
+          "pitch_deg": 0.5918177466613801,
+          "force_residual_over_weight": 1.722218716410528e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.973454418442195,
+        "largest_real_eigenvalue": -0.12732379,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.1563770147629171,
+      "passed": true
+    },
+    {
+      "span_factor": 1.002402025553539,
+      "taper_factor": 1.1178701658253378,
+      "span_m": 2.9687539349603833,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-012",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71499,
+          "cd": 0.02874,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.95324,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.7216,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.940311,
+          "cl_beta": -0.237762,
+          "cn_beta": 0.054905
+        },
+        "eigenvalues": [
+          {
+            "real": -22.311646,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5465657,
+            "imag": 3.1950224
+          },
+          {
+            "real": -1.5465657,
+            "imag": -3.1950224
+          },
+          {
+            "real": -0.20690958,
+            "imag": 0.0
+          },
+          {
+            "real": -10.947097,
+            "imag": 4.2827456
+          },
+          {
+            "real": -10.947097,
+            "imag": -4.2827456
+          },
+          {
+            "real": -0.12405552,
+            "imag": 1.1255741
+          },
+          {
+            "real": -0.12405552,
+            "imag": -1.1255741
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.9840100694021885e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.301842946587107,
+          "pitch_deg": 0.651397053412893,
+          "force_residual_over_weight": 4.440179034406076e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.87787056367432,
+        "largest_real_eigenvalue": -0.12405552,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.06079315999504331,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9429169345639058,
+      "taper_factor": 0.9634114574898545,
+      "span_m": 2.792580510081846,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-013",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71492,
+          "cd": 0.03026,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.10834,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.95686,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.882136,
+          "cl_beta": -0.234937,
+          "cn_beta": 0.058917
+        },
+        "eigenvalues": [
+          {
+            "real": -19.391637,
+            "imag": 0.0
+          },
+          {
+            "real": -1.466759,
+            "imag": 3.2342206
+          },
+          {
+            "real": -1.466759,
+            "imag": -3.2342206
+          },
+          {
+            "real": -0.23974207,
+            "imag": 0.0
+          },
+          {
+            "real": -10.733008,
+            "imag": 4.2058335
+          },
+          {
+            "real": -10.733008,
+            "imag": -4.2058335
+          },
+          {
+            "real": -0.12229224,
+            "imag": 1.1442687
+          },
+          {
+            "real": -0.12229224,
+            "imag": -1.1442687
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.2562038763117584e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.423678222888856,
+          "pitch_deg": 0.6846617771111441,
+          "force_residual_over_weight": 5.728818068266644e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.625908790482487,
+        "largest_real_eigenvalue": -0.12229224,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.1911686131967905,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9825622726535109,
+      "taper_factor": 0.9625547445760282,
+      "span_m": 2.9099957291815444,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-014",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02923,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.97938,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.70213,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.893264,
+          "cl_beta": -0.231972,
+          "cn_beta": 0.056189
+        },
+        "eigenvalues": [
+          {
+            "real": -21.248071,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5169391,
+            "imag": 3.2063223
+          },
+          {
+            "real": -1.5169391,
+            "imag": -3.2063223
+          },
+          {
+            "real": -0.21468329,
+            "imag": 0.0
+          },
+          {
+            "real": -10.853161,
+            "imag": 4.1941656
+          },
+          {
+            "real": -10.853161,
+            "imag": -4.1941656
+          },
+          {
+            "real": -0.124676,
+            "imag": 1.1221381
+          },
+          {
+            "real": -0.124676,
+            "imag": -1.1221381
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.862227620388126e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3411101223208997,
+          "pitch_deg": 0.6382698776791003,
+          "force_residual_over_weight": 4.250836274475831e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.46014368799179,
+        "largest_real_eigenvalue": -0.124676,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.35693371568748944,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9762042452192965,
+      "taper_factor": 0.9206048356591506,
+      "span_m": 2.8911655408112775,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-015",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71496,
+          "cd": 0.0294,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.99098,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.70413,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.879754,
+          "cl_beta": -0.230237,
+          "cn_beta": 0.05661
+        },
+        "eigenvalues": [
+          {
+            "real": -20.905823,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5076942,
+            "imag": 3.2099178
+          },
+          {
+            "real": -1.5076942,
+            "imag": -3.2099178
+          },
+          {
+            "real": -0.21729407,
+            "imag": 0.0
+          },
+          {
+            "real": -10.821552,
+            "imag": 4.1693906
+          },
+          {
+            "real": -10.821552,
+            "imag": -4.1693906
+          },
+          {
+            "real": -0.12478505,
+            "imag": 1.1218502
+          },
+          {
+            "real": -0.12478505,
+            "imag": -1.1218502
+          }
+        ],
+        "trim_residuals": {
+          "CL": 8.373472276668181e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3547435000770056,
+          "pitch_deg": 0.6362364999229944,
+          "force_residual_over_weight": 2.0446808665935483e-8
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.31836734693878,
+        "largest_real_eigenvalue": -0.12478505,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.4987100567404994,
+      "passed": true
+    },
+    {
+      "span_factor": 1.002241124873086,
+      "taper_factor": 1.009474806391154,
+      "span_m": 2.9682774050691267,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-016",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71499,
+          "cd": 0.02875,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.93018,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.62373,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.911323,
+          "cl_beta": -0.232793,
+          "cn_beta": 0.054916
+        },
+        "eigenvalues": [
+          {
+            "real": -22.23786,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5424628,
+            "imag": 3.1935357
+          },
+          {
+            "real": -1.5424628,
+            "imag": -3.1935357
+          },
+          {
+            "real": -0.20435274,
+            "imag": 0.0
+          },
+          {
+            "real": -10.922,
+            "imag": 4.2159081
+          },
+          {
+            "real": -10.922,
+            "imag": -4.2159081
+          },
+          {
+            "real": -0.12530218,
+            "imag": 1.1157643
+          },
+          {
+            "real": -0.12530218,
+            "imag": -1.1157643
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.386325743399588e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3026430042271517,
+          "pitch_deg": 0.6275369957728483,
+          "force_residual_over_weight": 5.0015669243622976e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.869217391304346,
+        "largest_real_eigenvalue": -0.12530218,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.05213998762506833,
+      "passed": true
+    },
+    {
+      "span_factor": 1.033911309022139,
+      "taper_factor": 0.8516212055045504,
+      "span_m": 3.062073089252328,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-017",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.02812,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.81316,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.3032,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.871903,
+          "cl_beta": -0.221754,
+          "cn_beta": 0.053046
+        },
+        "eigenvalues": [
+          {
+            "real": -23.62158,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5731992,
+            "imag": 3.1697611
+          },
+          {
+            "real": -1.5731992,
+            "imag": -3.1697611
+          },
+          {
+            "real": -0.18202062,
+            "imag": 0.0
+          },
+          {
+            "real": -10.961094,
+            "imag": 4.0942973
+          },
+          {
+            "real": -10.961094,
+            "imag": -4.0942973
+          },
+          {
+            "real": -0.12920354,
+            "imag": 1.0842126
+          },
+          {
+            "real": -0.12920354,
+            "imag": -1.0842126
+          }
+        ],
+        "trim_residuals": {
+          "CL": -6.859768973965785e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2521746972966823,
+          "pitch_deg": 0.5609853027033176,
+          "force_residual_over_weight": 2.0566710093522767e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.427098150782363,
+        "largest_real_eigenvalue": -0.12920354,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.6100207471030856,
+      "passed": true
+    },
+    {
+      "span_factor": 1.028978826134761,
+      "taper_factor": 0.9780154375158226,
+      "span_m": 3.0474648506337534,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-018",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.02817,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.84918,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.43793,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.908665,
+          "cl_beta": -0.229069,
+          "cn_beta": 0.053279
+        },
+        "eigenvalues": [
+          {
+            "real": -23.532211,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5727172,
+            "imag": 3.1749053
+          },
+          {
+            "real": -1.5727172,
+            "imag": -3.1749053
+          },
+          {
+            "real": -0.18853054,
+            "imag": 0.0
+          },
+          {
+            "real": -10.98632,
+            "imag": 4.1820879
+          },
+          {
+            "real": -10.98632,
+            "imag": -4.1820879
+          },
+          {
+            "real": -0.12728884,
+            "imag": 1.0986774
+          },
+          {
+            "real": -0.12728884,
+            "imag": -1.0986774
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.2835767990715397e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.256175140629134,
+          "pitch_deg": 0.5930048593708661,
+          "force_residual_over_weight": 6.916934948826705e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.38196663116791,
+        "largest_real_eigenvalue": -0.12728884,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.5648892274886315,
+      "passed": true
+    },
+    {
+      "span_factor": 1.089607956356982,
+      "taper_factor": 1.1854846278743514,
+      "span_m": 3.227026507865092,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-019",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02698,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.74361,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.28408,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.978693,
+          "cl_beta": -0.233286,
+          "cn_beta": 0.04977
+        },
+        "eigenvalues": [
+          {
+            "real": -26.796694,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6503339,
+            "imag": 3.1365172
+          },
+          {
+            "real": -1.6503339,
+            "imag": -3.1365172
+          },
+          {
+            "real": -0.16251795,
+            "imag": 0.0
+          },
+          {
+            "real": -11.177126,
+            "imag": 4.2750196
+          },
+          {
+            "real": -11.177126,
+            "imag": -4.2750196
+          },
+          {
+            "real": -0.12825809,
+            "imag": 1.0878
+          },
+          {
+            "real": -0.12825809,
+            "imag": -1.0878
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.980745430094302e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1608077449119687,
+          "pitch_deg": 0.5828022550880312,
+          "force_residual_over_weight": 6.428617622918461e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.503335804299482,
+        "largest_real_eigenvalue": -0.12825809,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.6862584006202042,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0965526234398517,
+      "taper_factor": 1.0652341838964836,
+      "span_m": 3.2475941116844025,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-020",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02686,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.7013,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.14258,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.946744,
+          "cl_beta": -0.22752,
+          "cn_beta": 0.049462
+        },
+        "eigenvalues": [
+          {
+            "real": -27.092185,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6523213,
+            "imag": 3.131285
+          },
+          {
+            "real": -1.6523213,
+            "imag": -3.131285
+          },
+          {
+            "real": -0.15664013,
+            "imag": 0.0
+          },
+          {
+            "real": -11.172711,
+            "imag": 4.1942523
+          },
+          {
+            "real": -11.172711,
+            "imag": -4.1942523
+          },
+          {
+            "real": -0.13018133,
+            "imag": 1.0728199
+          },
+          {
+            "real": -0.13018133,
+            "imag": -1.0728199
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.613871980030382e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1512060854637567,
+          "pitch_deg": 0.5500939145362431,
+          "force_residual_over_weight": 1.1965932371549832e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.62174236783321,
+        "largest_real_eigenvalue": -0.13018133,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.8046649641539325,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0313202665537053,
+      "taper_factor": 1.1339241719813515,
+      "span_m": 3.054399354236116,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-021",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.0281,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.87614,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.56331,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.951999,
+          "cl_beta": -0.23611,
+          "cn_beta": 0.053105
+        },
+        "eigenvalues": [
+          {
+            "real": -23.758274,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5816215,
+            "imag": 3.1752544
+          },
+          {
+            "real": -1.5816215,
+            "imag": -3.1752544
+          },
+          {
+            "real": -0.19105969,
+            "imag": 0.0
+          },
+          {
+            "real": -11.026994,
+            "imag": 4.2789561
+          },
+          {
+            "real": -11.026994,
+            "imag": -4.2789561
+          },
+          {
+            "real": -0.12554125,
+            "imag": 1.112002
+          },
+          {
+            "real": -0.12554125,
+            "imag": -1.112002
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.4728178515666102e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.25057451380994,
+          "pitch_deg": 0.6255654861900601,
+          "force_residual_over_weight": 3.1546518201032493e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.445195729537367,
+        "largest_real_eigenvalue": -0.12554125,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.6281183258580896,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0631967879933661,
+      "taper_factor": 1.035728089417234,
+      "span_m": 3.148806135192673,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-022",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02747,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.77314,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.29549,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.932169,
+          "cl_beta": -0.229028,
+          "cn_beta": 0.051282
+        },
+        "eigenvalues": [
+          {
+            "real": -25.322178,
+            "imag": 0.0
+          },
+          {
+            "real": -1.614059,
+            "imag": 3.152828
+          },
+          {
+            "real": -1.614059,
+            "imag": -3.152828
+          },
+          {
+            "real": -0.17212748,
+            "imag": 0.0
+          },
+          {
+            "real": -11.087429,
+            "imag": 4.1985701
+          },
+          {
+            "real": -11.087429,
+            "imag": -4.1985701
+          },
+          {
+            "real": -0.12860524,
+            "imag": 1.0865284
+          },
+          {
+            "real": -0.12860524,
+            "imag": -1.0865284
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.028484473117544e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2000747300212486,
+          "pitch_deg": 0.5730652699787515,
+          "force_residual_over_weight": 4.55228086811824e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.029850746268657,
+        "largest_real_eigenvalue": -0.12860524,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.2127733425893794,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0616502944128603,
+      "taper_factor": 0.9190248940654703,
+      "span_m": 3.1442259779449038,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-023",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02753,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.75404,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.20488,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.897524,
+          "cl_beta": -0.223248,
+          "cn_beta": 0.051431
+        },
+        "eigenvalues": [
+          {
+            "real": -25.118755,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6071404,
+            "imag": 3.1526013
+          },
+          {
+            "real": -1.6071404,
+            "imag": -3.1526013
+          },
+          {
+            "real": -0.16973131,
+            "imag": 0.0
+          },
+          {
+            "real": -11.054202,
+            "imag": 4.122206
+          },
+          {
+            "real": -11.054202,
+            "imag": -4.122206
+          },
+          {
+            "real": -0.13002184,
+            "imag": 1.0761094
+          },
+          {
+            "real": -0.13002184,
+            "imag": -1.0761094
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.662257346714881e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2049062033985614,
+          "pitch_deg": 0.5491337966014385,
+          "force_residual_over_weight": 6.189924682926226e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.97275699237196,
+        "largest_real_eigenvalue": -0.13002184,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.1556795886926814,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9825622726535109,
+      "taper_factor": 1.0022162721155945,
+      "span_m": 2.9099957291815444,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-024",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02922,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.98739,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.73806,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.904216,
+          "cl_beta": -0.233972,
+          "cn_beta": 0.05619
+        },
+        "eigenvalues": [
+          {
+            "real": -21.280184,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5182925,
+            "imag": 3.2070416
+          },
+          {
+            "real": -1.5182925,
+            "imag": -3.2070416
+          },
+          {
+            "real": -0.21578704,
+            "imag": 0.0
+          },
+          {
+            "real": -10.864276,
+            "imag": 4.2193567
+          },
+          {
+            "real": -10.864276,
+            "imag": -4.2193567
+          },
+          {
+            "real": -0.12421401,
+            "imag": 1.1257252
+          },
+          {
+            "real": -0.12421401,
+            "imag": -1.1257252
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.4531873862597706e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3403100858516854,
+          "pitch_deg": 0.6470799141483146,
+          "force_residual_over_weight": 3.6800735860520928e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.468514715947983,
+        "largest_real_eigenvalue": -0.12421401,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.3485626877312953,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0732388531969084,
+      "taper_factor": 1.0100709340932128,
+      "span_m": 3.1785471171820916,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-025",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02729,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.74362,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.21881,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.926668,
+          "cl_beta": -0.226937,
+          "cn_beta": 0.05074
+        },
+        "eigenvalues": [
+          {
+            "real": -25.819395,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6240877,
+            "imag": 3.1460024
+          },
+          {
+            "real": -1.6240877,
+            "imag": -3.1460024
+          },
+          {
+            "real": -0.16648737,
+            "imag": 0.0
+          },
+          {
+            "real": -11.106136,
+            "imag": 4.1750211
+          },
+          {
+            "real": -11.106136,
+            "imag": -4.1750211
+          },
+          {
+            "real": -0.12952958,
+            "imag": 1.0790024
+          },
+          {
+            "real": -0.12952958,
+            "imag": -1.0790024
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.25090245656412e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.185672541790471,
+          "pitch_deg": 0.557947458209529,
+          "force_residual_over_weight": 5.072898669471618e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.20153902528399,
+        "largest_real_eigenvalue": -0.12952958,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3844616216047108,
+      "passed": true
+    },
+    {
+      "span_factor": 1.083835007278469,
+      "taper_factor": 0.8678947211623746,
+      "span_m": 3.209929110956205,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-026",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02714,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69221,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.04543,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.885117,
+          "cl_beta": -0.218497,
+          "cn_beta": 0.050276
+        },
+        "eigenvalues": [
+          {
+            "real": -26.186438,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6289511,
+            "imag": 3.137833
+          },
+          {
+            "real": -1.6289511,
+            "imag": -3.137833
+          },
+          {
+            "real": -0.1572215,
+            "imag": 0.0
+          },
+          {
+            "real": -11.093521,
+            "imag": 4.0706629
+          },
+          {
+            "real": -11.093521,
+            "imag": -4.0706629
+          },
+          {
+            "real": -0.13205878,
+            "imag": 1.0598397
+          },
+          {
+            "real": -0.13205878,
+            "imag": -1.0598397
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.417691669391985e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1736401373926246,
+          "pitch_deg": 0.5185698626073756,
+          "force_residual_over_weight": 9.193157411540599e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.346720707442888,
+        "largest_real_eigenvalue": -0.13205878,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.52964330376361,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0554809676482355,
+      "taper_factor": 1.0821194033217179,
+      "span_m": 3.1259546530257203,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-027",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02761,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.8021,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.37884,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.943598,
+          "cl_beta": -0.231824,
+          "cn_beta": 0.051699
+        },
+        "eigenvalues": [
+          {
+            "real": -24.959304,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6073704,
+            "imag": 3.1583955
+          },
+          {
+            "real": -1.6073704,
+            "imag": -3.1583955
+          },
+          {
+            "real": -0.17715441,
+            "imag": 0.0
+          },
+          {
+            "real": -11.078111,
+            "imag": 4.2331327
+          },
+          {
+            "real": -11.078111,
+            "imag": -4.2331327
+          },
+          {
+            "real": -0.12756998,
+            "imag": 1.0948472
+          },
+          {
+            "real": -0.12756998,
+            "imag": -1.0948472
+          }
+        ],
+        "trim_residuals": {
+          "CL": -5.75403005576014e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.211307134709936,
+          "pitch_deg": 0.590792865290064,
+          "force_residual_over_weight": 1.8823652017951901e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.897500905469037,
+        "largest_real_eigenvalue": -0.12756998,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.0804235017897597,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0446618535420622,
+      "taper_factor": 1.0607392585821085,
+      "span_m": 3.0939123319243134,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-028",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71502,
+          "cd": 0.02783,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.82496,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.42083,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.935371,
+          "cl_beta": -0.231762,
+          "cn_beta": 0.05233
+        },
+        "eigenvalues": [
+          {
+            "real": -24.391506,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5941273,
+            "imag": 3.1654096
+          },
+          {
+            "real": -1.5941273,
+            "imag": -3.1654096
+          },
+          {
+            "real": -0.18227296,
+            "imag": 0.0
+          },
+          {
+            "real": -11.046596,
+            "imag": 4.2261747
+          },
+          {
+            "real": -11.046596,
+            "imag": -4.2261747
+          },
+          {
+            "real": -0.12719961,
+            "imag": 1.09833
+          },
+          {
+            "real": -0.12719961,
+            "imag": -1.09833
+          }
+        ],
+        "trim_residuals": {
+          "CL": -2.0403324315632076e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.228940551831233,
+          "pitch_deg": 0.5960194481687671,
+          "force_residual_over_weight": 3.9366367541283414e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.692418253683076,
+        "largest_real_eigenvalue": -0.12719961,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.8753408500037985,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0783108985175522,
+      "taper_factor": 1.1214280797697436,
+      "span_m": 3.1935686894855233,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-029",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02718,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.75535,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.28816,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.959101,
+          "cl_beta": -0.2316,
+          "cn_beta": 0.050409
+        },
+        "eigenvalues": [
+          {
+            "real": -26.168873,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6348024,
+            "imag": 3.1435759
+          },
+          {
+            "real": -1.6348024,
+            "imag": -3.1435759
+          },
+          {
+            "real": -0.1666249,
+            "imag": 0.0
+          },
+          {
+            "real": -11.140615,
+            "imag": 4.2430457
+          },
+          {
+            "real": -11.140615,
+            "imag": -4.2430457
+          },
+          {
+            "real": -0.12840813,
+            "imag": 1.0871976
+          },
+          {
+            "real": -0.12840813,
+            "imag": -1.0871976
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.5578248996627195e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.176840654052069,
+          "pitch_deg": 0.5785093459479311,
+          "force_residual_over_weight": 3.0410533479700525e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.307947019867548,
+        "largest_real_eigenvalue": -0.12840813,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.4908696161882702,
+      "passed": true
+    },
+    {
+      "span_factor": 1.026795022336217,
+      "taper_factor": 1.0298277111848204,
+      "span_m": 3.0409972099518336,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-030",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.02821,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.86561,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.49615,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.92282,
+          "cl_beta": -0.231794,
+          "cn_beta": 0.053396
+        },
+        "eigenvalues": [
+          {
+            "real": -23.467433,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5722362,
+            "imag": 3.1770719
+          },
+          {
+            "real": -1.5722362,
+            "imag": -3.1770719
+          },
+          {
+            "real": -0.19109613,
+            "imag": 0.0
+          },
+          {
+            "real": -10.993464,
+            "imag": 4.2166622
+          },
+          {
+            "real": -10.993464,
+            "imag": -4.2166622
+          },
+          {
+            "real": -0.12652239,
+            "imag": 1.1046685
+          },
+          {
+            "real": -0.12652239,
+            "imag": -1.1046685
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.4669899251206218e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2593754794506378,
+          "pitch_deg": 0.6062345205493624,
+          "force_residual_over_weight": 2.8938950539113686e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.345976604041123,
+        "largest_real_eigenvalue": -0.12652239,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.5288992003618453,
+      "passed": true
+    },
+    {
+      "span_factor": 1.095052213219831,
+      "taper_factor": 1.0016122038080408,
+      "span_m": 3.2431504367603803,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-031",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02689,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.69148,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.09633,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.927916,
+          "cl_beta": -0.224636,
+          "cn_beta": 0.049582
+        },
+        "eigenvalues": [
+          {
+            "real": -26.954088,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6475999,
+            "imag": 3.1318373
+          },
+          {
+            "real": -1.6475999,
+            "imag": -3.1318373
+          },
+          {
+            "real": -0.15576009,
+            "imag": 0.0
+          },
+          {
+            "real": -11.155898,
+            "imag": 4.1535168
+          },
+          {
+            "real": -11.155898,
+            "imag": -4.1535168
+          },
+          {
+            "real": -0.13092768,
+            "imag": 1.0673252
+          },
+          {
+            "real": -0.13092768,
+            "imag": -1.0673252
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.965599187636613e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1536065116796657,
+          "pitch_deg": 0.5378734883203342,
+          "force_residual_over_weight": 1.6942660812240746e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.59204165117144,
+        "largest_real_eigenvalue": -0.13092768,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7749642474921608,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0631967879933661,
+      "taper_factor": 1.122945295487925,
+      "span_m": 3.148806135192673,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-032",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02746,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.79198,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.37212,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.95639,
+          "cl_beta": -0.232964,
+          "cn_beta": 0.051248
+        },
+        "eigenvalues": [
+          {
+            "real": -25.382136,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6178755,
+            "imag": 3.153618
+          },
+          {
+            "real": -1.6178755,
+            "imag": -3.153618
+          },
+          {
+            "real": -0.17414914,
+            "imag": 0.0
+          },
+          {
+            "real": -11.104728,
+            "imag": 4.2538603
+          },
+          {
+            "real": -11.104728,
+            "imag": -4.2538603
+          },
+          {
+            "real": -0.12751585,
+            "imag": 1.0948385
+          },
+          {
+            "real": -0.12751585,
+            "imag": -1.0948385
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.644098320432221e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.199274615733379,
+          "pitch_deg": 0.5927053842666212,
+          "force_residual_over_weight": 4.015891056772711e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.039329934450112,
+        "largest_real_eigenvalue": -0.12751585,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.2222525307708345,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0492028560486892,
+      "taper_factor": 0.9863588108329009,
+      "span_m": 3.10736114658804,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-033",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02775,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.79798,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.33032,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.915234,
+          "cl_beta": -0.227808,
+          "cn_beta": 0.052095
+        },
+        "eigenvalues": [
+          {
+            "real": -24.560282,
+            "imag": 0.0
+          },
+          {
+            "real": -1.59617,
+            "imag": 3.1615423
+          },
+          {
+            "real": -1.59617,
+            "imag": -3.1615423
+          },
+          {
+            "real": -0.17800621,
+            "imag": 0.0
+          },
+          {
+            "real": -11.040894,
+            "imag": 4.1754413
+          },
+          {
+            "real": -11.040894,
+            "imag": -4.1754413
+          },
+          {
+            "real": -0.12839849,
+            "imag": 1.0889516
+          },
+          {
+            "real": -0.12839849,
+            "imag": -1.0889516
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.848161861303879e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.222508631525113,
+          "pitch_deg": 0.5754713684748869,
+          "force_residual_over_weight": 5.685895308739232e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.76684684684685,
+        "largest_real_eigenvalue": -0.12839849,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.9497694431675718,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0651447768440787,
+      "taper_factor": 0.9780634799447446,
+      "span_m": 3.154575376892497,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-034",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02745,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.7567,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.23535,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.915823,
+          "cl_beta": -0.226042,
+          "cn_beta": 0.051202
+        },
+        "eigenvalues": [
+          {
+            "real": -25.368276,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6136613,
+            "imag": 3.1509723
+          },
+          {
+            "real": -1.6136613,
+            "imag": -3.1509723
+          },
+          {
+            "real": -0.16966508,
+            "imag": 0.0
+          },
+          {
+            "real": -11.078713,
+            "imag": 4.1594646
+          },
+          {
+            "real": -11.078713,
+            "imag": -4.1594646
+          },
+          {
+            "real": -0.12946225,
+            "imag": 1.0800034
+          },
+          {
+            "real": -0.12946225,
+            "imag": -1.0800034
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.875746193620188e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1984745005873223,
+          "pitch_deg": 0.5582254994126776,
+          "force_residual_over_weight": 3.479696257104159e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.0488160291439,
+        "largest_real_eigenvalue": -0.12946225,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.2317386254646223,
+      "passed": true
+    },
+    {
+      "span_factor": 1.061340389507529,
+      "taper_factor": 1.1065515251051485,
+      "span_m": 3.1433081511810785,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-035",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.0275,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.79291,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.36786,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.951539,
+          "cl_beta": -0.23241,
+          "cn_beta": 0.051358
+        },
+        "eigenvalues": [
+          {
+            "real": -25.276645,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6150599,
+            "imag": 3.1547118
+          },
+          {
+            "real": -1.6150599,
+            "imag": -3.1547118
+          },
+          {
+            "real": -0.17473385,
+            "imag": 0.0
+          },
+          {
+            "real": -11.09722,
+            "imag": 4.2448101
+          },
+          {
+            "real": -11.09722,
+            "imag": -4.2448101
+          },
+          {
+            "real": -0.12761121,
+            "imag": 1.094214
+          },
+          {
+            "real": -0.12761121,
+            "imag": -1.094214
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.797676958157027e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2024750677326255,
+          "pitch_deg": 0.5904349322673745,
+          "force_residual_over_weight": 6.162620370510004e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.001454545454546,
+        "largest_real_eigenvalue": -0.12761121,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.1843771417752684,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9086950124025583,
+      "taper_factor": 0.8678947211623746,
+      "span_m": 2.691227496531913,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-036",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71488,
+          "cd": 0.0313,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.21423,
+          "beta_deg": 0.0,
+          "elevator_deg": -1.09866,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.844797,
+          "cl_beta": -0.23202,
+          "cn_beta": 0.061423
+        },
+        "eigenvalues": [
+          {
+            "real": -17.773924,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4180877,
+            "imag": 3.2562043
+          },
+          {
+            "real": -1.4180877,
+            "imag": -3.2562043
+          },
+          {
+            "real": -0.26016397,
+            "imag": 0.0
+          },
+          {
+            "real": -10.585842,
+            "imag": 4.1482484
+          },
+          {
+            "real": -10.585842,
+            "imag": -4.1482484
+          },
+          {
+            "real": -0.12129029,
+            "imag": 1.1557963
+          },
+          {
+            "real": -0.12129029,
+            "imag": -1.1557963
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.9881957806777706e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.507012727496495,
+          "pitch_deg": 0.7072172725035051,
+          "force_residual_over_weight": 9.410916976945051e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 22.839616613418528,
+        "largest_real_eigenvalue": -0.12129029,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.97746079026075,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0047505897435274,
+      "taper_factor": 0.9804479423358994,
+      "span_m": 2.9757095366080204,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-037",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71499,
+          "cd": 0.0287,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.91704,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.58267,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.903849,
+          "cl_beta": -0.231152,
+          "cn_beta": 0.054761
+        },
+        "eigenvalues": [
+          {
+            "real": -22.336616,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5443974,
+            "imag": 3.1913525
+          },
+          {
+            "real": -1.5443974,
+            "imag": -3.1913525
+          },
+          {
+            "real": -0.20212591,
+            "imag": 0.0
+          },
+          {
+            "real": -10.921308,
+            "imag": 4.1962213
+          },
+          {
+            "real": -10.921308,
+            "imag": -4.1962213
+          },
+          {
+            "real": -0.12579959,
+            "imag": 1.1117535
+          },
+          {
+            "real": -0.12579959,
+            "imag": -1.1117535
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.376148262706046e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2986427070487756,
+          "pitch_deg": 0.6183972929512245,
+          "force_residual_over_weight": 2.1965773215390027e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.91254355400697,
+        "largest_real_eigenvalue": -0.12579959,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.09546615032769168,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0604051760547186,
+      "taper_factor": 1.0607392585821085,
+      "span_m": 3.140538385610697,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-038",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02752,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.78527,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.33267,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.938678,
+          "cl_beta": -0.230433,
+          "cn_beta": 0.051428
+        },
+        "eigenvalues": [
+          {
+            "real": -25.197809,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6120166,
+            "imag": 3.1549131
+          },
+          {
+            "real": -1.6120166,
+            "imag": -3.1549131
+          },
+          {
+            "real": -0.17414749,
+            "imag": 0.0
+          },
+          {
+            "real": -11.08591,
+            "imag": 4.2164581
+          },
+          {
+            "real": -11.08591,
+            "imag": -4.2164581
+          },
+          {
+            "real": -0.12812557,
+            "imag": 1.0903278
+          },
+          {
+            "real": -0.12812557,
+            "imag": -1.0903278
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.047483861624457e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2041060831095867,
+          "pitch_deg": 0.5811639168904135,
+          "force_residual_over_weight": 6.727492065850907e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.982194767441865,
+        "largest_real_eigenvalue": -0.12812557,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.1651173637625867,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0902273356171817,
+      "taper_factor": 1.0317658672408836,
+      "span_m": 3.22886088625727,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-039",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02697,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.70854,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.14703,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.93598,
+          "cl_beta": -0.226512,
+          "cn_beta": 0.049815
+        },
+        "eigenvalues": [
+          {
+            "real": -26.728934,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6438014,
+            "imag": 3.1351561
+          },
+          {
+            "real": -1.6438014,
+            "imag": -3.1351561
+          },
+          {
+            "real": -0.15880257,
+            "imag": 0.0
+          },
+          {
+            "real": -11.151274,
+            "imag": 4.1770868
+          },
+          {
+            "real": -11.151274,
+            "imag": -4.1770868
+          },
+          {
+            "real": -0.13024687,
+            "imag": 1.0726553
+          },
+          {
+            "real": -0.13024687,
+            "imag": -1.0726553
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.980745430094302e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1600076112548208,
+          "pitch_deg": 0.5485323887451794,
+          "force_residual_over_weight": 5.901798473199915e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.513162773451985,
+        "largest_real_eigenvalue": -0.13024687,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.6960853697727067,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0953226146955843,
+      "taper_factor": 1.0130780529982888,
+      "span_m": 3.2439512685870304,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-040",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02689,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.6932,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.10458,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.931356,
+          "cl_beta": -0.225172,
+          "cn_beta": 0.04956
+        },
+        "eigenvalues": [
+          {
+            "real": -26.980112,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6484463,
+            "imag": 3.1317394
+          },
+          {
+            "real": -1.6484463,
+            "imag": -3.1317394
+          },
+          {
+            "real": -0.15594235,
+            "imag": 0.0
+          },
+          {
+            "real": -11.159083,
+            "imag": 4.1609359
+          },
+          {
+            "real": -11.159083,
+            "imag": -4.1609359
+          },
+          {
+            "real": -0.13079365,
+            "imag": 1.0683173
+          },
+          {
+            "real": -0.13079365,
+            "imag": -1.0683173
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.5893361204888379e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1536065116796657,
+          "pitch_deg": 0.5395934883203344,
+          "force_residual_over_weight": 1.6942660812240746e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.59204165117144,
+        "largest_real_eigenvalue": -0.13079365,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7749642474921608,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0389596257636997,
+      "taper_factor": 1.1329377437585844,
+      "span_m": 3.0770243860468036,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-041",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71502,
+          "cd": 0.02794,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.85567,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.51805,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.95359,
+          "cl_beta": -0.235435,
+          "cn_beta": 0.052648
+        },
+        "eigenvalues": [
+          {
+            "real": -24.14435,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5904977,
+            "imag": 3.1700356
+          },
+          {
+            "real": -1.5904977,
+            "imag": -3.1700356
+          },
+          {
+            "real": -0.18693063,
+            "imag": 0.0
+          },
+          {
+            "real": -11.046361,
+            "imag": 4.2742868
+          },
+          {
+            "real": -11.046361,
+            "imag": -4.2742868
+          },
+          {
+            "real": -0.1259939,
+            "imag": 1.1080041
+          },
+          {
+            "real": -0.1259939,
+            "imag": -1.1080041
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.25262504616186e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2377416548357516,
+          "pitch_deg": 0.6179283451642483,
+          "force_residual_over_weight": 2.053910799310376e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.59126700071582,
+        "largest_real_eigenvalue": -0.1259939,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.7741895970365427,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9274815860075604,
+      "taper_factor": 0.9190248940654703,
+      "span_m": 2.746866564383431,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-042",
+      "evaluation": {
+        "forces": {
+          "cl": 0.7149,
+          "cd": 0.03071,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.15392,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.01824,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.865135,
+          "cl_beta": -0.233653,
+          "cn_beta": 0.060029
+        },
+        "eigenvalues": [
+          {
+            "real": -18.654732,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4450443,
+            "imag": 3.2441769
+          },
+          {
+            "real": -1.4450443,
+            "imag": -3.2441769
+          },
+          {
+            "real": -0.24875251,
+            "imag": 0.0
+          },
+          {
+            "real": -10.668514,
+            "imag": 4.1799409
+          },
+          {
+            "real": -10.668514,
+            "imag": -4.1799409
+          },
+          {
+            "real": -0.12185932,
+            "imag": 1.1492107
+          },
+          {
+            "real": -0.12185932,
+            "imag": -1.1492107
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.625016094965794e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.459745809438377,
+          "pitch_deg": 0.6941741905616228,
+          "force_residual_over_weight": 6.861468940861748e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.279062194724844,
+        "largest_real_eigenvalue": -0.12185932,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.5380152089544339,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0232331400048242,
+      "taper_factor": 0.94905935036239,
+      "span_m": 3.0304481967638877,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-043",
+      "evaluation": {
+        "forces": {
+          "cl": 0.715,
+          "cd": 0.0283,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.85911,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.44607,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.899066,
+          "cl_beta": -0.228047,
+          "cn_beta": 0.053632
+        },
+        "eigenvalues": [
+          {
+            "real": -23.216961,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5649183,
+            "imag": 3.1783452
+          },
+          {
+            "real": -1.5649183,
+            "imag": -3.1783452
+          },
+          {
+            "real": -0.19085596,
+            "imag": 0.0
+          },
+          {
+            "real": -10.963078,
+            "imag": 4.1663197
+          },
+          {
+            "real": -10.963078,
+            "imag": -4.1663197
+          },
+          {
+            "real": -0.12730194,
+            "imag": 1.0989969
+          },
+          {
+            "real": -0.12730194,
+            "imag": -1.0989969
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.579194645331185e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2666078574988737,
+          "pitch_deg": 0.5925021425011261,
+          "force_residual_over_weight": 6.103796747858247e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.26501766784452,
+        "largest_real_eigenvalue": -0.12730194,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.44794026416524346,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9984306431150858,
+      "taper_factor": 1.0100709340932128,
+      "span_m": 2.9569921298753625,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-044",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71498,
+          "cd": 0.02884,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.94142,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.64739,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.910528,
+          "cl_beta": -0.233123,
+          "cn_beta": 0.055159
+        },
+        "eigenvalues": [
+          {
+            "real": -22.05249,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5379011,
+            "imag": 3.1961687
+          },
+          {
+            "real": -1.5379011,
+            "imag": -3.1961687
+          },
+          {
+            "real": -0.20658363,
+            "imag": 0.0
+          },
+          {
+            "real": -10.911524,
+            "imag": 4.2179655
+          },
+          {
+            "real": -10.911524,
+            "imag": -4.2179655
+          },
+          {
+            "real": -0.12506843,
+            "imag": 1.1178607
+          },
+          {
+            "real": -0.12506843,
+            "imag": -1.1178607
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.9865291386311767e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3098757539342643,
+          "pitch_deg": 0.6315442460657357,
+          "force_residual_over_weight": 3.900799019654455e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.791262135922327,
+        "largest_real_eigenvalue": -0.12506843,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.025815267756950533,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9667275516656476,
+      "taper_factor": 1.0582998721480492,
+      "span_m": 2.8630989861150486,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-045",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71495,
+          "cd": 0.02961,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.04915,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.89037,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.914609,
+          "cl_beta": -0.237841,
+          "cn_beta": 0.057267
+        },
+        "eigenvalues": [
+          {
+            "real": -20.562403,
+            "imag": 0.0
+          },
+          {
+            "real": -1.500342,
+            "imag": 3.2191876
+          },
+          {
+            "real": -1.500342,
+            "imag": -3.2191876
+          },
+          {
+            "real": -0.22699087,
+            "imag": 0.0
+          },
+          {
+            "real": -10.832189,
+            "imag": 4.259015
+          },
+          {
+            "real": -10.832189,
+            "imag": -4.259015
+          },
+          {
+            "real": -0.12264934,
+            "imag": 1.1393991
+          },
+          {
+            "real": -0.12264934,
+            "imag": -1.1393991
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.904265423766319e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3715770933349627,
+          "pitch_deg": 0.6775729066650373,
+          "force_residual_over_weight": 1.8417426762868902e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.145558932792973,
+        "largest_real_eigenvalue": -0.12264934,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.6715184708863049,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0756802224859612,
+      "taper_factor": 1.0821194033217179,
+      "span_m": 3.185777574123322,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-046",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02723,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.75295,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.26791,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.947695,
+          "cl_beta": -0.230098,
+          "cn_beta": 0.050571
+        },
+        "eigenvalues": [
+          {
+            "real": -26.005942,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6300861,
+            "imag": 3.1450148
+          },
+          {
+            "real": -1.6300861,
+            "imag": -3.1450148
+          },
+          {
+            "real": -0.16703029,
+            "imag": 0.0
+          },
+          {
+            "real": -11.127164,
+            "imag": 4.2199872
+          },
+          {
+            "real": -11.127164,
+            "imag": -4.2199872
+          },
+          {
+            "real": -0.12874984,
+            "imag": 1.084729
+          },
+          {
+            "real": -0.12874984,
+            "imag": -1.084729
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.460848014642416e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.180841280761378,
+          "pitch_deg": 0.5721087192386216,
+          "force_residual_over_weight": 5.697613256377746e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.25964010282776,
+        "largest_real_eigenvalue": -0.12874984,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.442562699148482,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0861058906639083,
+      "taper_factor": 1.107149760668443,
+      "span_m": 3.2166546500258573,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-047",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02704,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.73407,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.23387,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.956681,
+          "cl_beta": -0.230305,
+          "cn_beta": 0.049994
+        },
+        "eigenvalues": [
+          {
+            "real": -26.569905,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6428166,
+            "imag": 3.1383518
+          },
+          {
+            "real": -1.6428166,
+            "imag": -3.1383518
+          },
+          {
+            "real": -0.16254382,
+            "imag": 0.0
+          },
+          {
+            "real": -11.156361,
+            "imag": 4.228682
+          },
+          {
+            "real": -11.156361,
+            "imag": -4.228682
+          },
+          {
+            "real": -0.12903777,
+            "imag": 1.081996
+          },
+          {
+            "real": -0.12903777,
+            "imag": -1.081996
+          }
+        ],
+        "trim_residuals": {
+          "CL": -2.7520128521585363e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1656387864128916,
+          "pitch_deg": 0.5684312135871084,
+          "force_residual_over_weight": 4.371376894514464e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.444156804733726,
+        "largest_real_eigenvalue": -0.12903777,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.6270794010544485,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9024605371777206,
+      "taper_factor": 1.144817623130256,
+      "span_m": 2.6727632253270244,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-048",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71487,
+          "cd": 0.03145,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.29829,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.41344,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.912806,
+          "cl_beta": -0.246018,
+          "cn_beta": 0.062101
+        },
+        "eigenvalues": [
+          {
+            "real": -17.657315,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4162057,
+            "imag": 3.2676806
+          },
+          {
+            "real": -1.4162057,
+            "imag": -3.2676806
+          },
+          {
+            "real": -0.27256532,
+            "imag": 0.0
+          },
+          {
+            "real": -10.649035,
+            "imag": 4.3137642
+          },
+          {
+            "real": -10.649035,
+            "imag": -4.3137642
+          },
+          {
+            "real": -0.11817108,
+            "imag": 1.1827513
+          },
+          {
+            "real": -0.11817108,
+            "imag": -1.1827513
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.4221880416664945e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.5190469182425037,
+          "pitch_deg": 0.7792430817574965,
+          "force_residual_over_weight": 3.829123554430367e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 22.730365659777426,
+        "largest_real_eigenvalue": -0.11817108,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -2.0867117439018514,
+      "passed": true
+    },
+    {
+      "span_factor": 1.075840004861549,
+      "taper_factor": 1.0652341838964836,
+      "span_m": 3.1862507919981584,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-049",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02723,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.74895,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.25234,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.942977,
+          "cl_beta": -0.229318,
+          "cn_beta": 0.05057
+        },
+        "eigenvalues": [
+          {
+            "real": -26.001966,
+            "imag": 0.0
+          },
+          {
+            "real": -1.629495,
+            "imag": 3.1447748
+          },
+          {
+            "real": -1.629495,
+            "imag": -3.1447748
+          },
+          {
+            "real": -0.16656076,
+            "imag": 0.0
+          },
+          {
+            "real": -11.124224,
+            "imag": 4.2090738
+          },
+          {
+            "real": -11.124224,
+            "imag": -4.2090738
+          },
+          {
+            "real": -0.12897373,
+            "imag": 1.0830254
+          },
+          {
+            "real": -0.12897373,
+            "imag": -1.0830254
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.460848014642416e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.180841280761378,
+          "pitch_deg": 0.5681087192386216,
+          "force_residual_over_weight": 5.697613256377746e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.25964010282776,
+        "largest_real_eigenvalue": -0.12897373,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.442562699148482,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0953226146955843,
+      "taper_factor": 1.041959676156012,
+      "span_m": 3.2439512685870304,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-050",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.69915,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.12908,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.939814,
+          "cl_beta": -0.226549,
+          "cn_beta": 0.049541
+        },
+        "eigenvalues": [
+          {
+            "real": -27.007328,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6498559,
+            "imag": 3.1319353
+          },
+          {
+            "real": -1.6498559,
+            "imag": -3.1319353
+          },
+          {
+            "real": -0.15665057,
+            "imag": 0.0
+          },
+          {
+            "real": -11.165231,
+            "imag": 4.1799904
+          },
+          {
+            "real": -11.165231,
+            "imag": -4.1799904
+          },
+          {
+            "real": -0.13041213,
+            "imag": 1.0711466
+          },
+          {
+            "real": -0.13041213,
+            "imag": -1.0711466
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.5893361204888379e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5463436295523136,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.13041213,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 0.90108596682574,
+      "taper_factor": 0.985123981530978,
+      "span_m": 2.668692242789785,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-051",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71487,
+          "cd": 0.0315,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.26646,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.26375,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.873396,
+          "cl_beta": -0.238804,
+          "cn_beta": 0.062091
+        },
+        "eigenvalues": [
+          {
+            "real": -17.531874,
+            "imag": 0.0
+          },
+          {
+            "real": -1.410342,
+            "imag": 3.2648985
+          },
+          {
+            "real": -1.410342,
+            "imag": -3.2648985
+          },
+          {
+            "real": -0.26940715,
+            "imag": 0.0
+          },
+          {
+            "real": -10.601307,
+            "imag": 4.2211434
+          },
+          {
+            "real": -10.601307,
+            "imag": -4.2211434
+          },
+          {
+            "real": -0.11963008,
+            "imag": 1.170135
+          },
+          {
+            "real": -0.11963008,
+            "imag": -1.170135
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.403688519920678e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.523046591160167,
+          "pitch_deg": 0.743413408839833,
+          "force_residual_over_weight": 7.555789804743334e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 22.694285714285716,
+        "largest_real_eigenvalue": -0.11963008,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -2.122791689393562,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0898505997855492,
+      "taper_factor": 0.9190248940654703,
+      "span_m": 3.227745130348874,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-052",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02701,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.68736,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.05506,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.90204,
+          "cl_beta": -0.220832,
+          "cn_beta": 0.049916
+        },
+        "eigenvalues": [
+          {
+            "real": -26.5792,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6379261,
+            "imag": 3.1345043
+          },
+          {
+            "real": -1.6379261,
+            "imag": -3.1345043
+          },
+          {
+            "real": -0.15593564,
+            "imag": 0.0
+          },
+          {
+            "real": -11.122993,
+            "imag": 4.1015228
+          },
+          {
+            "real": -11.122993,
+            "imag": -4.1015228
+          },
+          {
+            "real": -0.13172691,
+            "imag": 1.0618027
+          },
+          {
+            "real": -0.13172691,
+            "imag": -1.0618027
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.5083202888364085e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1632383646253532,
+          "pitch_deg": 0.5241216353746467,
+          "force_residual_over_weight": 5.954781766132098e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.47352832284339,
+        "largest_real_eigenvalue": -0.13172691,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.6564509191641115,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9310425984882181,
+      "taper_factor": 1.0590833422024335,
+      "span_m": 2.7574130013866465,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-053",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71491,
+          "cd": 0.03058,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.1706,
+          "beta_deg": 0.0,
+          "elevator_deg": -1.12785,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.903135,
+          "cl_beta": -0.240415,
+          "cn_beta": 0.059828
+        },
+        "eigenvalues": [
+          {
+            "real": -18.907463,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4537193,
+            "imag": 3.244843
+          },
+          {
+            "real": -1.4537193,
+            "imag": -3.244843
+          },
+          {
+            "real": -0.25032728,
+            "imag": 0.0
+          },
+          {
+            "real": -10.722299,
+            "imag": 4.2656578
+          },
+          {
+            "real": -10.722299,
+            "imag": -4.2656578
+          },
+          {
+            "real": -0.1205838,
+            "imag": 1.1592936
+          },
+          {
+            "real": -0.1205838,
+            "imag": -1.1592936
+          }
+        ],
+        "trim_residuals": {
+          "CL": 7.969810759123064e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.449311828269542,
+          "pitch_deg": 0.7212881717304578,
+          "force_residual_over_weight": 6.798024330033361e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.378351863963378,
+        "largest_real_eigenvalue": -0.1205838,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.4387255397159002,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0732388531969084,
+      "taper_factor": 0.9598820705521387,
+      "span_m": 3.1785471171820916,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-054",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.0273,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.73369,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.17635,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.911843,
+          "cl_beta": -0.224421,
+          "cn_beta": 0.05077
+        },
+        "eigenvalues": [
+          {
+            "real": -25.766384,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6217836,
+            "imag": 3.145531
+          },
+          {
+            "real": -1.6217836,
+            "imag": -3.145531
+          },
+          {
+            "real": -0.16513955,
+            "imag": 0.0
+          },
+          {
+            "real": -11.093939,
+            "imag": 4.1416634
+          },
+          {
+            "real": -11.093939,
+            "imag": -4.1416634
+          },
+          {
+            "real": -0.13018396,
+            "imag": 1.0741448
+          },
+          {
+            "real": -0.13018396,
+            "imag": -1.0741448
+          }
+        ],
+        "trim_residuals": {
+          "CL": -2.869037342034808e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1864726706252706,
+          "pitch_deg": 0.5472173293747296,
+          "force_residual_over_weight": 4.539824101939534e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.19194139194139,
+        "largest_real_eigenvalue": -0.13018396,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3748639882621134,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9290260509330099,
+      "taper_factor": 1.034754895806275,
+      "span_m": 2.7514407134852394,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-055",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71491,
+          "cd": 0.03064,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.17239,
+          "beta_deg": 0.0,
+          "elevator_deg": -1.11804,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.89627,
+          "cl_beta": -0.239416,
+          "cn_beta": 0.059966
+        },
+        "eigenvalues": [
+          {
+            "real": -18.803802,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4503251,
+            "imag": 3.2457817
+          },
+          {
+            "real": -1.4503251,
+            "imag": -3.2457817
+          },
+          {
+            "real": -0.25106763,
+            "imag": 0.0
+          },
+          {
+            "real": -10.709351,
+            "imag": 4.2513042
+          },
+          {
+            "real": -10.709351,
+            "imag": -4.2513042
+          },
+          {
+            "real": -0.12071946,
+            "imag": 1.1583329
+          },
+          {
+            "real": -0.12071946,
+            "imag": -1.1583329
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.3685010655259973e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.4541116716342404,
+          "pitch_deg": 0.7182783283657597,
+          "force_residual_over_weight": 2.9070777818342625e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.33257180156658,
+        "largest_real_eigenvalue": -0.12071946,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.4845056021126979,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0954615866732982,
+      "taper_factor": 1.0189708896912035,
+      "span_m": 3.244362853555107,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-056",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69409,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.10884,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.933116,
+          "cl_beta": -0.225445,
+          "cn_beta": 0.049549
+        },
+        "eigenvalues": [
+          {
+            "real": -26.993285,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6488913,
+            "imag": 3.1316941
+          },
+          {
+            "real": -1.6488913,
+            "imag": -3.1316941
+          },
+          {
+            "real": -0.15601277,
+            "imag": 0.0
+          },
+          {
+            "real": -11.160695,
+            "imag": 4.164742
+          },
+          {
+            "real": -11.160695,
+            "imag": -4.164742
+          },
+          {
+            "real": -0.13072215,
+            "imag": 1.0688268
+          },
+          {
+            "real": -0.13072215,
+            "imag": -1.0688268
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.5893361204888379e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5412836295523138,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.13072215,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0888475348362234,
+      "taper_factor": 1.168618894002461,
+      "span_m": 3.224774413072353,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-057",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02699,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.7415,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.27324,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.974024,
+          "cl_beta": -0.232668,
+          "cn_beta": 0.049818
+        },
+        "eigenvalues": [
+          {
+            "real": -26.74884,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6487109,
+            "imag": 3.1369267
+          },
+          {
+            "real": -1.6487109,
+            "imag": -3.1369267
+          },
+          {
+            "real": -0.16253644,
+            "imag": 0.0
+          },
+          {
+            "real": -11.172862,
+            "imag": 4.2651882
+          },
+          {
+            "real": -11.172862,
+            "imag": -4.2651882
+          },
+          {
+            "real": -0.12842328,
+            "imag": 1.0865594
+          },
+          {
+            "real": -0.12842328,
+            "imag": -1.0865594
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.641731073173894e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.161638079212297,
+          "pitch_deg": 0.5798619207877027,
+          "force_residual_over_weight": 7.00940989875783e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.493145609484994,
+        "largest_real_eigenvalue": -0.12842328,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.6760682058057164,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0924725439325957,
+      "taper_factor": 0.9925575555701535,
+      "span_m": 3.235510385012533,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-058",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02694,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69548,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.10214,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.924804,
+          "cl_beta": -0.224414,
+          "cn_beta": 0.049723
+        },
+        "eigenvalues": [
+          {
+            "real": -26.808331,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6443551,
+            "imag": 3.1334247
+          },
+          {
+            "real": -1.6443551,
+            "imag": -3.1334247
+          },
+          {
+            "real": -0.15674371,
+            "imag": 0.0
+          },
+          {
+            "real": -11.147813,
+            "imag": 4.149423
+          },
+          {
+            "real": -11.147813,
+            "imag": -4.149423
+          },
+          {
+            "real": -0.13089623,
+            "imag": 1.0677105
+          },
+          {
+            "real": -0.13089623,
+            "imag": -1.0677105
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.8490152305392655e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.157607205227273,
+          "pitch_deg": 0.5378727947727269,
+          "force_residual_over_weight": 4.322511155391782e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.542687453600596,
+        "largest_real_eigenvalue": -0.13089623,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7256100499213183,
+      "passed": true
+    },
+    {
+      "span_factor": 0.986283639035978,
+      "taper_factor": 0.9764890913858798,
+      "span_m": 2.9210170767145143,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-059",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02914,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.9708,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.69163,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.89812,
+          "cl_beta": -0.232399,
+          "cn_beta": 0.055945
+        },
+        "eigenvalues": [
+          {
+            "real": -21.438337,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5219708,
+            "imag": 3.2039943
+          },
+          {
+            "real": -1.5219708,
+            "imag": -3.2039943
+          },
+          {
+            "real": -0.21285181,
+            "imag": 0.0
+          },
+          {
+            "real": -10.86795,
+            "imag": 4.2016437
+          },
+          {
+            "real": -10.86795,
+            "imag": -4.2016437
+          },
+          {
+            "real": -0.12473762,
+            "imag": 1.1213689
+          },
+          {
+            "real": -0.12473762,
+            "imag": -1.1213689
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.8590911587956782e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.3339097612523325,
+          "pitch_deg": 0.6368902387476676,
+          "force_residual_over_weight": 8.790088331146998e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.535689773507208,
+        "largest_real_eigenvalue": -0.12473762,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.2813876301720697,
+      "passed": true
+    },
+    {
+      "span_factor": 1.092141103017709,
+      "taper_factor": 0.9866537470437474,
+      "span_m": 3.2345287763413677,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-060",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02695,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69506,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.09892,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.922988,
+          "cl_beta": -0.224149,
+          "cn_beta": 0.049745
+        },
+        "eigenvalues": [
+          {
+            "real": -26.784429,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6437056,
+            "imag": 3.1335915
+          },
+          {
+            "real": -1.6437056,
+            "imag": -3.1335915
+          },
+          {
+            "real": -0.15675002,
+            "imag": 0.0
+          },
+          {
+            "real": -11.145657,
+            "imag": 4.1457194
+          },
+          {
+            "real": -11.145657,
+            "imag": -4.1457194
+          },
+          {
+            "real": -0.1309559,
+            "imag": 1.0672959
+          },
+          {
+            "real": -0.1309559,
+            "imag": -1.0672959
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.8490152305392655e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.158407341412162,
+          "pitch_deg": 0.5366526585878377,
+          "force_residual_over_weight": 4.848745239048692e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.532838589981445,
+        "largest_real_eigenvalue": -0.1309559,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7157611863021671,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9111135833813755,
+      "taper_factor": 1.122945295487925,
+      "span_m": 2.698390433085617,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-061",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71488,
+          "cd": 0.03118,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 3.25937,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.3295,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.911227,
+          "cl_beta": -0.244556,
+          "cn_beta": 0.061395
+        },
+        "eigenvalues": [
+          {
+            "real": -18.034788,
+            "imag": 0.0
+          },
+          {
+            "real": -1.427956,
+            "imag": 3.2607994
+          },
+          {
+            "real": -1.427956,
+            "imag": -3.2607994
+          },
+          {
+            "real": -0.26581113,
+            "imag": 0.0
+          },
+          {
+            "real": -10.672976,
+            "imag": 4.3025192
+          },
+          {
+            "real": -10.672976,
+            "imag": -4.3025192
+          },
+          {
+            "real": -0.11884334,
+            "imag": 1.1760037
+          },
+          {
+            "real": -0.11884334,
+            "imag": -1.1760037
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.6972970871573807e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.4974133699745726,
+          "pitch_deg": 0.7619566300254275,
+          "force_residual_over_weight": 6.380343614011182e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 22.92751763951251,
+        "largest_real_eigenvalue": -0.11884334,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.8895597641667692,
+      "passed": true
+    },
+    {
+      "span_factor": 1.091674325566464,
+      "taper_factor": 1.1965396813368254,
+      "span_m": 3.2331463495706627,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-062",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02694,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.74144,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.28286,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.982052,
+          "cl_beta": -0.233548,
+          "cn_beta": 0.049655
+        },
+        "eigenvalues": [
+          {
+            "real": -26.91089,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6531522,
+            "imag": 3.1352128
+          },
+          {
+            "real": -1.6531522,
+            "imag": -3.1352128
+          },
+          {
+            "real": -0.16174579,
+            "imag": 0.0
+          },
+          {
+            "real": -11.183439,
+            "imag": 4.2803527
+          },
+          {
+            "real": -11.183439,
+            "imag": -4.2803527
+          },
+          {
+            "real": -0.12823737,
+            "imag": 1.0878547
+          },
+          {
+            "real": -0.12823737,
+            "imag": -1.0878547
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.47205192696709e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.157607205227273,
+          "pitch_deg": 0.5838327947727269,
+          "force_residual_over_weight": 4.322511155391782e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.542687453600596,
+        "largest_real_eigenvalue": -0.12823737,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7256100499213183,
+      "passed": true
+    },
+    {
+      "span_factor": 1.071294367911847,
+      "taper_factor": 0.9780634799447446,
+      "span_m": 3.1727882517824426,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-063",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02733,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.74187,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.20208,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.916922,
+          "cl_beta": -0.225516,
+          "cn_beta": 0.050865
+        },
+        "eigenvalues": [
+          {
+            "real": -25.686019,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6204778,
+            "imag": 3.1469699
+          },
+          {
+            "real": -1.6204778,
+            "imag": -3.1469699
+          },
+          {
+            "real": -0.16659505,
+            "imag": 0.0
+          },
+          {
+            "real": -11.093791,
+            "imag": 4.1552038
+          },
+          {
+            "real": -11.093791,
+            "imag": -4.1552038
+          },
+          {
+            "real": -0.12982891,
+            "imag": 1.0768875
+          },
+          {
+            "real": -0.12982891,
+            "imag": -1.0768875
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.722601662867973e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.188873052009127,
+          "pitch_deg": 0.5529969479908732,
+          "force_residual_over_weight": 2.93943029980225e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.163190633004024,
+        "largest_real_eigenvalue": -0.12982891,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3461132293247466,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0672608581100476,
+      "taper_factor": 1.0015609441028464,
+      "span_m": 3.1608424478130415,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-064",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.0274,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.75625,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.24387,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.923097,
+          "cl_beta": -0.227033,
+          "cn_beta": 0.051073
+        },
+        "eigenvalues": [
+          {
+            "real": -25.501357,
+            "imag": 0.0
+          },
+          {
+            "real": -1.617074,
+            "imag": 3.1498279
+          },
+          {
+            "real": -1.617074,
+            "imag": -3.1498279
+          },
+          {
+            "real": -0.16922254,
+            "imag": 0.0
+          },
+          {
+            "real": -11.089618,
+            "imag": 4.1735536
+          },
+          {
+            "real": -11.089618,
+            "imag": -4.1735536
+          },
+          {
+            "real": -0.12928349,
+            "imag": 1.0811936
+          },
+          {
+            "real": -0.12928349,
+            "imag": -1.0811936
+          }
+        ],
+        "trim_residuals": {
+          "CL": 9.573169075238752e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.194473911995105,
+          "pitch_deg": 0.561776088004895,
+          "force_residual_over_weight": 8.016474478798818e-7
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.096350364963502,
+        "largest_real_eigenvalue": -0.12928349,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.2792729612842244,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0510660345589489,
+      "taper_factor": 1.019860036270855,
+      "span_m": 3.1128792105911653,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-065",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02771,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.80003,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.34889,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.925237,
+          "cl_beta": -0.229298,
+          "cn_beta": 0.051974
+        },
+        "eigenvalues": [
+          {
+            "real": -24.686032,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5997017,
+            "imag": 3.1606865
+          },
+          {
+            "real": -1.5997017,
+            "imag": -3.1606865
+          },
+          {
+            "real": -0.17792624,
+            "imag": 0.0
+          },
+          {
+            "real": -11.053688,
+            "imag": 4.1961035
+          },
+          {
+            "real": -11.053688,
+            "imag": -4.1961035
+          },
+          {
+            "real": -0.12808736,
+            "imag": 1.0911816
+          },
+          {
+            "real": -0.12808736,
+            "imag": -1.0911816
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.295770603206627e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.219308221171007,
+          "pitch_deg": 0.5807217788289929,
+          "force_residual_over_weight": 3.5196350165733076e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.804041862143634,
+        "largest_real_eigenvalue": -0.12808736,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.9869644584643567,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0938968303209857,
+      "taper_factor": 0.9973159903402666,
+      "span_m": 3.2397286085518444,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-066",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02692,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69322,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.09872,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.926452,
+          "cl_beta": -0.224525,
+          "cn_beta": 0.049645
+        },
+        "eigenvalues": [
+          {
+            "real": -26.888544,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6461271,
+            "imag": 3.1325425
+          },
+          {
+            "real": -1.6461271,
+            "imag": -3.1325425
+          },
+          {
+            "real": -0.15620995,
+            "imag": 0.0
+          },
+          {
+            "real": -11.152231,
+            "imag": 4.1515202
+          },
+          {
+            "real": -11.152231,
+            "imag": -4.1515202
+          },
+          {
+            "real": -0.13091894,
+            "imag": 1.0674736
+          },
+          {
+            "real": -0.13091894,
+            "imag": -1.0674736
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.7185454627431938e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1560069303319302,
+          "pitch_deg": 0.5372130696680699,
+          "force_residual_over_weight": 3.270628055846287e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.56240713224369,
+        "largest_real_eigenvalue": -0.13091894,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7453297285644105,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0803262576196646,
+      "taper_factor": 0.946643353973045,
+      "span_m": 3.1995374576167035,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-067",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02717,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.71445,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.1276,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.90903,
+          "cl_beta": -0.223124,
+          "cn_beta": 0.050398
+        },
+        "eigenvalues": [
+          {
+            "real": -26.118604,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6289316,
+            "imag": 3.1408378
+          },
+          {
+            "real": -1.6289316,
+            "imag": -3.1408378
+          },
+          {
+            "real": -0.16129833,
+            "imag": 0.0
+          },
+          {
+            "real": -11.107658,
+            "imag": 4.127586
+          },
+          {
+            "real": -11.107658,
+            "imag": -4.127586
+          },
+          {
+            "real": -0.1307832,
+            "imag": 1.0692832
+          },
+          {
+            "real": -0.1307832,
+            "imag": -1.0692832
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.5578248996627195e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.176040526160609,
+          "pitch_deg": 0.538409473839391,
+          "force_residual_over_weight": 2.5103264186656097e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.31762973868237,
+        "largest_real_eigenvalue": -0.1307832,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.5005523350030927,
+      "passed": true
+    },
+    {
+      "span_factor": 1.095052213219831,
+      "taper_factor": 1.1867694616207978,
+      "span_m": 3.2431504367603803,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-068",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.73155,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.25633,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.980133,
+          "cl_beta": -0.232862,
+          "cn_beta": 0.049479
+        },
+        "eigenvalues": [
+          {
+            "real": -27.086347,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6564552,
+            "imag": 3.1329354
+          },
+          {
+            "real": -1.6564552,
+            "imag": -3.1329354
+          },
+          {
+            "real": -0.15995917,
+            "imag": 0.0
+          },
+          {
+            "real": -11.189722,
+            "imag": 4.2720397
+          },
+          {
+            "real": -11.189722,
+            "imag": -4.2720397
+          },
+          {
+            "real": -0.12854914,
+            "imag": 1.0852959
+          },
+          {
+            "real": -0.12854914,
+            "imag": -1.0852959
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.2132130999820134e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5787436295523136,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.12854914,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9355013164873934,
+      "taper_factor": 0.935542254243842,
+      "span_m": 2.770618118961724,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-069",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71491,
+          "cd": 0.03048,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.12859,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.97999,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.872225,
+          "cl_beta": -0.233994,
+          "cn_beta": 0.059445
+        },
+        "eigenvalues": [
+          {
+            "real": -19.031023,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4561862,
+            "imag": 3.2388588
+          },
+          {
+            "real": -1.4561862,
+            "imag": -3.2388588
+          },
+          {
+            "real": -0.24384984,
+            "imag": 0.0
+          },
+          {
+            "real": -10.700325,
+            "imag": 4.1894374
+          },
+          {
+            "real": -10.700325,
+            "imag": -4.1894374
+          },
+          {
+            "real": -0.12215881,
+            "imag": 1.1460459
+          },
+          {
+            "real": -0.12215881,
+            "imag": -1.1460459
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.90436971731134e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.4413120129183823,
+          "pitch_deg": 0.6872779870816177,
+          "force_residual_over_weight": 6.642340591910744e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.455052493438323,
+        "largest_real_eigenvalue": -0.12215881,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.3620249102409545,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0267539546138527,
+      "taper_factor": 1.041959676156012,
+      "span_m": 3.040875582142571,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-070",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71501,
+          "cd": 0.02821,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.86827,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.50718,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.926171,
+          "cl_beta": -0.232372,
+          "cn_beta": 0.053396
+        },
+        "eigenvalues": [
+          {
+            "real": -23.474403,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5726645,
+            "imag": 3.1772571
+          },
+          {
+            "real": -1.5726645,
+            "imag": -3.1772571
+          },
+          {
+            "real": -0.19142506,
+            "imag": 0.0
+          },
+          {
+            "real": -10.996173,
+            "imag": 4.2243779
+          },
+          {
+            "real": -10.996173,
+            "imag": -4.2243779
+          },
+          {
+            "real": -0.12637303,
+            "imag": 1.1058215
+          },
+          {
+            "real": -0.12637303,
+            "imag": -1.1058215
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.4669899251206218e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2593754794506378,
+          "pitch_deg": 0.6088945205493621,
+          "force_residual_over_weight": 2.8938950539113686e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.345976604041123,
+        "largest_real_eigenvalue": -0.12637303,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.5288992003618453,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0631967879933661,
+      "taper_factor": 1.0929654011975152,
+      "span_m": 3.148806135192673,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-071",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02746,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.78537,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.34558,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.948203,
+          "cl_beta": -0.231653,
+          "cn_beta": 0.051258
+        },
+        "eigenvalues": [
+          {
+            "real": -25.364221,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6165737,
+            "imag": 3.153359
+          },
+          {
+            "real": -1.6165737,
+            "imag": -3.153359
+          },
+          {
+            "real": -0.17347871,
+            "imag": 0.0
+          },
+          {
+            "real": -11.09918,
+            "imag": 4.2351084
+          },
+          {
+            "real": -11.09918,
+            "imag": -4.2351084
+          },
+          {
+            "real": -0.12788576,
+            "imag": 1.0919928
+          },
+          {
+            "real": -0.12788576,
+            "imag": -1.0919928
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.644098320432221e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.199274615733379,
+          "pitch_deg": 0.586095384266621,
+          "force_residual_over_weight": 4.015891056772711e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.039329934450112,
+        "largest_real_eigenvalue": -0.12788576,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.2222525307708345,
+      "passed": true
+    },
+    {
+      "span_factor": 1.091674325566464,
+      "taper_factor": 0.9820056772310394,
+      "span_m": 3.2331463495706627,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-072",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02696,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.69519,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.09746,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.921522,
+          "cl_beta": -0.223957,
+          "cn_beta": 0.049772
+        },
+        "eigenvalues": [
+          {
+            "real": -26.754678,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6429722,
+            "imag": 3.133855
+          },
+          {
+            "real": -1.6429722,
+            "imag": -3.133855
+          },
+          {
+            "real": -0.1568483,
+            "imag": 0.0
+          },
+          {
+            "real": -11.143463,
+            "imag": 4.142954
+          },
+          {
+            "real": -11.143463,
+            "imag": -4.142954
+          },
+          {
+            "real": -0.13099028,
+            "imag": 1.0670713
+          },
+          {
+            "real": -0.13099028,
+            "imag": -1.0670713
+          }
+        ],
+        "trim_residuals": {
+          "CL": 4.2261185821956815e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1592074767547813,
+          "pitch_deg": 0.5359825232452189,
+          "force_residual_over_weight": 5.375174345243326e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.522997032640948,
+        "largest_real_eigenvalue": -0.13099028,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.70591962896167,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9169638544623664,
+      "taper_factor": 0.9780634799447446,
+      "span_m": 2.715716829929923,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-073",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71489,
+          "cd": 0.03101,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.20431,
+          "beta_deg": -0.0,
+          "elevator_deg": -1.14596,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.87739,
+          "cl_beta": -0.237444,
+          "cn_beta": 0.060849
+        },
+        "eigenvalues": [
+          {
+            "real": -18.228449,
+            "imag": 0.0
+          },
+          {
+            "real": -1.4323523,
+            "imag": 3.2531983
+          },
+          {
+            "real": -1.4323523,
+            "imag": -3.2531983
+          },
+          {
+            "real": -0.25785049,
+            "imag": 0.0
+          },
+          {
+            "real": -10.653113,
+            "imag": 4.2174388
+          },
+          {
+            "real": -10.653113,
+            "imag": -4.2174388
+          },
+          {
+            "real": -0.12061387,
+            "imag": 1.1603425
+          },
+          {
+            "real": -0.12061387,
+            "imag": -1.1603425
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.0964343822861267e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.4837793396310226,
+          "pitch_deg": 0.7205306603689774,
+          "force_residual_over_weight": 2.74246944814702e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 23.053531118993874,
+        "largest_real_eigenvalue": -0.12061387,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -1.763546284685404,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0426516392623397,
+      "taper_factor": 1.1094882731006506,
+      "span_m": 3.0879588009049157,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-074",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71502,
+          "cd": 0.02787,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.84079,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.47573,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.948211,
+          "cl_beta": -0.234116,
+          "cn_beta": 0.052434
+        },
+        "eigenvalues": [
+          {
+            "real": -24.319825,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5938182,
+            "imag": 3.1672844
+          },
+          {
+            "real": -1.5938182,
+            "imag": -3.1672844
+          },
+          {
+            "real": -0.18446716,
+            "imag": 0.0
+          },
+          {
+            "real": -11.051346,
+            "imag": 4.2578309
+          },
+          {
+            "real": -11.051346,
+            "imag": -4.2578309
+          },
+          {
+            "real": -0.12648966,
+            "imag": 1.1039354
+          },
+          {
+            "real": -0.12648966,
+            "imag": -1.1039354
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.812179532631689e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2321409651220843,
+          "pitch_deg": 0.6086490348779159,
+          "force_residual_over_weight": 1.7609858815896816e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.655543595263726,
+        "largest_real_eigenvalue": -0.12648966,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 0.8384661915844482,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0918949411146517,
+      "taper_factor": 1.1906015375314078,
+      "span_m": 3.233799733402797,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-075",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02694,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.73957,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.27644,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.98052,
+          "cl_beta": -0.233292,
+          "cn_beta": 0.049646
+        },
+        "eigenvalues": [
+          {
+            "real": -26.920163,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6531183,
+            "imag": 3.1350339
+          },
+          {
+            "real": -1.6531183,
+            "imag": -3.1350339
+          },
+          {
+            "real": -0.16153388,
+            "imag": 0.0
+          },
+          {
+            "real": -11.183094,
+            "imag": 4.276575
+          },
+          {
+            "real": -11.183094,
+            "imag": -4.276575
+          },
+          {
+            "real": -0.12832431,
+            "imag": 1.0871827
+          },
+          {
+            "real": -0.12832431,
+            "imag": -1.0871827
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.47205192696709e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.157607205227273,
+          "pitch_deg": 0.581962794772727,
+          "force_residual_over_weight": 4.322511155391782e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.542687453600596,
+        "largest_real_eigenvalue": -0.12832431,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7256100499213183,
+      "passed": true
+    },
+    {
+      "span_factor": 1.075725748150779,
+      "taper_factor": 0.8965266490319521,
+      "span_m": 3.1859124047532728,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-076",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02728,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.7161,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.11094,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.892906,
+          "cl_beta": -0.220813,
+          "cn_beta": 0.050682
+        },
+        "eigenvalues": [
+          {
+            "real": -25.811515,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6215433,
+            "imag": 3.1432845
+          },
+          {
+            "real": -1.6215433,
+            "imag": -3.1432845
+          },
+          {
+            "real": -0.16206807,
+            "imag": 0.0
+          },
+          {
+            "real": -11.082494,
+            "imag": 4.0967002
+          },
+          {
+            "real": -11.082494,
+            "imag": -4.0967002
+          },
+          {
+            "real": -0.1311783,
+            "imag": 1.0667407
+          },
+          {
+            "real": -0.1311783,
+            "imag": -1.0667407
+          }
+        ],
+        "trim_residuals": {
+          "CL": -3.6326275155706966e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.184872412102767,
+          "pitch_deg": 0.531227587897233,
+          "force_residual_over_weight": 5.6057782197411975e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.211143695014663,
+        "largest_real_eigenvalue": -0.1311783,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3940662913353847,
+      "passed": true
+    },
+    {
+      "span_factor": 1.074293192299595,
+      "taper_factor": 1.0125656301759478,
+      "span_m": 3.181669690042173,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-077",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02727,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.74163,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.21527,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.927585,
+          "cl_beta": -0.226968,
+          "cn_beta": 0.050681
+        },
+        "eigenvalues": [
+          {
+            "real": -25.876583,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6253687,
+            "imag": 3.1453376
+          },
+          {
+            "real": -1.6253687,
+            "imag": -3.1453376
+          },
+          {
+            "real": -0.16603255,
+            "imag": 0.0
+          },
+          {
+            "real": -11.109251,
+            "imag": 4.1759242
+          },
+          {
+            "real": -11.109251,
+            "imag": -4.1759242
+          },
+          {
+            "real": -0.12955975,
+            "imag": 1.0787144
+          },
+          {
+            "real": -0.12955975,
+            "imag": -1.0787144
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.014212519165561e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1840722815624685,
+          "pitch_deg": 0.5575577184375313,
+          "force_residual_over_weight": 6.13846275259312e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.220755408874222,
+        "largest_real_eigenvalue": -0.12955975,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.4036780051949442,
+      "passed": true
+    },
+    {
+      "span_factor": 1.095052213219831,
+      "taper_factor": 1.0125656301759478,
+      "span_m": 3.2431504367603803,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-078",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02689,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.6937,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.10555,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.93116,
+          "cl_beta": -0.225171,
+          "cn_beta": 0.049574
+        },
+        "eigenvalues": [
+          {
+            "real": -26.965302,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6481323,
+            "imag": 3.1319124
+          },
+          {
+            "real": -1.6481323,
+            "imag": -3.1319124
+          },
+          {
+            "real": -0.15604606,
+            "imag": 0.0
+          },
+          {
+            "real": -11.158345,
+            "imag": 4.1608036
+          },
+          {
+            "real": -11.158345,
+            "imag": -4.1608036
+          },
+          {
+            "real": -0.13078314,
+            "imag": 1.0683999
+          },
+          {
+            "real": -0.13078314,
+            "imag": -1.0683999
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.965599187636613e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1536065116796657,
+          "pitch_deg": 0.5400934883203345,
+          "force_residual_over_weight": 1.6942660812240746e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.59204165117144,
+        "largest_real_eigenvalue": -0.13078314,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7749642474921608,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0967682973929458,
+      "taper_factor": 0.9497329693010177,
+      "span_m": 3.248232860290844,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-079",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.67748,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.04435,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.912535,
+          "cl_beta": -0.221862,
+          "cn_beta": 0.049532
+        },
+        "eigenvalues": [
+          {
+            "real": -26.984311,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6468904,
+            "imag": 3.1303597
+          },
+          {
+            "real": -1.6468904,
+            "imag": -3.1303597
+          },
+          {
+            "real": -0.15356939,
+            "imag": 0.0
+          },
+          {
+            "real": -11.147426,
+            "imag": 4.1171933
+          },
+          {
+            "real": -11.147426,
+            "imag": -4.1171933
+          },
+          {
+            "real": -0.13172607,
+            "imag": 1.0613745
+          },
+          {
+            "real": -0.13172607,
+            "imag": -1.0613745
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.2132130999820134e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5246736295523138,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.13172607,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0953226146955843,
+      "taper_factor": 1.0397048329731944,
+      "span_m": 3.2439512685870304,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-080",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02688,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.69868,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.12716,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.939159,
+          "cl_beta": -0.226443,
+          "cn_beta": 0.049542
+        },
+        "eigenvalues": [
+          {
+            "real": -27.00532,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6497469,
+            "imag": 3.1319208
+          },
+          {
+            "real": -1.6497469,
+            "imag": -3.1319208
+          },
+          {
+            "real": -0.15659487,
+            "imag": 0.0
+          },
+          {
+            "real": -11.164766,
+            "imag": 4.178512
+          },
+          {
+            "real": -11.164766,
+            "imag": -4.178512
+          },
+          {
+            "real": -0.13044158,
+            "imag": 1.070926
+          },
+          {
+            "real": -0.13044158,
+            "imag": -1.070926
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.5893361204888379e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1528063704476863,
+          "pitch_deg": 0.5458736295523137,
+          "force_residual_over_weight": 1.1692021376032655e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.601934523809526,
+        "largest_real_eigenvalue": -0.13044158,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7848571201302477,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0631967879933661,
+      "taper_factor": 0.9132459622389056,
+      "span_m": 3.148806135192673,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-081",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71503,
+          "cd": 0.02751,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.74921,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.19172,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.896026,
+          "cl_beta": -0.222803,
+          "cn_beta": 0.05135
+        },
+        "eigenvalues": [
+          {
+            "real": -25.190261,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6085817,
+            "imag": 3.1515282
+          },
+          {
+            "real": -1.6085817,
+            "imag": -3.1515282
+          },
+          {
+            "real": -0.16879433,
+            "imag": 0.0
+          },
+          {
+            "real": -11.056402,
+            "imag": 4.1171908
+          },
+          {
+            "real": -11.056402,
+            "imag": -4.1171908
+          },
+          {
+            "real": -0.13019415,
+            "imag": 1.0747598
+          },
+          {
+            "real": -0.13019415,
+            "imag": -1.0747598
+          }
+        ],
+        "trim_residuals": {
+          "CL": -4.817516708999214e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.2033059619605244,
+          "pitch_deg": 0.5459040380394757,
+          "force_residual_over_weight": 7.264864435857383e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 25.991639403853146,
+        "largest_real_eigenvalue": -0.13019415,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.174562000173868,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0816724079407194,
+      "taper_factor": 0.9212418155503921,
+      "span_m": 3.2035242702535522,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-082",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71505,
+          "cd": 0.02716,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.70659,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.09961,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.90148,
+          "cl_beta": -0.221658,
+          "cn_beta": 0.050345
+        },
+        "eigenvalues": [
+          {
+            "real": -26.155357,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6291826,
+            "imag": 3.1397327
+          },
+          {
+            "real": -1.6291826,
+            "imag": -3.1397327
+          },
+          {
+            "real": -0.15992293,
+            "imag": 0.0
+          },
+          {
+            "real": -11.104036,
+            "imag": 4.1092677
+          },
+          {
+            "real": -11.104036,
+            "imag": -4.1092677
+          },
+          {
+            "real": -0.13120554,
+            "imag": 1.0661303
+          },
+          {
+            "real": -0.13120554,
+            "imag": -1.0661303
+          }
+        ],
+        "trim_residuals": {
+          "CL": 1.7975960268090674e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1752403974200076,
+          "pitch_deg": 0.5313496025799922,
+          "force_residual_over_weight": 1.9797945075545916e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.327319587628864,
+        "largest_real_eigenvalue": -0.13120554,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.510242183949586,
+      "passed": true
+    },
+    {
+      "span_factor": 1.071294367911847,
+      "taper_factor": 0.9401417019295093,
+      "span_m": 3.1727882517824426,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-083",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71504,
+          "cd": 0.02734,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.73458,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.17031,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.90557,
+          "cl_beta": -0.223557,
+          "cn_beta": 0.050889
+        },
+        "eigenvalues": [
+          {
+            "real": -25.641946,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6187368,
+            "imag": 3.1465911
+          },
+          {
+            "real": -1.6187368,
+            "imag": -3.1465911
+          },
+          {
+            "real": -0.16553457,
+            "imag": 0.0
+          },
+          {
+            "real": -11.083984,
+            "imag": 4.1297423
+          },
+          {
+            "real": -11.083984,
+            "imag": -4.1297423
+          },
+          {
+            "real": -0.13032664,
+            "imag": 1.0732185
+          },
+          {
+            "real": -0.13032664,
+            "imag": -1.0732185
+          }
+        ],
+        "trim_residuals": {
+          "CL": -9.57610928331576e-7,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.189673177429197,
+          "pitch_deg": 0.5449068225708027,
+          "force_residual_over_weight": 2.4055756667886803e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.153621068032187,
+        "largest_real_eigenvalue": -0.13032664,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.3365436643529094,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0912772132310211,
+      "taper_factor": 1.1845943929062606,
+      "span_m": 3.2319702457935215,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-084",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02695,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.7396,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.27441,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.978794,
+          "cl_beta": -0.233105,
+          "cn_beta": 0.049681
+        },
+        "eigenvalues": [
+          {
+            "real": -26.884821,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6521528,
+            "imag": 3.1354105
+          },
+          {
+            "real": -1.6521528,
+            "imag": -3.1354105
+          },
+          {
+            "real": -0.16170648,
+            "imag": 0.0
+          },
+          {
+            "real": -11.180814,
+            "imag": 4.273327
+          },
+          {
+            "real": -11.180814,
+            "imag": -4.273327
+          },
+          {
+            "real": -0.12836352,
+            "imag": 1.0869082
+          },
+          {
+            "real": -0.12836352,
+            "imag": -1.0869082
+          }
+        ],
+        "trim_residuals": {
+          "CL": 3.8490152305392655e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.158407341412162,
+          "pitch_deg": 0.5811926585878378,
+          "force_residual_over_weight": 4.848745239048692e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.532838589981445,
+        "largest_real_eigenvalue": -0.12836352,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.7157611863021671,
+      "passed": true
+    },
+    {
+      "span_factor": 1.099246848318914,
+      "taper_factor": 1.05744139392415,
+      "span_m": 3.2555734358552284,
+      "wing_area_m2": 0.6509261175000001,
+      "directory": "runs/bd-common-glide/candidate-085",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02681,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.69365,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.12191,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.944964,
+          "cl_beta": -0.226926,
+          "cn_beta": 0.049326
+        },
+        "eigenvalues": [
+          {
+            "real": -27.228858,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6548869,
+            "imag": 3.1295007
+          },
+          {
+            "real": -1.6548869,
+            "imag": -3.1295007
+          },
+          {
+            "real": -0.15518924,
+            "imag": 0.0
+          },
+          {
+            "real": -11.177362,
+            "imag": 4.1871699
+          },
+          {
+            "real": -11.177362,
+            "imag": -4.1871699
+          },
+          {
+            "real": -0.13043845,
+            "imag": 1.0707441
+          },
+          {
+            "real": -0.13043845,
+            "imag": -1.0707441
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.4157267566039522e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1472053583186037,
+          "pitch_deg": 0.5464446416813962,
+          "force_residual_over_weight": 2.5007847673325152e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.671391271913464,
+        "largest_real_eigenvalue": -0.13043845,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.8543138682341862,
+      "passed": true
+    },
+    {
+      "span_factor": 0.9833219266138296,
+      "taper_factor": 1.0797111931592644,
+      "span_m": 2.912245550736582,
+      "wing_area_m2": 0.6509261174999998,
+      "directory": "runs/bd-common-glide/candidate-086",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71497,
+          "cd": 0.02919,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 3.0017,
+          "beta_deg": -0.0,
+          "elevator_deg": -0.80468,
+          "side": 0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.925071,
+          "cl_beta": -0.237565,
+          "cn_beta": 0.056148
+        },
+        "eigenvalues": [
+          {
+            "real": -21.365412,
+            "imag": 0.0
+          },
+          {
+            "real": -1.5218579,
+            "imag": 3.2078207
+          },
+          {
+            "real": -1.5218579,
+            "imag": -3.2078207
+          },
+          {
+            "real": -0.21729675,
+            "imag": 0.0
+          },
+          {
+            "real": -10.885578,
+            "imag": 4.2669178
+          },
+          {
+            "real": -10.885578,
+            "imag": -4.2669178
+          },
+          {
+            "real": -0.12337732,
+            "imag": 1.1322983
+          },
+          {
+            "real": -0.12337732,
+            "imag": -1.1322983
+          }
+        ],
+        "trim_residuals": {
+          "CL": 2.22690728679531e-6,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.337909970966665,
+          "pitch_deg": 0.663790029033335,
+          "force_residual_over_weight": 1.9689553657149927e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 24.493662213086672,
+        "largest_real_eigenvalue": -0.12337732,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": -0.3234151905926055,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0983766303892295,
+      "taper_factor": 1.0205414934461077,
+      "span_m": 3.2529961636259577,
+      "wing_area_m2": 0.6509261175000002,
+      "directory": "runs/bd-common-glide/candidate-087",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02683,
+          "roll": 0.0,
+          "pitch": -0.0,
+          "yaw": 0.0,
+          "alpha_deg": 2.6879,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.09506,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.934057,
+          "cl_beta": -0.225266,
+          "cn_beta": 0.049396
+        },
+        "eigenvalues": [
+          {
+            "real": -27.149207,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6521332,
+            "imag": 3.129832
+          },
+          {
+            "real": -1.6521332,
+            "imag": -3.129832
+          },
+          {
+            "real": -0.15469132,
+            "imag": 0.0
+          },
+          {
+            "real": -11.167765,
+            "imag": 4.1635695
+          },
+          {
+            "real": -11.167765,
+            "imag": -4.1635695
+          },
+          {
+            "real": -0.13087273,
+            "imag": 1.0675501
+          },
+          {
+            "real": -0.13087273,
+            "imag": -1.0675501
+          }
+        ],
+        "trim_residuals": {
+          "CL": -2.898785201876919e-7,
+          "Cl": 0.0,
+          "Cm": -0.0,
+          "Cn": 0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.148805651692596,
+          "pitch_deg": 0.5390943483074038,
+          "force_residual_over_weight": 1.4531922084563058e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.65150950428625,
+        "largest_real_eigenvalue": -0.13087273,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.8344321006069713,
+      "passed": true
+    },
+    {
+      "span_factor": 1.0999409397266093,
+      "taper_factor": 1.1867694616207978,
+      "span_m": 3.2576290847319154,
+      "wing_area_m2": 0.6509261175,
+      "directory": "runs/bd-common-glide/candidate-088",
+      "evaluation": {
+        "forces": {
+          "cl": 0.71506,
+          "cd": 0.02679,
+          "roll": -0.0,
+          "pitch": -0.0,
+          "yaw": -0.0,
+          "alpha_deg": 2.72061,
+          "beta_deg": 0.0,
+          "elevator_deg": -0.23061,
+          "side": -0.0
+        },
+        "derivatives": {
+          "cm_alpha": -0.981098,
+          "cl_beta": -0.232433,
+          "cn_beta": 0.04922
+        },
+        "eigenvalues": [
+          {
+            "real": -27.346975,
+            "imag": 0.0
+          },
+          {
+            "real": -1.6618785,
+            "imag": 3.1297244
+          },
+          {
+            "real": -1.6618785,
+            "imag": -3.1297244
+          },
+          {
+            "real": -0.15766188,
+            "imag": 0.0
+          },
+          {
+            "real": -11.20076,
+            "imag": 4.2685921
+          },
+          {
+            "real": -11.20076,
+            "imag": -4.2685921
+          },
+          {
+            "real": -0.12882386,
+            "imag": 1.0829481
+          },
+          {
+            "real": -0.12882386,
+            "imag": -1.0829481
+          }
+        ],
+        "trim_residuals": {
+          "CL": -1.790729411976777e-6,
+          "Cl": -0.0,
+          "Cm": -0.0,
+          "Cn": -0.0
+        },
+        "glide_trim": {
+          "airspeed_m_s": 5.64806,
+          "flight_path_angle_deg": -2.1456050615929367,
+          "pitch_deg": 0.5750049384070635,
+          "force_residual_over_weight": 3.547597219921865e-6
+        },
+        "stall_speed_status": "unevaluated",
+        "lift_to_drag": 26.691302724897348,
+        "largest_real_eigenvalue": -0.12882386,
+        "static_stability_passed": true,
+        "dynamic_stability_passed": true
+      },
+      "error": null,
+      "lift_to_drag_change": 1.87422532121807,
+      "passed": true
+    }
+  ],
+  "settings": {
+    "span_bounds": [
+      0.9,
+      1.1
+    ],
+    "taper_bounds": [
+      0.8,
+      1.2
+    ],
+    "generations": 8,
+    "seed": 42
+  },
+  "stop_reason": "Maximum number of iterations has been exceeded.",
+  "lift_to_drag_change": 1.87422532121807
+}

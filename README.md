@@ -12,68 +12,12 @@ saves the evaluation, study comparison, and MATLAB stability JSON files.
 Entity constructors derive geometry, the pipeline chooses the equilibrium
 method, and the solver adapters execute AVL and MATLAB.
 
-## Start AVL
-
-```sh
-docker compose up --build -d --wait
-docker compose exec avl sh
-```
-
-Use `docker-compose` if your installation provides Compose as a standalone command.
-The first start downloads and builds AVL 3.52. The named `avl_cache` volume
-holds the archive, executable, and MIT examples across restarts, container
-recreation, and image rebuilds. Keep the volume when stopping the service with
-`docker compose down`.
-
-The checkout is mounted at `/workspace`, so reports written under it are
-available on the host.
-
-## Evaluate the Bubble Dancer
-
-```sh
-docker compose exec -T avl python -m aircraft_platform geometry examples/bubble-dancer/bd.geom.txt
-docker compose exec -T avl python -m aircraft_platform native --out runs/bd-native
-docker compose exec -T avl python -m aircraft_platform evaluate \
-  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-stock
-```
-
-Choose a fresh output directory for each run. Evaluations save AVL's total-force
-and stability reports and a structured `evaluation.json`. Glide and replay runs
-also save AVL eigenvalues.
-The native command replays MIT's supplied input files. The evaluate command
-exports the platform's JSON inputs and solves the steady glide at the configured
-airspeed. It adjusts the lift target until the resultant of lift and drag
-balances weight, then gives AVL the corresponding pitch attitude for the
-eigenmode calculation. Use `evaluate --replay-trim` to reproduce the historical
-coefficient-target case for comparison.
-
-To solve straight and level flight at the configured airspeed, use:
-
-```sh
-docker compose exec -T avl python -m aircraft_platform evaluate \
-  examples/bubble-dancer/bd.flightcase.txt --trim level --out runs/bd-level
-```
-
-Level trim targets lift equal to weight and zero roll, pitch, and yaw moments,
-with zero bank and sideslip. The model assumes ideal thrust along the flight
-path through the center of gravity. The required thrust equals drag and is
-reported in newtons as `level_trim.required_thrust_n`. For the unpowered Bubble
-Dancer, this is a hypothetical thrust requirement. This mode saves AVL's
-aerodynamic derivatives and leaves dynamic stability unevaluated. The sweep,
-optimization, and MATLAB stability workflows continue to use steady glide.
-
-Use the three-point sweep to check that the evaluator preserves wing area
-and reproduces the standalone stock result at the center point.
-
-```sh
-docker compose exec -T avl python -m aircraft_platform sweep \
-  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-sweep
-```
-
 ## Run the complete optimization on the host
 
-From the checkout root, use the host Python environment with MATLAB Engine and
-Aerospace Toolbox available. Choose a new output directory inside the checkout.
+From the checkout root, use Python 3.13 with MATLAB Engine and Aerospace
+Toolbox available, and start Docker. Choose a new output directory inside the
+checkout. Geometry and flight-case validation happen automatically during the run.
+The first run downloads and builds AVL 3.52 in the cached Compose volume.
 
 ```sh
 PYTHONPATH=src venv/bin/python -m aircraft_platform run \
@@ -81,20 +25,29 @@ PYTHONPATH=src venv/bin/python -m aircraft_platform run \
   --matlab-root /Applications/MATLAB_R2026b.app
 ```
 
-`run` starts the AVL Compose service, runs `optimize` in the container, and
+`run` starts the AVL Compose service, runs the optimization worker in the container, and
 passes the study directory to the host MATLAB check. `comparison.json` records
 the AVL study, `matlab-stability.json` records the final selection and checks,
 and `comparison.md` compares the baseline, the AVL leader, and the candidates
-checked in MATLAB. When no candidate passes both solvers, the command writes
+checked in MATLAB. Each completed study report includes the confirmed winner's
+force and moment coefficients, static stability derivatives, trim attitude,
+absolute and percentage L/D change, wing dimensions and section-by-section
+geometry changes, and the numerical AVL and MATLAB poles.
+
+MATLAB generates `poles.png` for the report and an editable `poles.fig`.
+The pole maps compare stock and the confirmed winner in the complex plane,
+with separate AVL and MATLAB panels and close-up views near the imaginary
+axis. Open `poles.fig` in MATLAB to inspect the figure interactively.
+When no winner is confirmed, the plots show available stock results.
+
+New studies save each trial's wing geometry in `comparison.json`. Reports
+for older studies recover wing dimensions from their exported `aircraft.avl`
+and `aircraft.mass` files. Running `matlab-stability` regenerates the plots
+and report alongside the saved study. When no candidate passes both solvers, the command writes
 the comparison and exits with status 1. Use `matlab-stability` on the saved
 study directory to repeat that phase after a MATLAB setup issue.
 
-## Optimize trimmed lift-to-drag ratio
-
-```sh
-docker compose exec -T avl python -m aircraft_platform optimize \
-  examples/bubble-dancer/bd.flightcase.txt --out runs/bd-optimization
-```
+## Optimization settings
 
 Differential evolution starts with the stock Bubble Dancer and searches span
 and taper factors. The defaults are 0.90–1.10 for span, 0.80–1.20 for taper,
@@ -113,11 +66,11 @@ unevaluated because the sample provides no applicable maximum lift coefficient.
 Run this command **on the host** with Python 3.13 and MATLAB R2026a or newer
 with Aerospace Toolbox. It checks the stock aircraft for comparison, then
 checks the AVL shortlist in L/D order until a candidate passes. It also
-accepts a single directory produced by `evaluate`.
+accepts a saved single-case evaluation directory.
 
 ```sh
 PYTHONPATH=src venv/bin/python -m aircraft_platform matlab-stability \
-  runs/bd-optimization --matlab-root /Applications/MATLAB_R2026b.app
+  runs/bd-full --matlab-root /Applications/MATLAB_R2026b.app
 ```
 
 The command saves the final winner and the results of each attempted check in
@@ -131,3 +84,17 @@ this command if the saved cases predate fixed-speed glide trim.
 The dynamic check perturbs Aerospace Toolbox's `nonlinearDynamics` to obtain
 the state matrix. It runs with Aerospace Toolbox and base MATLAB. The controls
 are held at trim and the model uses the same AVL aerodynamic data.
+
+## Report and reference study
+
+The versioned reference comparison is [reports/bubble-dancer/comparison.md](reports/bubble-dancer/comparison.md).
+Its folder includes the saved study, MATLAB confirmation, pole image, and editable MATLAB figure.
+These are snapshots of the common-glide study; new runs continue to write their own reports under `runs/`.
+
+The complete Portuguese report sources are under [reports/relatorio](reports/relatorio),
+with `USPSC-TCC-modelo-EESC.tex` as the main file. Compile from that directory using
+pdfLaTeX, BibTeX, then pdfLaTeX twice, or import the folder into Overleaf.
+The report ends with exercises on the pipeline, differential evolution, and glider stability.
+Its appendix traces the full CLI workflow through arguments, paths, domain objects, repositories, AVL, and MATLAB.
+
+A dinâmica MATLAB inclui os tensores de massa e inércia aparentes de `avl.stdout`, com ajuste de densidade e eixos, e recompõe a contribuição de `CDo` ausente em `CYb` na saída ST do AVL 3.52. A massa física continua sendo usada no balanço de peso. A validação registrada em `reports/bubble-dancer/dynamics-validation.json` pareia os polos complexos: erro relativo máximo de 0,00736% no original e 0,00441% no vencedor. O passo da diferenciação foi conferido entre 1e-4 e 1e-6. Repetir `matlab-stability` em um estudo existente atualiza seus resultados e gráficos.

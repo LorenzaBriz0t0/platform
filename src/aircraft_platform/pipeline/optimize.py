@@ -52,3 +52,27 @@ def optimize(inputs: EvaluationInput, directory: Path, settings: SearchSettings)
     return compare_trials(
         baseline, list(trials.values()), directory, settings=settings, stop_reason=str(search.message)
     )
+
+
+def main() -> None:
+    """Execute the AVL phase inside Compose using settings supplied by the host."""
+    from argparse import ArgumentParser
+
+    from aircraft_platform.pipeline.study import print_summary
+    from aircraft_platform.repositories.avl import AvlCaseRepository
+
+    parser = ArgumentParser(description="Internal AVL optimization worker")
+    parser.add_argument("flightcase_file", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("settings_json")
+    args = parser.parse_args()
+    try:
+        settings = SearchSettings.model_validate_json(args.settings_json)
+        inputs = AvlCaseRepository().load(args.flightcase_file)
+        print_summary(optimize(inputs, args.out, settings), args.out)
+    except (AvlError, OSError, ValueError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,295 @@
+\reportsection{Fluxo de execução e integração entre as camadas}
+\label{sec:pipeline-implementacao}
+\label{sec:comandos}
+
+O fluxo completo parte dos três documentos de entrada, constrói a aeronave, resolve a condição de voo no AVL e confirma a estabilidade no MATLAB. O Python coordena essas etapas; os repositórios localizam e armazenam os dados; os adaptadores traduzem os formatos dos solvers. O AVL executa no serviço Docker, enquanto o MATLAB utiliza a instalação do computador do usuário. A pasta \campo{runs/}, compartilhada com o contêiner, liga as duas etapas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=3mm,
+  etapa/.style={draw, rounded corners=2pt, inner xsep=6pt,
+    inner ysep=4pt, align=center, text width=.76\linewidth,
+    font=\small},
+  >=Latex]
+  \node[etapa] (install) {\textbf{Docker Compose}\enspace
+    Inicializa o serviço e disponibiliza o executável AVL};
+  \node[etapa, below=of install] (model) {\textbf{Python no contêiner}\enspace
+    Lê geometria, massa e caso de voo e escreve as entradas do AVL};
+  \node[etapa, below=of model] (solver) {\textbf{AVL no contêiner}\enspace
+    Resolve o trim e escreve forças, derivadas e modos em \code{runs/}};
+  \node[etapa, below=of solver] (matlab) {\textbf{Python e MATLAB no host}\enspace
+    Leem os arquivos em \code{runs/}, verificam a estabilidade e registram o resultado};
+  \draw[->] (install) -- (model);
+  \draw[->] (model) -- (solver);
+  \draw[->] (solver) -- (matlab);
+\end{tikzpicture}
+\caption{Fluxo de avaliação da plataforma e confirmação de estabilidade no MATLAB para um caso de planeio equilibrado.}
+\label{fig:pipeline-implementacao}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\subsection{Comando principal e sequência de execução}
+\label{tab:comandos-plataforma}
+
+O comando \campo{run} recebe um caso de voo, um diretório de saída e as configurações da busca. O Python inicia a fase AVL no contêiner e aguarda sua conclusão. Em seguida, lê os resultados na pasta compartilhada e inicia a confirmação MATLAB. O comando \campo{matlab-stability} permite repetir a confirmação de um estudo salvo. Os parâmetros, a sintaxe de \campo{argparse}, os objetos criados e as chamadas de processo são percorridos no Apêndice~\ref{ap:workflow}.
+
+\subsection{Montagem do caso e modelos de entrada}
+\label{sec:caso-completo}
+
+\campo{AvlCaseRepository.load} parte de \campo{bd.flightcase.txt} e usa os caminhos ali registrados para carregar geometria e massa. \campo{GeometryRepository} delega a construção geométrica às factories; \campo{MassRepository} lê \campo{MassFile}, cujo método \campo{to_mass_properties} traduz CG e inércias para \campo{MassProperties}; \campo{FlightCaseRepository} lê o caso operacional. Os três identificadores \campo{aircraft_id} devem coincidir.
+
+\campo{FlightCase} reúne identificadores, caminhos, velocidade, Mach, densidade, gravidade, arrasto de perfil, inclinação lateral, taxas e restrições. Velocidade, densidade e gravidade são positivas; Mach e arrasto de perfil são não negativos; a inclinação lateral aceita apenas zero. \campo{RotationRates} contém rolagem, arfagem e guinada em radianos por segundo. Cada \campo{TrimConstraint} associa variável ajustável, coeficiente-alvo e valor; \campo{targets} gera um dicionário desses alvos a cada consulta.
+
+A montagem exige uma restrição para cada associação $\alpha\to C_L$, $\beta\to C_\ell$, profundor $\to C_m$ e leme $\to C_n$, sem repetições, com $C_L$ positivo e comandos existentes na geometria. A massa é incorporada à aeronave. As escalas vêm de \campo{published_avl_reference} ou, na sua ausência, das dimensões integradas da asa. O resultado é \campo{EvaluationInput}, que transfere aeronave, caso, caminho geométrico, configurações e referências ao avaliador. Essas conferências entre documentos pertencem à montagem do caso; as restrições de construção geométrica permanecem nas factories e entidades.
+
+\subsection{Tradução para o formato do AVL}
+\label{sec:exportacao-avl}
+
+\campo{solvers/avl/export.py} produz os textos do solver. \campo{ReferenceDimensions} valida as três escalas positivas; \campo{_GeometrySettings} reúne nome, identificador, referências opcionais e \campo{_AvlSettings}, com unidade de comprimento e discretização. \campo{_SurfaceMesh} define números positivos de painéis e parâmetros finitos de distribuição.
+
+\begin{table}[!htbp]
+\centering
+\caption{Transformações realizadas pelo exportador}
+\label{tab:entradas}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}X@{}}
+\toprule
+Função e arquivo & Conteúdo e convenções \\
+\midrule
+\campo{render_geometry}; \campo{aircraft.avl} & Referências, CG, Mach, arrasto de perfil, corpo e superfícies. \campo{_surface_text} escreve malha, \campo{YDUPLICATE}, incidência da raiz em \campo{ANGLE} e incidências relativas em \campo{SECTION}. \campo{AFILE}/\campo{BFILE} ligam perfis e corpo. \\
+\campo{render_mass}; \campo{aircraft.mass} & Unidades e uma linha agregada com massa, CG e $I_{xx},I_{yy},I_{zz},I_{xy},I_{xz},I_{yz}$. \\
+\campo{render_run}; \campo{aircraft.run} & Alvos, taxas $pb/(2V)$, $q\bar c/(2V)$ e $rb/(2V)$, velocidade, densidade, gravidade, Mach e atitude. Permite atualizar sustentação-alvo e arfagem durante a trimagem. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir de \campo{export.py}.}
+\end{table}
+
+Com unidade de comprimento $\ell_u$, posições e cordas são divididas por $\ell_u$, áreas e inércias por $\ell_u^2$, mantendo a massa em quilogramas. A referência de momentos é o CG. Comandos abrangidos por suas frações geram \campo{CONTROL}; o aileron recebe sinal oposto no espelhamento. A fuselagem por seções ainda não é exportada, sendo exigido o arquivo de contorno quando há corpo.
+
+\diagram{referencias-avl}{As referências de normalização acompanham a escrita do arquivo \texttt{.avl} e a recuperação das cargas dimensionais a partir dos coeficientes.}{fig:referencias-avl}
+
+\campo{AvlRunRepository.write_inputs} grava esses textos e disponibiliza os perfis; \campo{write_run} atualiza apenas o caso. \campo{_stage_profile} procura os arquivos junto à geometria ou nos exemplos AVL, copia-os para \campo{profiles/} e rejeita nomes iguais com conteúdos diferentes. \campo{_numbers} apenas formata números. As funções \campo{load_case}, \campo{write_avl_run} e \campo{write_avl_inputs} encaminham chamadas aos repositórios, preservando interfaces de compatibilidade.
+
+No replay, \campo{stage_native_case} copia os arquivos originais e seus perfis de \campo{AVL_SAMPLE_DIR}; \campo{evaluate_native} coordena execução, leitura e armazenamento. Portanto, editar o JSON da plataforma altera \campo{evaluate}, mas não modifica o exemplo nativo distribuído com o solver.
+
+\subsection{Execução e leitura dos relatórios}
+\label{sec:runner-avl}
+
+\campo{run_avl}, em \campo{solvers/avl/runner.py}, inicia o executável indicado por \campo{AVL_BIN} com \campo{subprocess.run}. O Python envia comandos pela entrada padrão, registra mensagens em \campo{avl.stdout}/\campo{avl.stderr} e limita cada chamada a 60 segundos. Falha do processo, tempo excedido ou saída incompatível geram \campo{AvlError}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comandos e saídas do AVL}
+\label{tab:operacoes}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}p{.35\linewidth}X@{}}
+\toprule
+Comandos & Operação ou saída \\
+\midrule
+\campo{LOAD}, \campo{MASS}, \campo{CASE} & Carregar geometria, massa e caso; \campo{MSET} aplica massa quando solicitado. O replay preserva os parâmetros agregados do caso salvo. \\
+\campo{OPER}, caso 1, \campo{X}, \campo{FT} & Resolver as restrições e escrever forças em \campo{forces.ft} ou relatório intermediário. \\
+\campo{ST} & Escrever derivadas em \campo{stability.st} na avaliação final. \\
+\campo{MODE}, caso 1, \campo{N}, \campo{W} & Calcular e salvar polos em \campo{modes.eig}, quando habilitado. \\
+\campo{QUIT} & Encerrar a sessão. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria com base em \citeonline{avl}.}
+\end{table}
+
+Em \campo{reports.py}, \campo{report_value} procura rótulos; \campo{_number} aceita expoentes Fortran \campo{D}; \campo{parse_total_forces} traduz os coeficientes; e \campo{read_eigenvalues} seleciona os polos do caso. Relatórios incompletos são rejeitados. \campo{AvlRunRepository.load_evaluation} reúne esses resultados, calcula os resíduos e verifica tolerâncias. Os métodos de leitura e gravação e as interfaces de compatibilidade estão sintetizados no Apêndice~\ref{ap:mapa-codigo}.
+
+\reportsection{Equilíbrio físico e resultado da avaliação}
+\label{sec:avaliador-fisico}
+\label{sec:modelos-resultados}
+
+\campo{pipeline/evaluate.py} distingue atender alvos do solver e equilibrar uma condição física. \campo{evaluate_case} seleciona o procedimento. \campo{_straight_trim_reference} exige massa, taxas nulas e alvos de momentos nulos e calcula $C_W=mg/(\bar qS)$ e a escala de força $\bar qS$.
+
+\subsection{Planeio, voo nivelado e reprodução de alvos}
+
+No planeio sem propulsão, a resultante aerodinâmica equilibra o peso. \campo{_trim_glide} começa com $C_L=C_W$; \campo{_run_trim_pass} grava o alvo, executa o AVL e confere a sustentação obtida. O arrasto calculado corrige a tentativa seguinte:
+\[
+ C_{L,\mathrm{alvo}}=\sqrt{C_W^2-C_D^2},\qquad
+ \gamma=-\operatorname{atan2}(C_D,C_L),\qquad
+ \theta=\alpha+\gamma.
+\]
+São admitidas até cinco passagens. \campo{_glide_residual} inclui o desbalanceamento longitudinal e a força lateral:
+\[
+ r_F=\frac{\sqrt{(\sqrt{C_L^2+C_D^2}-C_W)^2+C_Y^2}}{C_W}\le10^{-4}.
+\]
+A solução também exige derrapagem desprezível. Arrasto incompatível com o balanço ou falta de convergência rejeitam o caso. A atitude resultante é gravada e a execução final fornece derivadas e modos no mesmo ponto de operação.
+
+No voo nivelado, \campo{_evaluate_level} usa $C_L=C_W$, $\gamma=0$, $\theta=\alpha$ e registra a tração ideal requerida $T_{\mathrm{req}}=\bar qSC_D$. Como não há modelo de propulsão e de suas derivadas, esse caminho desabilita modos. O argumento interno \campo{replay_trim} permite reproduzir os alvos informados para comparação com o caso nativo. O argumento interno \campo{trim_mode} seleciona planeio ou voo nivelado nas chamadas ao avaliador. A execução pública \campo{run} usa planeio equilibrado.
+
+\subsection{Modelos de saída e critérios}
+
+\campo{TotalForces} reúne coeficientes, ângulos e profundor; \campo{StabilityDerivatives}, as três inclinações estáticas; \campo{Eigenvalue}, partes real e imaginária de um polo. \campo{GlideTrim} registra velocidade, trajetória, atitude e resíduo de força; \campo{LevelTrim} acrescenta tração requerida. \campo{CandidateEvaluation} agrega esses objetos, resíduos, polos e indicadores.
+
+O resíduo de coeficiente $r_i=C_i-C_{i,\mathrm{alvo}}$ verifica se o AVL cumpriu cada restrição, exigindo $|r_i|\le10^{-4}$. Ele é distinto de $r_F$, que verifica o equilíbrio físico. As propriedades calculadas fornecem $C_L/C_D$, maior parte real dos polos, o teste estático $C_{m_\alpha}<0$, $C_{\ell_\beta}<0$, $C_{n_\beta}>0$ e o teste dinâmico $\max\operatorname{Re}\lambda<0$. Sem polos, o indicador dinâmico é \campo{None}, isto é, não avaliado. Os sinais estáticos são critérios locais, não uma demonstração de todos os requisitos de qualidade de voo.
+
+\label{sec:contrato-saida}
+Uma falha de leitura ou trimagem impede a avaliação; uma solução lida e fisicamente instável permanece um resultado válido com indicador negativo. Os relatórios brutos são preservados para auditoria. Os autovalores permitem testar decaimento, mas a classificação modal também depende dos autovetores em \campo{avl.stdout}.
+
+\reportsection{Algoritmos genéticos, evolução diferencial e interpretação aerodinâmica}
+\label{sec:estudos-otimizacao}
+\label{sec:persistencia-resultados}
+
+A otimização oferece um segundo exercício de abstração. Conhecida a maneira de representar uma asa e de avaliar seu desempenho, pode-se formular uma regra de busca que opere sobre números e resultados. O significado aerodinâmico permanece na construção da geometria e no avaliador. A regra de busca recebe fatores, um objetivo e restrições e, por isso, pode ser aplicada a problemas de outros domínios.
+
+A implementação utiliza evolução diferencial, um método evolutivo de população para variáveis contínuas. Seus mecanismos de mutação, recombinação e seleção permitem discutir a família dos algoritmos genéticos. A estratégia empregada na função \campo{differential_evolution} é \campo{best1bin}. A chamada concreta e seus argumentos estão no Apêndice~\ref{ap:workflow}.
+
+\subsection{Representação de um candidato e objetivo}
+
+Cada candidato é o vetor $\mathbf x=(a,t)$, em que $a$ multiplica a envergadura e $t$ modifica a razão entre corda da ponta e corda da raiz. O vetor $(1,1)$ representa o Bubble Dancer original e entra na população inicial por \campo{x0=stock}. A factory de variantes, apresentada na Seção~\ref{sec:variantes-asa}, conserva a área projetada. O avaliador re-trima a aeronave à velocidade comum e devolve
+\[
+ f(\mathbf x)=-\frac{C_L(\mathbf x)}{C_D(\mathbf x)}.
+\]
+A minimização de $f$ favorece maior $L/D$. São mantidos os critérios de equilíbrio e as margens
+\[
+ \mathbf g(\mathbf x)=
+ \bigl(-C_{m\alpha},-C_{\ell\beta},C_{n\beta},
+       -\max\operatorname{Re}\lambda\bigr)^T>0.
+\]
+A formação de cada tentativa passa por \campo{evaluate_trial}. Uma falha de execução fica registrada como erro. As margens e o objetivo consultam a mesma avaliação armazenada, evitando resolver novamente um par de fatores já calculado.
+
+\subsection{População inicial, mutação e crossover}
+
+Com duas variáveis livres e \campo{popsize=5}, a população contém dez candidatos. A inicialização padrão usa hipercubo latino e insere o original entre os membros. A semente 42 controla as escolhas pseudoaleatórias. Na estratégia \campo{best1}, calcula-se
+\[
+ \mathbf v_i=\mathbf x_{\mathrm{best}}+
+ F(\mathbf x_{r_1}-\mathbf x_{r_2}).
+\]
+O líder e a diferença entre dois membros sorteados fornecem uma direção e uma escala de busca. O crossover seleciona coordenadas desse vetor e do membro atual para formar a tentativa. A seleção compara a tentativa ao membro que poderá substituir \cite{scipy-de}.
+
+No código instalado, o padrão de $F$ é um sorteio no intervalo $[0{,}5,1)$ a cada geração. A recombinação utiliza $CR=0{,}7$ e força ao menos uma coordenada do vetor intermediário. As outras coordenadas usam sorteios independentes. Uma tentativa pode, assim, alterar apenas envergadura, apenas afilamento ou ambos. Coordenadas que excedem os limites são novamente amostradas no intervalo permitido.
+
+Considere, para acompanhar a aritmética, o membro atual $(1{,}00,1{,}00)$, o líder $(1{,}06,0{,}96)$ e os doadores $(1{,}04,0{,}94)$ e $(1{,}02,1{,}02)$. Com $F=0{,}5$, obtém-se $\mathbf v=(1{,}07,0{,}92)$. Se o crossover escolher a envergadura do vetor intermediário e conservar o afilamento atual, a geometria avaliada será $(1{,}07,1{,}00)$. O sorteio precede o conhecimento de seu $L/D$.
+
+\subsection{Seleção, gerações e confirmação}
+
+A leitura do código da SciPy instalado permite acompanhar o tratamento das restrições. Entre dois candidatos viáveis, prevalece o de menor objetivo. Uma tentativa viável pode substituir um membro inviável. Quando ambos são inviáveis, a substituição exige que nenhuma das violações aumente. A população continua com dez membros após as comparações. A atualização imediata permite que um líder encontrado durante a geração participe das tentativas seguintes.
+
+O parâmetro \campo{generations=8} limita a oito rodadas de propostas. Oito é um orçamento escolhido na implementação. Dez avaliações iniciais e oito rodadas de dez propostas permitem aproximadamente noventa avaliações, com reaproveitamento de pares repetidos. O estudo registrado contém 89 tentativas únicas e terminou pelo limite de gerações.
+
+A classificação final percorre todas as tentativas aprovadas armazenadas no estudo. Elas são ordenadas por $L/D$, e a confirmação MATLAB começa pela primeira colocada. O original também é verificado para comparação. A primeira tentativa que atende aos dois caminhos de análise torna-se o vencedor confirmado. \campo{StudyResult} guarda original, tentativas, líder AVL, configurações e motivo de parada. \campo{RunResultsRepository} registra o estudo, e o relatório compara o vencedor efetivamente confirmado ao original.
+
+Na execução \campo{runs/bd-full}, as 89 tentativas tiveram trimagem e estabilidade aprovadas no AVL. O original e o líder \campo{candidate-088} também passaram no MATLAB. Esse registro demonstra o funcionamento do fluxo para a população avaliada. Os exercícios ao final propõem investigar casos que tornem as restrições ativas.
+
+\subsection{O que a busca permite compreender sobre a asa}
+
+A intuição física pode ser formulada antes de executar o algoritmo. Para uma asa finita, a aproximação da linha sustentadora relaciona o arrasto induzido ao alongamento e à eficiência da distribuição de sustentação,
+\[
+ AR=\frac{b^2}{S},\qquad
+ C_{D_i}\simeq\frac{C_L^2}{\pi e AR}.
+\]
+Com área e sustentação comparáveis, aumentar a envergadura aumenta $AR$ e favorece menor arrasto induzido. No limite idealizado de alongamento crescente, os efeitos tridimensionais induzidos se reduzem. A interpretação de uma asa realizável exige considerar rigidez, massa, Reynolds e outras condições que este primeiro estudo mantém fora das variáveis de projeto \cite{nasa-induced}.
+
+O afilamento participa da distribuição de circulação $\Gamma(y)$ e, por meio de sua variação na envergadura, da vorticidade desprendida e do downwash. Seu efeito depende também da torção, dos perfis, do enflechamento e da interação com as empenagens. No vencedor, $t=1{,}18677$ aumenta a razão ponta/raiz de $0{,}32143$ para $0{,}38146$. A expressão mais afilamento deve, portanto, ser associada à definição do parâmetro. A asa selecionada tem uma ponta relativamente mais larga que a original. A hipótese de melhoria deve ser confrontada com a distribuição de carga e o arrasto calculado.
+
+O fator de envergadura $1{,}09994$ ficou próximo do limite superior $1{,}1$. Os intervalos escolhidos pertencem à formulação do problema. Seu alcance físico deve ser estabelecido conforme os requisitos de projeto. A permanência de massa, CG, inércia e entrada de arrasto de perfil também influencia a tendência observada. O ganho de $7{,}55\%$ descreve o estudo delimitado por essas escolhas.
+
+O valor didático está em tornar essa relação verificável. O estudante formula uma hipótese a partir da teoria, observa uma busca que conhece apenas avaliações e reconstrói a explicação física do resultado. Essa sequência aproxima conceitos empregados em aprendizado de máquina, como representação, objetivo, avaliação e validação. Na implementação presente, o mecanismo computacional realiza uma otimização evolutiva. A compreensão da aerodinâmica é construída pelo estudante ao interpretar as evidências.
+
+\reportsection{Infraestrutura e testes}
+\label{sec:infra-testes}
+
+O \campo{Dockerfile} prepara Python 3.13, compiladores, bibliotecas e o pacote. \campo{compose.yaml} define o serviço AVL, compartilha o projeto em \campo{/workspace} e conserva o volume \campo{avl_cache}. O teste de prontidão e \campo{--wait} aguardam o executável. O MATLAB permanece na instalação do computador.
+
+Na inicialização, \campo{docker/start-avl.sh} reutiliza o binário ou baixa \campo{avl3.52.tgz} do MIT, confere o formato com \campo{tar}, compila bibliotecas e executável de dupla precisão, testa sua abertura com \campo{xvfb-run} e salva binário e exemplos no volume. A verificação de formato não equivale a um checksum criptográfico. \campo{AVL_BIN} e \campo{AVL_SAMPLE_DIR} indicam executável e exemplos.
+
+\campo{pyproject.toml} define empacotamento, dependências Pydantic e SciPy e inclusão do script MATLAB; \campo{requirements.txt} também registra dependências. \campo{__init__.py} delimita pacotes sem iniciar análises. \campo{.gitignore} e \campo{.dockerignore} filtram arquivos locais para controle de versões e construção da imagem. \campo{README.md} documenta o uso, enquanto \campo{aircraft-platform-plan.md} contém intenções, que devem ser distinguidas dos recursos implementados.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cobertura dos testes por camada}
+\label{tab:testes-camadas}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.34\linewidth}X@{}}
+\toprule
+Arquivo em \campo{tests/} & Verificação \\
+\midrule
+\campo{test_entities.py} & Campos, ordenação, propriedades e reconstrução de objetos. \\
+\campo{test_geometry.py} & Factories, medidas, comandos e conservação de área nas variantes. \\
+\campo{test_avl_reports.py} & Leitura de forças, derivadas, polos e rejeição de trimagem inválida. \\
+\campo{test_avl_evaluation.py} & AVL real: replay, equilíbrio nivelado, varredura e otimização. \\
+\campo{test_matlab_stability.py} & Conversões e seleção, com respostas controladas da confirmação. \\
+\campo{test_comparison_report.py} & Vencedor confirmado, conteúdo do relatório, polos e recuperação de geometria de estudos anteriores. \\
+\campo{test_run.py} & Ordem Docker/MATLAB e interrupção após falha da primeira fase. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir do projeto.}
+\end{table}
+
+As amostras em \campo{tests/fixtures/bubble-dancer/} permitem testar a leitura sem nova solução. Os testes AVL são omitidos sem \campo{AVL_SAMPLE_DIR}; os testes que substituem chamadas externas por respostas controladas, chamados \textit{mocks}, verificam o encadeamento, sem comprovar uma nova previsão física. A confirmação real exige Engine, MATLAB e Aerospace Toolbox compatíveis.
+
+\reportsection{Bubble Dancer: trim e estabilidade estática}
+\label{sec:caso}
+O Bubble Dancer RES é a referência usada para ilustrar o fluxo. O caso 1 do exemplo publicado tem inclinação lateral nula, $V_0=5{,}64806~\mathrm{m/s}$, $\rho=1{,}225~\mathrm{kg/m^3}$, $m=0{,}9195~\mathrm{kg}$ e taxas de rotação de referência nulas. As referências são $S=0{,}64516~\mathrm{m^2}$, $\bar c=0{,}254~\mathrm m$ e $b=2{,}96164~\mathrm m$. O cabeçalho de \code{forces.ft} registra 5 superfícies, 83 faixas e 484 vórtices para a configuração analisada.
+
+O caso nativo prescreve quatro condições ao AVL. A primeira solicita uma sustentação adimensional $C_L=0{,}7$; as outras três solicitam momentos nulos de rolagem, arfagem e guinada em torno do CG. Para atendê-las, o solver ajusta o ângulo de ataque $\alpha$, a derrapagem $\beta$, o profundor $\delta_e$ e o leme $\delta_r$. A Tabela~\ref{tab:trim} mostra cada variável livre, a condição associada e o valor final da variável. Os ajustes são resolvidos em conjunto: por exemplo, o profundor pode alterar tanto a sustentação quanto o momento de arfagem.
+
+\begin{table}[!htbp]
+\centering
+\caption{O que o AVL ajusta para atender às condições do caso nativo}
+\label{tab:trim}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}X>{\raggedleft\arraybackslash}p{.18\linewidth}@{}}
+\toprule
+Variável que pode mudar & Condição prescrita e verificada & Valor final da variável \\
+\midrule
+Ângulo de ataque $\alpha$ & Sustentação: $C_L=0{,}70000$ & $2{,}77599^\circ$ \\
+Derrapagem $\beta$ & Momento de rolagem nulo: $C_\ell=0$ & $0{,}00000^\circ$ \\
+Profundor $\delta_e$ & Momento de arfagem nulo: $C_m=0$ & $-0{,}53725^\circ$ \\
+Leme $\delta_r$ & Momento de guinada nulo: $C_n=0$ & $0{,}00000^\circ$ \\
+\bottomrule
+\end{tabularx}
+\end{SingleSpace}
+\fonte{Elaboração própria a partir do caso nativo e de \campo{forces.ft}.}
+\end{table}
+
+Os quatro coeficientes atingem os valores prescritos à precisão impressa. Isso verifica o atendimento às entradas do caso nativo; o balanço com o peso é examinado na subseção seguinte.
+
+Na solução registrada em \code{runs/native-compose}, o arrasto $C_D=0{,}02831$ resulta em $C_L/C_D=24{,}73$. Uma vez fixada a sustentação, diferenças de malha ou perfil podem aparecer no ângulo de trim, no momento, nas deflexões e no arrasto.
+
+\subsection{Checagem dimensional da condição}
+A pressão dinâmica de $19{,}54~\mathrm{Pa}$ produz $L\simeq8{,}82~\mathrm N$ e $D\simeq0{,}357~\mathrm N$, enquanto o peso calculado é $9{,}02~\mathrm N$. O código confirmou os quatro alvos prescritos no caso. Para checar equilíbrio de uma trajetória física com a massa e velocidade dadas, também é preciso verificar o balanço completo de forças e o ângulo de trajetória correspondente.
+
+\subsection{Interpretação das inclinações}
+As derivadas fornecidas são $C_{m_\alpha}=-0{,}903930$, $C_{\ell_\beta}=-0{,}232534$ e $C_{n_\beta}=+0{,}055500$, em $\mathrm{rad^{-1}}$. Uma perturbação de $\alpha$ de $+1^\circ$, com comandos fixos, dá $\Delta C_m\simeq-0{,}0158$ pela linearização. Para $C_{L_\alpha}=5{,}674508~\mathrm{rad^{-1}}$, a margem estática estimada é $15{,}9\%$ da corda de referência. O ponto neutro reportado, $x_{\mathrm{NP}}=4{,}992967$ polegadas, e o CG longitudinal de $3{,}4000$ polegadas dão a mesma margem usando $\bar c=10$ polegadas.
+
+\reportsection{Bubble Dancer: identificação dos modos}
+A tabela usa os polos extraídos de \code{modes.eig} e os autovetores registrados em \code{avl.stdout}. $T$ e $\zeta$ caracterizam os pares complexos. Para os polos reais, $\tau$ indica o tempo para a amplitude cair a $1/e$ do valor inicial.
+
+\begin{table}[!htbp]
+\centering
+\caption{Polos e parâmetros modais do Bubble Dancer RES}
+\label{tab:polos}
+\begin{SingleSpace}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Modo & $\lambda$ ($\mathrm{s}^{-1}$) & $T$ (s) ou $\tau$ (s) & $\zeta$ \\
+\midrule
+Rolamento & $-22{,}1507$ & $\tau=0{,}045$ & --- \\
+Dutch Roll & $-1{,}50921\pm3{,}19667\,\mathrm i$ & $T=1{,}97$ & $0{,}427$ \\
+Espiral & $-0{,}22048$ & $\tau=4{,}54$ & --- \\
+Curto Período & $-10{,}91686\pm4{,}18978\,\mathrm i$ & $T=1{,}50$ & $0{,}934$ \\
+Fugoide & $-0{,}12205\pm1{,}10234\,\mathrm i$ & $T=5{,}70$ & $0{,}110$ \\
+\bottomrule
+\end{tabular}
+\end{SingleSpace}
+\fonte{Elaboração própria.}
+\end{table}
+
+\diagram{polos}{Polos do caso 1. O painel à direita amplia a região próxima ao eixo imaginário para separar os modos lentos. Elaborado a partir de \code{modes.eig}.}{fig:polos}
+
+O polo real rápido está associado sobretudo à taxa de rolagem. O par de Dutch Roll envolve as variáveis laterais $v,p,r$. No bloco longitudinal, o par mais rápido envolve $w$ e $q$, e o mais lento envolve velocidade e a trajetória. Essas associações são consistentes com os padrões modais da Seção~\ref{sec:modos} e com a estrutura dos autovetores da execução. A leitura das magnitudes deve considerar que cada estado tem unidade e escala próprias.
+
+A maior parte real, $-0{,}12205~\mathrm{s^{-1}}$, pertence à Fugoide. Para esse par, a envoltória decai com constante de tempo de cerca de $8{,}19~\mathrm s$. O Curto Período tem $\zeta\simeq0{,}934$ e uma envoltória que decai bem mais depressa. O teste indica decaimento de todos os modos reportados nesse caso. Alterar o CG, as inércias, a velocidade ou o ponto de trimagem altera a matriz linearizada e pode mudar os polos.
+\diagram{envoltorias}{Envoltórias modais $e^{\sigma t}$ normalizadas para o Bubble Dancer. O gráfico mostra o decaimento da amplitude de cada par de polos, sem representar a resposta a um comando.}{fig:envoltorias}
+
+
+\reportsection{Alcance e limites da comparação}
+
+Os resultados dependem do ponto de operação, CG, tensor de inércia, perfis e discretização. Para investigar diferenças, compare primeiro os arquivos efetivamente usados, referências, unidades, versão do AVL e índice do caso. A eficiência é local à condição resolvida; candidatos do estudo são re-trimados à mesma velocidade.
+
+Estabilidade linear trata pequenas perturbações. Polos negativos indicam decaimento, mas tempos de resposta e amortecimento podem diferir entre candidatos aprovados; requisitos de qualidade de voo precisam especificar modo e métrica. A resposta forçada exige entradas e matriz $B$, ainda fora do fluxo MATLAB implementado.

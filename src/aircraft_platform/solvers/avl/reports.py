@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, FiniteFloat, computed_field
 
-from aircraft_platform.domain.entities import PositiveFiniteFloat
+from aircraft_platform.domain.entities import Coordinates, PositiveFiniteFloat
 
 
 _NUMBER = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][+-]?\d+)?"
@@ -51,6 +51,32 @@ class StabilityDerivatives(BaseModel):
 class Eigenvalue(BaseModel):
     real: FiniteFloat
     imag: FiniteFloat
+
+
+class ApparentMassProperties(BaseModel):
+    mass_matrix_kg: tuple[Coordinates, Coordinates, Coordinates]
+    inertia_matrix_kg_m2: tuple[Coordinates, Coordinates, Coordinates]
+
+
+def parse_apparent_mass(text: str) -> ApparentMassProperties:
+    """Read APPSHO's SI tensors, including its already-signed off-diagonal entries."""
+    _, marker, block = text.partition("Apparent mass, inertia")
+    if not marker:
+        raise AvlError("AVL log is missing apparent mass and inertia; rerun the AVL evaluation")
+    rows = [line for line in block.splitlines() if "|" in line][:6]
+    if len(rows) != 6 or "kg" not in rows[1] or "kg-m^2" not in rows[4]:
+        raise AvlError("expected APPSHO mass in kg and inertia in kg-m^2")
+
+    def tensor(lines: list[str]) -> tuple:
+        values = [[_number(token) for token in line.split("|")[1].split()] for line in lines]
+        if [len(row) for row in values] != [3, 2, 1]:
+            raise AvlError("incomplete AVL apparent-mass tensor")
+        (xx, xy, xz), (yy, yz), (zz,) = values
+        if min(xx, yy, zz) < 0:
+            raise AvlError("negative apparent-mass or apparent-inertia diagonal")
+        return ((xx, xy, xz), (xy, yy, yz), (xz, yz, zz))
+
+    return ApparentMassProperties(mass_matrix_kg=tensor(rows[:3]), inertia_matrix_kg_m2=tensor(rows[3:]))
 
 
 class CandidateEvaluation(BaseModel):

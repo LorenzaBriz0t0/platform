@@ -9,6 +9,10 @@ from aircraft_platform.solvers.avl.reports import Eigenvalue, StabilityDerivativ
 
 
 class ToolboxStability(BaseModel):
+    dynamics_model: str = "rigid-body-legacy"
+    apparent_mass_matrix_body_kg: list[list[FiniteFloat]] | None = None
+    apparent_inertia_matrix_body_kg_m2: list[list[FiniteFloat]] | None = None
+    effective_cy_beta: FiniteFloat | None = None
     matlab_release: str
     trim_airspeed_m_s: PositiveFiniteFloat
     glide_angle_deg: FiniteFloat

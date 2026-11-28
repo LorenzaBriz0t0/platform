@@ -1,0 +1,26 @@
+% Vista oblíqua. A coordenada s avança na corda e y na envergadura.
+\begin{tikzpicture}[x={(1.34cm,-.29cm)},y={(.36cm,.73cm)},>=Latex,font=\small]
+\definecolor{malha}{HTML}{BEC9D0}
+\definecolor{fundo}{HTML}{EFF3F5}
+\definecolor{ligado}{HTML}{17637C}
+\definecolor{esteira}{HTML}{B95D23}
+\filldraw[fill=fundo,draw=black!65] (0,-2.5)--(2.8,-2.5)--(2.8,2.5)--(.35,2.5)--cycle;
+\fill[ligado!12] (.04,-.5)--(1,-.5)--(1,.5)--(.04,.5)--cycle;
+\foreach \y in {-1.5,-.5,.5,1.5}
+  \draw[malha] (.14,\y)--(2.8,\y);
+\foreach \s in {1,1.9}
+  \draw[malha] (\s,-2.5)--(\s,2.5);
+\foreach \y in {-2,-1,0,1,2}
+  \foreach \s in {.77,1.675,2.575}
+    \fill[black!45] (\s,\y) circle (1.25pt);
+\draw[esteira,thick,dashed,-Latex] (.36,-.5)--(5,-.5);
+\draw[esteira,thick,dashed] (.36,.5)--(5,.5);
+\draw[esteira,thick,-Latex] (4.2,.5)--(3.47,.5);
+\draw[ligado,very thick,-Latex] (.36,.5)--(.36,-.5);
+\fill[ligado] (.77,0) circle (2.3pt);
+\draw[black!65] (.77,0)--(1.27,-1.15) node[below,align=center,text=black] {Ponto de\\colocação};
+\draw[ligado] (.36,.17)--(-.55,.65) node[left,align=right] {Segmento\\ligado};
+\draw[esteira] (4.08,.5)--(4.3,1.35) node[above,align=center] {Ramos de esteira\\a jusante};
+\draw[->,thick] (-.95,1.9)--(-.04,1.9) node[midway,above] {$\mathbf V_\infty$};
+\node[align=left,anchor=west,text=black!72] at (.7,2.85) {Superfície sustentadora discretizada};
+\end{tikzpicture}

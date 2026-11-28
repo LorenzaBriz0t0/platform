@@ -1,0 +1,87 @@
+\documentclass[
+12pt,openright,twoside,a4paper,chapter=TITLE,
+english,french,spanish,brazil
+]{USPSC-classe/USPSC}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textalpha}
+\DeclareRobustCommand{\grego}[1]{\ensuregreek{#1}}
+\DeclareUnicodeCharacter{1E17}{\'{\={e}}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\usepackage{lmodern,lastpage,indentfirst,color,graphicx,float,microtype,hyphenat}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,tikz,subcaption}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fvextra}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines=true,breakanywhere=true}
+\usepackage[alf,abnt-emphasize=bf,abnt-thesis-year=both,
+ abnt-repeated-author-omit=no,abnt-last-names=abnt,abnt-etal-cite=3,
+ abnt-etal-list=3,abnt-etal-text=it,abnt-and-type=e,abnt-doi=doi,
+ abnt-url-package=none,abnt-verbatim-entry=no]{abntex2cite}
+\bibliographystyle{USPSC-classe/abntex2-alf-USPSC}
+\usepackage{USPSC-classe/ABNT6023-10520}
+\renewcommand{\footnotesize}{\small}
+\input{USPSC-TCC-pre-textual-EESC}
+\hypersetup{hidelinks,bookmarksdepth=4,
+ pdftitle={Aerodinâmica e dinâmica de voo da Aircraft Platform},
+ pdfsubject={Fundamentação teórica e estudo de caso}}
+
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+\setlength{\emergencystretch}{3em} \setpnumwidth{2.4em} \setrmarg{3.4em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.1}
+\definecolor{azul}{gray}{0.18}
+\definecolor{verde}{gray}{0.38}
+\definecolor{cinza}{gray}{0.95}
+\definecolor{tinta}{gray}{0.12}
+\newcommand{\qbar}{\bar q}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\campo}[1]{\nolinkurl{#1}}
+\newcommand{\reportsection}[1]{\section{#1}}
+\newcommand{\diagram}[3]{%
+  \begin{figure}[!htbp]
+    \centering
+    \input{USPSC-img/#1}
+    \caption{#2}
+    \label{#3}
+    \fonte{Elaboração própria.}
+  \end{figure}}
+\newcommand{\sourcefile}[1]{\par\textbf{Correspondência no código.} #1\par}
+\newcommand{\contract}[1]{\par #1\par}
+
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+\renewcommand{\ABNTEXchapterfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\fontsize{12}{12}\bfseries}
+\renewcommand{\ABNTEXsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+\renewcommand{\ABNTEXsubsubsubsectionfontsize}{\fontsize{12}{12}\normalfont}
+
+\imprimircapa
+\imprimirfolhaderosto*
+
+\include{USPSC-TA-PreTextual/USPSC-05_Resumo}
+\include{USPSC-TA-PreTextual/USPSC-05_Abstract}
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+\include{USPSC-TA-PreTextual/USPSC-06_AbreviaturasSiglas}
+\include{USPSC-TA-PreTextual/USPSC-07_Simbolos}
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+\textual
+\include{USPSC-TA-Textual/USPSC-Cap1-Introducao}
+\include{USPSC-TA-Textual/USPSC-Cap2-Desenvolvimento}
+\include{USPSC-TA-Textual/USPSC-Cap3-Conclusao}
+
+\postextual
+\bibliography{USPSC-bib/USPSC-modelo-references}
+\include{USPSC-TA-PosTextual/USPSC-Apendices}
+\end{document}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}[>=Latex,font=\small,node distance=4.4mm,
+  caixa/.style={draw=black!55,fill=black!4,minimum height=1cm,text width=3.45cm,align=center,inner sep=3pt},
+  seta/.style={->,thick,black!72}]
+\node[caixa] (si) {Dimensões em SI\\$(S,b,\bar c)$ em SI};
+\node[caixa,right=of si] (avl) {Cabeçalho \texttt{.avl}\\$(S/\ell_u^2,b/\ell_u,\bar c/\ell_u)$};
+\node[caixa,right=of avl] (out) {Relatório \texttt{forces.ft}\\$C_L,\ C_D,\ C_m$};
+\draw[seta] (si)--(avl);
+\draw[seta] (avl)--(out);
+\node[caixa,below=9mm of avl] (fis) {Recuperação dimensional\\$L=\bar q S C_L$};
+\draw[seta] (out.south)|-(fis.east);
+\draw[seta] (si.south)|-(fis.west);
+\end{tikzpicture}

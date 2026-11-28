@@ -1,0 +1,62 @@
+\chapter{Conclusão e exercícios de integração}
+\label{cap:conclusao}
+
+A concepção da Aircraft Platform torna possível acompanhar uma grandeza desde sua descrição até o resultado calculado. A geometria passa a integrar objetos, os objetos são traduzidos em arquivos do AVL, e os coeficientes obtidos são novamente interpretados para compor a análise dinâmica no MATLAB. O Python organiza essa passagem, conserva as evidências e permite examinar as relações entre sistemas que utilizam linguagens e representações distintas.
+
+O estudo de planeio comum mostrou uma variação de $L/D$ de $24{,}8171$ para $26{,}6913$. O ganho de $7{,}55\%$ pertence à busca de envergadura e afilamento com área, massa, CG e inércia rígida fixos. A evolução diferencial selecionou o candidato 088 a partir das avaliações recebidas. O aumento do alongamento e a mudança na distribuição de cordas permitem retomar os princípios do arrasto induzido e investigar a tendência encontrada. A proximidade do limite superior de envergadura evidencia a participação dos limites e das hipóteses na formulação do problema.
+
+A estabilidade completa essa leitura do desempenho. O planador opera em uma trajetória descendente e responde a perturbações de velocidade, atitude e escoamento. Os polos calculados caracterizam o comportamento local dos estados considerados. A análise de uma entrada de comando ou de uma rajada exige acrescentar sua representação e escolher as saídas observadas. Essas relações dão ao resultado numérico um alcance físico definido.
+
+O objetivo didático se realiza quando o estudante consegue refazer esse encadeamento e justificar suas escolhas. A ferramenta permite exercitar o fazer acompanhado de razão, conforme a perspectiva da introdução. Os três exercícios seguintes retomam essa intenção e podem organizar as aulas em que a implementação é utilizada. Em cada encontro, o registro deve reunir a hipótese examinada, a operação executada, a evidência obtida e a conclusão sustentada por ela.
+
+\section{Exercício 1 --- Construir a comunicação entre sistemas}
+\label{ex:pipeline}
+
+O primeiro exercício consiste em montar o percurso de uma informação entre o computador do estudante, o Linux do contêiner, o executável AVL, o Python e o MATLAB. A questão orientadora é compreender como programas diferentes podem participar de uma mesma análise quando seus dados e contratos são conhecidos.
+
+\begin{enumerate}
+\item Partindo de \campo{main}, identifique os argumentos de uma chamada a \campo{run}. Registre o valor de cada atributo de \campo{args}, o caminho absoluto correspondente no host e seu equivalente no contêiner. Explique a diferença entre \campo{WORKDIR} e \campo{PATH} e localize o script de inicialização.
+\item Inicie o serviço AVL e execute um estudo curto com uma geração e diretório de saída novo. Observe a chamada ao processo e os arquivos gerados para a configuração original. Siga o Apêndice~\ref{ap:workflow} para localizar os repositórios e os objetos criados.
+\item Escolha \campo{CLtot} em \campo{forces.ft}. Identifique o texto original, o parser, o campo de \campo{TotalForces}, sua representação em \campo{evaluation.json} e sua posição no vetor de coeficientes enviado ao MATLAB. Repita o rastreamento para uma referência geométrica ou uma inércia, incluindo as conversões de unidade.
+\item Repita apenas a confirmação MATLAB usando os resultados salvos. Introduza uma falha controlada em uma cópia dos dados, como um identificador de aeronave divergente. Localize a etapa que a detecta e explique por que as operações seguintes deixam de ser executadas.
+\end{enumerate}
+
+A entrega reúne um diagrama com processos e arquivos, uma tabela de caminhos e unidades e os registros que sustentam a passagem escolhida. O relatório deve indicar quais operações são de leitura, construção, tradução e execução. O MATLAB também oferece acesso a arquivos. A escolha do Python como agregador concentra essas responsabilidades em uma camada que conhece os dois ambientes e seus resultados.
+
+Ao concluir, o estudante deve conseguir substituir uma etapa por uma resposta controlada e verificar a continuidade do fluxo. Essa possibilidade distingue a investigação da comunicação entre sistemas da investigação física realizada pelos solvers.
+
+\section{Exercício 2 --- Formular uma busca e explicar seu resultado}
+\label{ex:busca}
+
+O segundo exercício começa com um problema numérico simples e chega à interpretação da asa selecionada. Seu objetivo é reconhecer que o algoritmo opera sobre a representação, o objetivo e as restrições que recebe. O conhecimento aerodinâmico orienta a formulação e a leitura dos resultados.
+
+\begin{enumerate}
+\item Utilize dez vetores de duas coordenadas, incluindo $(1,1)$, e uma função didática, por exemplo
+\[
+ J(a,t)=27-100(a-1{,}06)^2-12(t-0{,}94)^2.
+\]
+Nesse exercício inicial, adote todas as tentativas como viáveis. Calcule uma mutação com $F=0{,}5$, registre os sorteios de crossover e compare cada tentativa ao membro que ela poderá substituir. Repita por oito gerações ou organize uma execução instrumentada que registre cada comparação.
+\item Mantenha o mesmo mecanismo de busca e substitua a função didática pela avaliação da aeronave. Use a mesma semente e registre limites, número de gerações, tentativas, erros e aprovações. A saída da função didática deve permanecer identificada separadamente dos resultados do AVL.
+\item Antes da execução, formule uma previsão usando $AR=b^2/S$ e a relação de arrasto induzido. Depois, compare original e vencedor em envergadura, área, razão ponta/raiz, MAC, enflechamento, diedro, $C_L$, $C_D$ e $L/D$. Consulte as cordas por seção para explicar o significado do fator de afilamento. Confronte a previsão com as evidências do solver.
+\item Compare um orçamento de oito gerações a outro maior, preservando as demais condições. Investigue a sensibilidade a limites justificados para a aeronave e registre se o líder se aproxima de uma fronteira. Em uma cópia de teste, use avaliações controladas com candidatos inviáveis para observar o efeito das restrições na seleção. Relacione essa experiência ao estudo registrado, no qual as 89 tentativas passaram nos testes AVL.
+\end{enumerate}
+
+A entrega reúne o histórico de uma geração explicado à mão, as configurações dos estudos e a interpretação física das diferenças encontradas. Deve ficar explícito como a mudança de objetivo ou de restrições altera o problema que está sendo resolvido. A previsão física, mesmo quando familiar ao estudante, passa a ser confrontada com um procedimento que apenas calcula, compara e seleciona.
+
+Essa experiência permite discutir uma intuição presente em aprendizado de máquina. A representação e o critério de avaliação condicionam o comportamento obtido. A implementação atual fornece um exemplo de otimização evolutiva, e a aula pode utilizar seus resultados para examinar o que seria necessário para construir e validar posteriormente um modelo aprendido a partir dessas avaliações.
+
+\section{Exercício 3 --- Interpretar a recuperação de um planeio perturbado}
+\label{ex:estabilidade}
+
+O terceiro exercício acompanha o significado físico dos polos e o que deve ser acrescentado para estudar uma perturbação aplicada ao planador. A hipótese inicial é que uma configuração eficiente deve também apresentar resposta dinâmica compatível com sua operação. A ausência de motor mantém a importância do profundor, do leme e do vento relativo na excitação do movimento.
+
+\begin{enumerate}
+\item Leia o ponto de trimagem, a ordem dos estados, a matriz $A$ e os polos do original e do vencedor em \campo{matlab-stability.json}. Verifique os sinais e calcule período, amortecimento ou constante de tempo conforme o tipo de polo. Relacione essas medidas às escalas observadas nos gráficos.
+\item Imponha uma pequena perturbação inicial de velocidade normal, por exemplo $\Delta W(0)=0{,}01V_0$, mantendo as outras componentes iniciais nulas. Calcule $\Delta\mathbf x(t)=e^{At}\Delta\mathbf x(0)$ com MATLAB base. Compare as respostas do original e do vencedor por componente de estado, usando unidades e eixos identificados.
+\item Explique quais estados são excitados por seus acoplamentos e como a separação longitudinal e latero-direcional se aplica ao modelo simétrico. Escolha uma tolerância e um tempo de recuperação para a condição didática e verifique-os na resposta calculada. Distinga recuperação de velocidade e atitude do deslocamento acumulado na trajetória.
+\item Formule uma extensão com um degrau pequeno de profundor e outra com uma rajada vertical de amplitude e duração definidas. Identifique as matrizes de entrada $B_\delta$ e $B_g$ e as derivadas necessárias. Registre quais dados já existem e quais operações devem ser implementadas para produzir as respostas forçadas. O estudo atual fornece a matriz $A$ e os polos com comandos fixos.
+\end{enumerate}
+
+A entrega reúne gráficos da resposta livre, métricas de recuperação e um diagrama das entradas propostas. O estudante deve explicar por que uma rajada altera o escoamento relativo e quais critérios permitiriam avaliar sua consequência. A exigência de projeto precisa especificar a resposta admissível ao longo do tempo. A constatação de polos negativos deve ser associada às pequenas perturbações e ao ponto de operação em que a matriz foi construída.
+
+Os três exercícios permitem reconstruir o instrumento a partir de seus elementos. A comunicação entre programas torna-se uma sequência de operações verificáveis. A busca evolutiva torna-se uma formulação que pode ser examinada. Os polos tornam-se uma maneira de interpretar o movimento. Conhecer essas passagens permite ao estudante produzir o cálculo e compreender os princípios sob os quais seu resultado pode ser utilizado.

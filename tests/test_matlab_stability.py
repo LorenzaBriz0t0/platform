@@ -22,9 +22,14 @@ class ToolboxInputTests(TestCase):
             for report in ("forces.ft", "stability.st"):
                 copyfile(reference / report, path / report)
             (path / "aircraft.mass").write_text(
-                "Lunit = 0.0254 m\nMunit = 0.001 kg\n900 3.4 0 0.5 10 20 30 0 -4 0\n"
+                "Lunit = 0.0254 m\nMunit = 0.001 kg\nrho = 2.45\n900 3.4 0 0.5 10 20 30 0 -4 0\n"
             )
-            (path / "aircraft.run").write_text("velocity = 5.64806\nelevation = 0.6\ndensity = 1.225\ngrav.acc. = 9.81\n")
+            (path / "aircraft.run").write_text("velocity = 5.64806\nelevation = 0.6\ndensity = 1.225\ngrav.acc. = 9.81\nCDo = 0.017\n")
+            (path / "avl.stdout").write_text(
+                "Apparent mass, inertia\n"
+                "mxx mxy mxz | 0 0 0 |\nmyy myz = | 0.02 0 | kg\nmzz | 0.26 |\n"
+                "Ixx -Ixy -Ixz | 0.18 0 -0.004 |\nIyy -Iyz = | 0.02 0 | kg-m^2\nIzz | 0.018 |\n"
+            )
             data = read_toolbox_input(path)
 
         self.assertAlmostEqual(data["area_m2"], 0.64516)
@@ -35,6 +40,9 @@ class ToolboxInputTests(TestCase):
         self.assertAlmostEqual(data["angle_derivatives"][4][0], -0.90393)
         self.assertAlmostEqual(data["rate_derivatives"][4][1], -12.192474)
         self.assertEqual(data["pitch_deg"], 0.6)
+        self.assertEqual(data["apparent_mass_matrix_kg"][1][1], 0.01)
+        self.assertEqual(data["apparent_inertia_matrix_kg_m2"][0][2], -0.002)
+        self.assertEqual(data["profile_drag_coefficient"], 0.017)
 
     def test_final_selection_skips_avl_failures_and_advances_after_matlab_rejection(self):
         fixture = Path(__file__).parent / "fixtures" / "bubble-dancer"

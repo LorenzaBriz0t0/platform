@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, PositiveInt, computed_field, field_validator
 
-from aircraft_platform.domain.entities import PositiveFiniteFloat
+from aircraft_platform.domain.entities import PositiveFiniteFloat, WingType
 from aircraft_platform.solvers.avl.reports import CandidateEvaluation
 
 
@@ -14,6 +14,7 @@ class Trial(BaseModel):
     span_m: float
     wing_area_m2: float
     directory: Path
+    wing_geometry: WingType | None = None
     evaluation: CandidateEvaluation | None = None
     error: str | None = None
     lift_to_drag_change: float | None = None

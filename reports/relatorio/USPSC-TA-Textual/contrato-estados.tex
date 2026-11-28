@@ -1,0 +1,25 @@
+\subsection{Interface necessária para reconstruir as matrizes}
+\label{sec:contrato-estados}
+
+Uma matriz $A$ é associada a um vetor de estados ordenado. Por exemplo, o elemento na linha de $\Delta\dot q$ e na coluna de $\Delta w$ representa uma derivada da aceleração angular em relação à velocidade normal. Para obtê-lo de $C_{m_\alpha}$, usam-se em sequência a escala de momento, a transformação $\partial\alpha/\partial w\simeq 1/U_0$ e o momento de inércia:
+\begin{equation}
+ A_{qw}=\frac{\bar q_0S\bar c}{I_{yy}U_0}\,C_{m_\alpha}
+ \simeq -6{,}61~\mathrm{rad/(m\,s)}.
+\end{equation}
+O valor numérico usa o caso nativo e a aproximação em eixos alinhados à velocidade. Ele representa apenas o termo quase estacionário da rigidez em arfagem para esse estado. Se o estado da coluna for $\Delta\alpha$ no lugar de $\Delta w$, a escala da coluna muda e a escala da linha correspondente também deve ser transformada. De modo geral, se $\mathbf x'=T\mathbf x$, o mesmo sistema fica $A'=TAT^{-1}$ e $B'=TB$, para transformação fixa e mesmas entradas. Os autovalores permanecem iguais quando as duas matrizes representam o mesmo sistema em bases diferentes.
+
+A presença de derivadas em relação a acelerações mostra por que a interface precisa declarar o modelo físico usado. Por exemplo, escrevendo $Z_{\dot w}\Delta\dot w$ e $M_{\dot w}\Delta\dot w$ como termos aerodinâmicos já normalizados por massa e inércia, o sistema longitudinal passa a ter
+\begin{equation}
+ E_{\mathrm{lon}}=
+ \begin{bmatrix}
+ 1&0&0&0\\
+ 0&1-Z_{\dot w}&0&0\\
+ 0&-M_{\dot w}&1&0\\
+ 0&0&0&1
+ \end{bmatrix}.
+\end{equation}
+Esse fator multiplica $\Delta\dot{\mathbf x}_{\mathrm{lon}}$ à esquerda. O caso quase estacionário ilustrado anteriormente usa $E_{\mathrm{lon}}=I_4$ para esses termos. Um consumidor que receba apenas derivadas estáticas não consegue decidir quais entradas de taxa, aceleração e comando foram consideradas, nem reconstruir $A$ e $B$ de maneira confiável.
+
+A reconstrução da dinâmica exige combinar do estado de referência, da ordem dos estados e entradas, das bases dos coeficientes, da massa e inércia, de derivadas identificadas por variável e unidade e das matrizes ou polos resultantes. O resultado Python atual é mais restrito e conserva os autovalores fornecidos pelo AVL. Para usar o modelo em um pós-processador ou em MATLAB, o menu \code{MODE} do AVL permite listar as matrizes e a documentação indica a ordem dos estados. Transpor uma matriz sem levar as convenções junto tornaria ambígua até a unidade do degrau de comando.
+
+\contract{Um mesmo número pode ser uma derivada por grau, por radiano ou pela taxa adimensional. O rótulo de origem, sua variável independente e a unidade precisam acompanhar o valor numérico. A transformação de derivadas mostrada neste capítulo é o passo que conecta o relatório aerodinâmico ao sistema de estados.}

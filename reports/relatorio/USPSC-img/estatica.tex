@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=.75cm,>=Latex,font=\small]
+\coordinate (a) at (4,0);
+\fill[cinza] (4,-1.45) rectangle (5.7,0);
+\draw[->,azul] (0,0)--(8.4,0) node[right] {$\alpha$};
+\draw[->,azul] (.6,-1.7)--(.6,1.8) node[above] {$C_m$};
+\draw[verde,very thick] (2.3,1.45)--(5.7,-1.45);
+\fill[azul] (a) circle (2pt) node[above right=2pt] {$\alpha_0$ (trim)};
+\draw[dashed,azul!70] (5.1,0)--(5.1,-.94)--(.6,-.94);
+\draw[->,azul,thick] (4,-.23)--(5.1,-.23) node[midway,below] {$\Delta\alpha$};
+\node[left] at (.6,-.94) {$\Delta C_m<0$};
+\node[anchor=west] at (6,-1.03) {$C_{m_\alpha}<0$};
+\end{tikzpicture}

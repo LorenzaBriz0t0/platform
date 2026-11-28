@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small,x={(1cm,-.14cm)},y={(.24cm,.73cm)},z={(0cm,.75cm)}]
+\definecolor{ligado}{HTML}{17637C}
+\definecolor{esteira}{HTML}{B95D23}
+\filldraw[fill=ligado!9,draw=ligado!70] (7,-2.25,-.86)--(7,2.25,-.86)--(7,2.25,.86)--(7,-2.25,.86)--cycle;
+\filldraw[fill=black!7,draw=black!65] (0,-1.65,0)--(1.15,-1.92,0)--(1.45,1.92,0)--(.34,1.65,0)--cycle;
+\foreach \y in {-1.65,-.8,0,.8,1.65}
+ \draw[esteira,dashed] (1.4,\y,0)--(7,\y,0);
+\foreach \y in {-.8,0,.8}
+ \draw[ligado,thick,-Latex] (7,\y,0)--(7,\y,-.58);
+\draw[->,thick] (2.2,2.1,.08)--(3.6,2.1,.08) node[midway,above] {$\mathbf V_\infty$};
+\node[anchor=east] at (0,-.85,.1) {Asa};
+\node[anchor=south,align=center] at (7,.45,1.12) {Plano de Trefftz};
+\node[text=esteira,anchor=north] at (4,-1.45,0) {Esteira};
+\node[text=ligado,anchor=west,align=left] at (7,1.8,-.8) {Indução};
+\end{tikzpicture}

@@ -1,0 +1,196 @@
+
+\chapter{Introdução}
+\label{cap:introducao}
+
+\begin{quote}
+\begin{itshape}
+
+Quando os objetos de uma investigação, em qualquer instância, 
+têm princípios, condições ou elementos, é por meio da 
+familiarização com eles que o conhecimento, isto é, o 
+conhecimento científico, é alcançado. Assim sendo, não 
+pensamos que conhecemos uma coisa até conhecermos suas 
+condições primárias ou primeiros princípios, e levarmos 
+nossa análise até seus elementos mais simples.
+
+Claramente, portanto, na ciência da natureza, como em outros 
+ramos de estudo, nossa primeira tarefa será tentar determinar 
+o que se relaciona com seus princípios.
+
+A maneira natural de fazer isso é partir das coisas que são 
+mais cognoscíveis e óbvias para nós e prosseguir para aquelas 
+que são mais claras e cognoscíveis por natureza, pois as 
+mesmas coisas não são ``cognoscíveis relativamente a nós'' 
+e ``cognoscíveis'' sem qualificação.
+
+Assim, na presente investigação, devemos seguir esse método 
+e avançar do que é mais obscuro por natureza, porém mais 
+claro para nós, em direção ao que é mais claro e cognoscível 
+por natureza. Ora, o que para nós é claro e óbvio a princípio 
+são complexos bastante confusos, cujos elementos e princípios 
+se tornam mais tarde conhecidos por análise. Assim, devemos 
+avançar de generalidades para particulares.
+
+Logo é o todo que é mais conhecido pela percepção sensorial, 
+e uma generalidade é uma espécie de todo, compreendendo 
+muitas coisas dentro dele, como partes.
+
+Quase a mesma coisa acontece na relação ao nome com sua 
+definição. Um nome, por exemplo ``redondo'', significa 
+vagamente uma espécie de todo: sua definição analisa isso 
+em seus sentidos particulares.
+
+Da mesma forma, uma criança começa chamando todos os homens 
+de ``pai'' e todas as mulheres de ``mãe'', mas depois 
+distingue cada um deles.
+
+\end{itshape}
+
+\begin{flushright}
+    --- Aristóteles, \textit{Física}, Livro I, 
+    Capítulo 1 (184a--184b).
+\end{flushright}
+\end{quote}
+
+A tecnologia, do grego \grego{τέχνη} (\textit{tékhne}) 
+e \grego{λόγος} (\textit{lógos}), denota, em 
+interpretação filosófica de sua etimologia, a ideia de 
+\textit{por meio do lógos, fazer}. Essa concepção aplica o método de investigação exposto por Aristóteles 
+na \textit{Física}, segundo o qual o conhecimento parte 
+daquilo que é imediatamente apreensível pela percepção 
+e avança em direção aos princípios e elementos mais simples, premissas ou postulados,
+que constituem o objeto investigado.
+
+Na \textit{Ética a Nicômaco} (VI, 4), Aristóteles define 
+a \grego{τέχνη} (\textit{tékhne}) como 
+\grego{ἕξις μετὰ λόγου ἀληθοῦς ποιητική}
+(\textit{héxis metà lógou alēthoûs poiētikḗ}), isto é, 
+uma disposição produtiva acompanhada de razão verdadeira. 
+A técnica, portanto, não se reduz ao fazer, mas pressupõe 
+a compreensão racional dos princípios que fundamentam 
+aquilo que se produz.
+
+É nesse sentido que a tecnologia assume um caráter 
+habilitador: uma vez conhecidos os princípios que regem 
+determinado fenômeno e estabelecidas premissas 
+cientificamente defensáveis, torna-se possível representá-lo 
+por meio de abstrações que se concretizam de diversas formas, como modelos matemáticos, cálculos 
+e simulações computacionais. Essas representações permitem 
+investigar o comportamento da natureza sem que cada 
+hipótese formulada exija, necessariamente, sua reprodução 
+experimental imediata.
+
+A validade dessas abstrações, entretanto, permanece 
+condicionada à validade de suas premissas. A capacidade 
+computacional de produzir resultados não implica, por si 
+só, conhecimento acerca do fenômeno investigado. É 
+necessário compreender os princípios físicos, as hipóteses 
+simplificadoras e as transformações matemáticas que 
+fundamentam cada resultado, bem como os limites dentro 
+dos quais sua interpretação permanece defensável.
+
+É sob essa perspectiva que se desenvolve a presente 
+investigação.
+
+Uma análise de voo de uma aeronave começa com uma descrição da aeronave 
+e das condições em que ela opera. Essa descrição precisa 
+ser convertida em grandezas defensáveis por modelos aerodinâmicos e de estabilidade. Ao final, os coeficientes e 
+autovalores precisam voltar a ter significado físico 
+para quem avalia o projeto. A \textit{Aircraft Platform} 
+organiza esse encadeamento para uma aeronave de asa fixa 
+e utiliza o \textit{Athena Vortex Lattice} (AVL) para 
+calcular a aerodinâmica e a \textit{Aerospace Toolbox}, do Matlab, para os modos dinâmicos. O código-fonte da plataforma está disponível no repositório do GitHub: \url{https://github.com/LorenzaBriz0t0/platform}.
+
+\section{Objetivo e escopo}
+
+O objetivo deste relatório é desenvolver a teoria 
+necessária para acompanhar a implementação, explicitando 
+como a grandeza física chega ao código, quais transformações 
+são aplicadas antes do cálculo e em que arquivo o resultado 
+pode ser conferido, além das abstrações e princípios de ciência da computação e engenharia de software que podem ser aplicados nestas circunstâncias.
+
+O escopo inclui geometria, método da rede de vórtices, 
+trimagem, análise linear de estabilidade, resposta a 
+comandos e interpretação dos modos naturais. O 
+\textit{Bubble Dancer RES} é adotado por ter arquivos de 
+referência publicados e relatórios já registrados na 
+execução nativa do repositório.
+
+O percurso didático se organiza em três problemas. O primeiro consiste em construir um fluxo no qual sistemas distintos compartilhem uma representação verificável da aeronave e de seus resultados. O segundo consiste em observar como uma busca evolutiva, orientada por avaliações, seleciona geometrias cujo comportamento pode ser explicado pela aerodinâmica. O terceiro consiste em interpretar o movimento do planador após pequenas perturbações e explicitar as condições necessárias para estudar comandos e rajadas.
+
+Esses problemas retomam o movimento da investigação apresentado no início. Parte-se de um resultado apreensível, como uma asa mais eficiente ou um polo no plano complexo, e desdobra-se o conjunto de representações, cálculos e hipóteses que lhe dá significado. Cada aula em que o código for utilizado deve permitir reconstruir ao menos uma dessas passagens e indicar em que evidência se apoia sua conclusão.
+
+\section{Organização da análise}
+
+A implementação analisada dispõe do domínio geométrico, 
+de um tradutor para os formatos AVL e de uma execução 
+nativa de referência, avaliação em planeio equilibrado, 
+otimização e confirmação da estabilidade pelo 
+\textit{MATLAB Aerospace Toolbox}.
+
+O Capítulo~\ref{cap:desenvolvimento} percorre esse caminho. 
+O apêndice acompanha uma execução completa a partir de 
+\campo{main}, dos argumentos e dos caminhos recebidos, até 
+a construção dos objetos, a comunicação entre processos e 
+a geração do relatório. Ao final do desenvolvimento, três 
+exercícios articulam integração de sistemas, busca evolutiva 
+e estabilidade do planeio.
+
+Ultimamente, o fim deste trabalho é descrever as etapas para a concepção da ferramenta, e tem objetivo primariamente didático, ou seja, de passar adiante o princípio e os fundamentos para a conexão e fixação das diversas áreas de conhecimento apresentadas ao longo de todo o curso, utilizando fundamentos e boas práticas de programação, como Orientação a Objetos e filosofia \textit{Domain Driven Design}.
+
+\section{Critérios para interpretar a avaliação}
+
+O fluxo de validação de princípios segue a seguinte estrutura:
+
+\begin{enumerate}
+    \item \textbf{Geometria validada:} comprova a 
+    possibilidade de construir o modelo interno a partir 
+    dos objetos de geometria e seus derivados por meio de suas \textit{properties} e \textit{factories}, bem como \textit{constraints} físicas aplicadas como tratamento de exceção.
+
+    \item \textbf{Solução aerodinâmica:} A partir do caso de voo de operação, é possível obter cargas e derivadas de pequenas perturbações.
+
+    \item \textbf{Equilíbrio:} para a velocidade escolhida, o AVL busca uma condição trimada de planeio retilíneo a velocidade constante. A sustentação e o arrasto equilibram o peso, e os momentos de rolagem, arfagem e guinada são nulos. O código verifica o balanço de forças e confere se os coeficientes calculados atingiram os valores prescritos, enquanto o avaliador interno também dispõe de uma hipótese de voo reto nivelado com tração ideal.
+
+    \item \textbf{Resposta dinâmica linear:} caracteriza 
+    o comportamento dinâmico do modelo, resumido 
+    pelos polos.
+\end{enumerate}
+
+Um indicador de cada etapa responde a uma pergunta 
+própria. A validação da geometria, por exemplo, permite 
+prosseguir para a montagem da malha da rede de vórtices, enquanto a 
+estabilidade depende de como as cargas variam com 
+movimento e atitude.
+
+A comparabilidade entre duas avaliações depende de manter 
+rastreável o que mudou. Uma nova forma da asa pode ser 
+comparada à original em uma mesma condição de voo e 
+com as mesmas convenções de referência. Uma mudança no 
+centro de gravidade (CG), por sua vez, exige verificar 
+o ponto em torno do qual as forças são convertidas em 
+momentos e se o novo CG foi aplicado ao caso modal.
+
+Ao longo do relatório, essas dependências são associadas 
+aos campos das entradas e saídas. Isso permite distinguir 
+uma diferença provocada pelo fenômeno físico de uma 
+diferença provocada pela forma de representar seus dados.
+
+O relatório utiliza como evidências o código do domínio, dos repositórios, do \textit{pipeline}, o plano \campo{aircraft-platform-plan.md}, 
+a documentação oficial do AVL e os arquivos do estudo 
+de caso.
+
+Retoma-se, assim, o princípio que orienta esta 
+investigação: conhecer a natureza por meio de seus 
+princípios e, a partir desse conhecimento, desenvolver 
+os instrumentos necessários para representá-la, 
+investigá-la e nela intervir. A implementação 
+computacional constitui, nesse sentido, não um fim 
+em si mesma, mas uma expressão instrumental do 
+conhecimento científico.
+
+\vspace{1.5em}
+
+\begin{center}
+
+    \textit{Scientia vinces.}
+\end{center}

@@ -1,0 +1,639 @@
+\section{Ponto de partida e argumento por argumento}
+\label{sec:resumo-apendice}
+Este apêndice acompanha uma execução do Bubble Dancer. O caminho local abaixo é ilustrativo. Deve ser substituído pelo diretório em que o leitor clonou o repositório. Os caminhos de código apresentados são relativos a essa raiz. Os blocos Python são extraídos da implementação e seus imports permanecem nos arquivos indicados. O objetivo é poder seguir cada chamada, abrir o arquivo correspondente e conferir o objeto ou arquivo entregue à etapa seguinte.
+\begin{SingleSpace}\small\begin{verbatim}
+cd /Users/estudante/repos/platform
+PYTHONPATH=src venv/bin/python -m aircraft_platform run \
+  examples/bubble-dancer/bd.flightcase.txt \
+  --out runs/aula-completa \
+  --span-bounds 0.9 1.1 \
+  --taper-bounds 0.8 1.2 \
+  --generations 8 --seed 42 \
+  --matlab-root /Applications/MATLAB_R2026b.app
+\end{verbatim}
+\end{SingleSpace}
+A instalação do projeto no ambiente Python torna o pacote importável. A opção \texttt{\detokenize{-m aircraft_platform}} executa \campo{src/aircraft_platform/__main__.py}; a condição final desse arquivo chama \campo{main()}. O nome \campo{run} é uma palavra reconhecida pelo parser. O código abaixo faz a ligação entre essa palavra e as funções que realizam o trabalho.
+
+\par\noindent\campo{src/aircraft_platform/__main__.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def main() -> None:
+    parser = ArgumentParser(prog="aircraft-platform")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    run = commands.add_parser("run", help="run an optimization study and confirm the winner with MATLAB")
+    run.add_argument("flightcase_file", type=Path)
+    run.add_argument("--out", type=Path, required=True)
+    run.add_argument("--span-bounds", nargs=2, type=float, metavar="FACTOR", default=(0.9, 1.1))
+    run.add_argument("--taper-bounds", nargs=2, type=float, metavar="FACTOR", default=(0.8, 1.2))
+    run.add_argument("--generations", type=int, default=8)
+    run.add_argument("--seed", type=int, default=42)
+    run.add_argument("--matlab-root", type=Path)
+
+    matlab = commands.add_parser("matlab-stability", help="retry the MATLAB check on saved results")
+    matlab.add_argument("run_directory", type=Path)
+    matlab.add_argument("--matlab-root", type=Path)
+    args = parser.parse_args()
+
+    try:
+        if args.command == "matlab-stability":
+            report_matlab_stability(args.run_directory, args.matlab_root)
+            return
+
+        settings = SearchSettings(
+            span_bounds=args.span_bounds,
+            taper_bounds=args.taper_bounds,
+            generations=args.generations,
+            seed=args.seed,
+        )
+        optimize_in_compose(args.flightcase_file, args.out, settings)
+        report_matlab_stability(args.out, args.matlab_root)
+    except (AvlError, MatlabError, OSError, ValueError) as error:
+        parser.error(str(error))
+\end{verbatim}
+\end{SingleSpace}
+
+O arquivo termina com a chamada condicional abaixo.
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+if __name__ == "__main__":
+    main()
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{add_parser} declara o subcomando; \campo{add_argument} declara os valores que ele aceita. \campo{parse_args()} devolve um \campo{Namespace}, acessado por atributos. O argumento posicional vira \campo{args.flightcase_file}; \campo{--span-bounds} vira \campo{args.span_bounds}, com sublinhado. \campo{type=Path} constrói um objeto de caminho, sem abrir nem criar o arquivo. \campo{nargs=2} consome dois números. \campo{required=True} exige \campo{--out}. \campo{default} fornece o valor quando a opção é omitida.
+
+\begin{longtable}{p{.25\linewidth}p{.67\linewidth}}
+\caption{Valores recebidos na execução completa}\label{tab:args-workflow}\\
+\toprule Argumento & Valor e destino \\\midrule\endfirsthead
+\toprule Argumento & Valor e destino \\\midrule\endhead
+\campo{command} & Texto \campo{run}; escolhe o ramo da execução.\\
+\campo{flightcase_file} & Caminho do JSON do caso; será lido no contêiner.\\
+\campo{out} & \campo{runs/aula-completa}; diretório novo, dentro do checkout.\\
+\campo{span_bounds} & Dois fatores, 0,9 e 1,1; multiplicam a envergadura original.\\
+\campo{taper_bounds} & Dois fatores, 0,8 e 1,2; parametrizam a razão de cordas, com normalização de área.\\
+\campo{generations} & Oito atualizações da população, após sua inicialização.\\
+\campo{seed} & 42; inicializa o gerador pseudoaleatório do SciPy.\\
+\campo{matlab_root} & Instalação MATLAB no computador hospedeiro; se omitida, usa ambiente ou descoberta.\\
+\bottomrule
+\end{longtable}
+\section{Validação e passagem para o Linux}
+O parser converte os tipos básicos. \campo{SearchSettings} aplica as regras do estudo e depois será serializado em JSON para atravessar a fronteira do processo.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/study_models.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+class SearchSettings(BaseModel):
+    span_bounds: tuple[PositiveFiniteFloat, PositiveFiniteFloat] = (0.9, 1.1)
+    taper_bounds: tuple[PositiveFiniteFloat, PositiveFiniteFloat] = (0.8, 1.2)
+    generations: PositiveInt = 8
+    seed: int = Field(default=42, ge=0)
+
+    @field_validator("span_bounds", "taper_bounds")
+    @classmethod
+    def contains_stock(cls, bounds: tuple[float, float]) -> tuple[float, float]:
+        lower, upper = bounds
+        if lower >= upper or not lower <= 1 <= upper:
+            raise ValueError("bounds must increase and include the stock factor of 1.0")
+        return bounds
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{stock} designa a configuração original, de fator 1. O validador exige limites positivos, finitos, crescentes e que incluam essa configuração. Esses intervalos são decisões do experimento. O método marcado com \campo{field_validator} recebe um campo por vez, aqui cada par de limites. Um \campo{model_validator} permite verificar relações entre campos do objeto completo. O decorador \campo{classmethod} faz o primeiro argumento ser a classe, \campo{cls}.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/run.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def optimize_in_compose(flightcase: Path, directory: Path, settings: SearchSettings) -> None:
+    """Run the existing optimizer in the AVL service and write results to the checkout."""
+    root = Path.cwd().resolve()
+    if not (root / "compose.yaml").is_file():
+        raise ValueError("run this command from the aircraft-platform checkout containing compose.yaml")
+    try:
+        case = flightcase.resolve().relative_to(root)
+        output = directory.resolve().relative_to(root)
+    except ValueError as error:
+        raise ValueError("the flight case and output must be inside the checkout mounted by Compose") from error
+    if not (root / case).is_file():
+        raise FileNotFoundError(f"flight case does not exist: {flightcase}")
+    if (root / output).exists():
+        raise FileExistsError(f"choose a new output directory for the study: {directory}")
+
+    compose = ["docker", "compose"]
+    try:
+        subprocess.run([*compose, "up", "-d", "--wait", "avl"], cwd=root, check=True)
+        subprocess.run([
+            *compose, "exec", "-T", "avl", "python", "-m", "aircraft_platform.pipeline.optimize",
+            case.as_posix(), output.as_posix(), settings.model_dump_json(),
+        ], cwd=root, check=True)
+    except subprocess.CalledProcessError as error:
+        raise AvlError(f"Docker Compose exited with status {error.returncode}: {' '.join(error.cmd)}") from error
+\end{verbatim}
+\end{SingleSpace}
+
+A função resolve os caminhos a partir de \campo{Path.cwd()}, exige \campo{compose.yaml}, entrada existente, saída ainda inexistente e ambos os caminhos dentro do checkout. \campo{relative_to(root)} retira o prefixo da máquina hospedeira. A montagem do Compose mantém esses mesmos caminhos relativos no Linux.
+
+\campo{compose} é a lista \texttt{\detokenize{["docker", "compose"]}}. O asterisco em \texttt{\detokenize{[*compose, ...]}} expande seus dois elementos na lista maior. Assim, a primeira chamada equivale a \texttt{\detokenize{docker compose up -d --wait avl}}. \campo{-d} mantém o serviço em segundo plano, enquanto \campo{--wait} espera sua prontidão. A segunda equivale a \texttt{\detokenize{docker compose exec -T avl python -m ...}}. \campo{-T} desabilita o terminal virtual nessa execução automatizada. \campo{subprocess.run} espera o comando terminar; \campo{check=True} converte um status diferente de zero em exceção. Portanto, iniciar o serviço em segundo plano ainda permite aguardar a conclusão do estudo.
+
+\par\noindent\campo{compose.yaml}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+services:
+  avl:
+    build: .
+    volumes:
+      - .:/workspace
+      - avl_cache:/opt/avl-cache
+    healthcheck:
+      test: ["CMD", "test", "-x", "/opt/avl-cache/3.52/bin/avl"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 5m
+
+volumes:
+  avl_cache:
+\end{verbatim}
+\end{SingleSpace}
+
+\par\noindent\campo{Dockerfile}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+FROM python:3.13-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential ca-certificates curl gfortran libx11-dev libxext-dev xauth xvfb \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV AVL_BIN=/opt/avl-cache/3.52/bin/avl \
+    AVL_SAMPLE_DIR=/opt/avl-cache/3.52/runs \
+    PATH="/opt/avl-cache/3.52/bin:${PATH}"
+
+WORKDIR /workspace
+COPY pyproject.toml ./
+COPY src ./src
+RUN pip install --no-cache-dir -e .
+
+COPY docker/start-avl.sh /usr/local/bin/start-avl
+ENTRYPOINT ["sh", "/usr/local/bin/start-avl"]
+CMD ["sleep", "infinity"]
+\end{verbatim}
+\end{SingleSpace}
+
+A imagem fornece Linux, Python e ferramentas de compilação. \texttt{\detokenize{WORKDIR /workspace}} define o diretório corrente dos comandos seguintes e o diretório inicial do processo. A montagem \campo{.:/workspace} faz os arquivos locais aparecerem nesse diretório e torna seus resultados visíveis imediatamente no hospedeiro. O volume nomeado \campo{avl_cache} guarda o AVL compilado entre recriações do contêiner.
+
+\campo{PATH} tem outra função. É uma lista de diretórios usada para procurar executáveis chamados sem caminho completo. A expressão \texttt{/opt/avl-cache/3.52/bin:\$\{PATH\}} acrescenta o diretório do AVL antes do valor herdado da imagem base. Ela não muda o diretório corrente. \campo{AVL_BIN} identifica o executável, enquanto \campo{AVL_SAMPLE_DIR} identifica os exemplos e perfis distribuídos com ele.
+\begin{SingleSpace}\small\begin{verbatim}
+Linux do conteiner
+/ workspace/                  <- WORKDIR e checkout montado
+  src/aircraft_platform/
+  examples/bubble-dancer/
+  runs/aula-completa/          <- resultados tambem no host
+/ opt/avl-cache/3.52/          <- volume persistente
+  bin/avl                     <- executavel
+  runs/                       <- exemplos e perfis AVL
+/ usr/local/bin/start-avl     <- script de inicializacao
+/ usr/local/bin/python       <- Python da imagem
+PATH: /opt/avl-cache/3.52/bin + diretorios herdados
+\end{verbatim}
+\end{SingleSpace}
+\texttt{\detokenize{COPY docker/start-avl.sh /usr/local/bin/start-avl}} instala o script da imagem. \campo{ENTRYPOINT} executa esse script com \campo{sh}; \campo{CMD} fornece seus argumentos padrão, \texttt{\detokenize{sleep infinity}}. O script prepara o AVL e ao final entrega o processo ao comando recebido.
+
+\par\noindent\campo{docker/start-avl.sh}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+#!/bin/sh
+set -eu
+
+if [ ! -x "$AVL_BIN" ]; then
+    cache=/opt/avl-cache
+    archive="$cache/avl3.52.tgz"
+    work=$(mktemp -d "$cache/.build.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+
+    if [ ! -f "$archive" ]; then
+        curl --fail --location --retry 3 --silent --show-error \
+            https://web.mit.edu/drela/Public/web/avl/avl3.52.tgz -o "$work/avl.tgz"
+        tar -tzf "$work/avl.tgz" >/dev/null
+        mv "$work/avl.tgz" "$archive"
+    fi
+
+    tar -xzf "$archive" --exclude='._*' -C "$work"
+    makefile=$(find "$work" -type f -path '*/bin/Makefile.gfortranDP' -print -quit)
+    if [ -z "$makefile" ]; then
+        echo "AVL 3.52 build files were missing from $archive" >&2
+        exit 1
+    fi
+    source=$(dirname "$(dirname "$makefile")")
+    make -C "$source/plotlib" gfortranDP
+    make -C "$source/eispack" -f Makefile.gfortran
+    make -C "$source/bin" -f Makefile.gfortranDP avl
+    printf 'QUIT\n' | xvfb-run -a "$source/bin/avl"
+
+    mkdir -p "$(dirname "$AVL_BIN")" "$AVL_SAMPLE_DIR"
+    cp -R "$source/runs/." "$AVL_SAMPLE_DIR"
+    mv "$source/bin/avl" "$AVL_BIN"
+    rm -rf "$work"
+    trap - EXIT
+fi
+
+exec "$@"
+\end{verbatim}
+\end{SingleSpace}
+
+\section{O processo interno e a construção do caso}
+O segundo processo Python começa no módulo \campo{pipeline.optimize}. Ele recebe três argumentos posicionais, o caminho relativo do caso, o caminho relativo da saída e o JSON de configurações. Este parser é interno à infraestrutura, enquanto o usuário opera \campo{run}.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/optimize.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def main() -> None:
+    """Execute the AVL phase inside Compose using settings supplied by the host."""
+    from argparse import ArgumentParser
+
+    from aircraft_platform.pipeline.study import print_summary
+    from aircraft_platform.repositories.avl import AvlCaseRepository
+
+    parser = ArgumentParser(description="Internal AVL optimization worker")
+    parser.add_argument("flightcase_file", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("settings_json")
+    args = parser.parse_args()
+    try:
+        settings = SearchSettings.model_validate_json(args.settings_json)
+        inputs = AvlCaseRepository().load(args.flightcase_file)
+        print_summary(optimize(inputs, args.out, settings), args.out)
+    except (AvlError, OSError, ValueError) as error:
+        parser.error(str(error))
+\end{verbatim}
+\end{SingleSpace}
+
+\par\noindent\campo{src/aircraft_platform/repositories/avl.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+    def load(self, path: Path) -> EvaluationInput:
+        flight = FlightCaseRepository().load(path)
+        geometry_path = path.parent / flight.geometry_file
+        geometries = GeometryRepository()
+        geometry_text = geometries.read(geometry_path)
+        settings = _GeometrySettings.model_validate_json(geometry_text)
+        mass_file = MassRepository().load(path.parent / flight.mass_file)
+        if flight.aircraft_id != settings.aircraft_id or flight.aircraft_id != mass_file.aircraft_id:
+            raise ValueError("aircraft_id must match in the flight case, geometry, and mass files")
+
+        expected = {"alpha": "CL", "beta": "Cl", "elevator": "Cm", "rudder": "Cn"}
+        constraints = {constraint.variable: constraint.target_coefficient for constraint in flight.trim_constraints}
+        if constraints != expected or len(flight.trim_constraints) != len(expected):
+            raise ValueError(
+                "this trim implementation requires exactly these variable-to-target pairs: "
+                "alpha -> CL, beta -> Cl, elevator -> Cm, rudder -> Cn"
+            )
+        if flight.targets["CL"] <= 0:
+            raise ValueError("trim target CL must be positive")
+
+        aircraft = geometries.reconstruct(geometry_text)
+        if not {"elevator", "rudder"} <= {control.kind for control in aircraft.control_surfaces}:
+            raise ValueError("this trim implementation requires elevator and rudder controls")
+        aircraft.mass_properties = mass_file.to_mass_properties()
+        geometry = surface_dimensions(aircraft.wing)
+        reference = settings.published_avl_reference or ReferenceDimensions(
+            area_m2=geometry.area_m2,
+            chord_m=geometry.mean_aerodynamic_chord_m,
+            span_m=geometry.projected_extent_m,
+        )
+        return EvaluationInput(
+            aircraft=aircraft, flight=flight, geometry_path=geometry_path, settings=settings, reference=reference
+        )
+\end{verbatim}
+\end{SingleSpace}
+
+A inclinação lateral nula fixa apenas o ângulo de banco. A exigência dos quatro pares de variável e coeficiente pertence à implementação atual da trimagem. Sua escolha especifica as incógnitas e as restrições do caso analisado; ela não decorre, por si só, de impor banco nulo.
+
+\campo{FlightCaseRepository.load} lê o JSON de voo e cria \campo{FlightCase}, com \campo{RotationRates} e os quatro \campo{TrimConstraint}. Os campos \campo{geometry_file} e \campo{mass_file} são resolvidos em relação à pasta do próprio caso, não à pasta de saída. \campo{GeometryRepository.read} devolve o texto da geometria; \campo{_GeometrySettings} lê suas configurações de malha e referências; \campo{MassRepository.load} cria \campo{MassFile}. Os identificadores \campo{aircraft_id} precisam coincidir nos três documentos.
+
+\campo{GeometryRepository.reconstruct} chama \campo{make_aircraft}. As factories criam \campo{Aircraft}, \campo{WingType}, \campo{HorizontalTailType}, \campo{VerticalTailType}, suas \campo{WingSectionType}, \campo{ControlSurfaceType} e a representação da fuselagem. No caso estudado, são seis seções de asa, duas de estabilizador horizontal, três de vertical e os comandos de profundor e leme. Perfis aerodinâmicos e perfil da fuselagem permanecem arquivos referenciados para a exportação. \campo{MassFile.to_mass_properties} anexa \campo{MassProperties} à aeronave. \campo{surface_dimensions} calcula \campo{SurfaceDimensions}; \campo{ReferenceDimensions} usa as referências publicadas quando disponíveis. \campo{EvaluationInput} agrega esses objetos e caminhos para a avaliação.
+
+A condição de referência tem $V=5{,}64806~\mathrm{m/s}$, $\rho=1{,}225~\mathrm{kg/m^3}$ e $g=9{,}81~\mathrm{m/s^2}$. A massa agregada é $0{,}9195~\mathrm{kg}$, com CG $(0{,}08636,0,0{,}0127)~\mathrm m$, diagonais de inércia $(0{,}205156,0{,}0775783,0{,}279039)~\mathrm{kg\,m^2}$ e $I_{xz}=-0{,}00170174~\mathrm{kg\,m^2}$, demais produtos nulos. Não há cálculo estrutural que atualize esses valores ao redimensionar a asa.
+
+As referências publicadas são $S=0{,}64516~\mathrm{m^2}$, $\bar c=0{,}254~\mathrm m$ e $b=2{,}96164~\mathrm m$. A integração das seções produz $S_g=0{,}6509261175~\mathrm{m^2}$ e $\bar c_g\simeq0{,}227667~\mathrm m$. Referência de adimensionalização e medida geométrica têm papéis distintos. A comparação registra a área geométrica preservada; cada arquivo exportado registra suas referências efetivas.
+
+Os dois documentos abaixo tornam explícitos todos os valores do caso de voo e da massa. A geometria completa está em \campo{examples/bubble-dancer/bd.geom.txt}, com as seções e configurações de malha discutidas no desenvolvimento.
+
+\par\noindent\campo{examples/bubble-dancer/bd.flightcase.txt}\par
+\begin{SingleSpace}\scriptsize\begin{verbatim}
+{
+  "aircraft_id": "bd",
+  "case_id": "zero_bank",
+  "source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.run",
+  "geometry_file": "bd.geom.txt",
+  "mass_file": "bd.mass.txt",
+  "bank_deg": 0.0,
+  "speed_m_s": 5.64806,
+  "mach": 0.0,
+  "air_density_kg_m3": 1.225,
+  "gravity_m_s2": 9.81,
+  "profile_drag_coefficient": 0.017,
+  "angular_rates_rad_s": {"roll": 0.0, "pitch": 0.0, "yaw": 0.0},
+  "trim_constraints": [
+    {"variable": "alpha", "target_coefficient": "CL", "target_value": 0.7},
+    {"variable": "beta", "target_coefficient": "Cl", "target_value": 0.0},
+    {"variable": "elevator", "target_coefficient": "Cm", "target_value": 0.0},
+    {"variable": "rudder", "target_coefficient": "Cn", "target_value": 0.0}
+  ]
+}
+
+\end{verbatim}
+\end{SingleSpace}
+
+\par\noindent\campo{examples/bubble-dancer/bd.mass.txt}\par
+\begin{SingleSpace}\scriptsize\begin{verbatim}
+{
+  "aircraft_id": "bd",
+  "source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.run",
+  "source_case": "Saved zero-bank case, aggregate mass properties",
+  "component_mass_source": "https://web.mit.edu/drela/Public/web/avl/runs/bd.mass",
+  "mass_kg": 0.9195,
+  "center_of_gravity_xyz_m": [0.08636, 0.0, 0.0127],
+  "inertia_reference": "Center of gravity, with axes parallel to the geometry frame",
+  "avl_moments_and_products_of_inertia_kg_m2": {
+    "Ixx": 0.205156,
+    "Iyy": 0.0775783,
+    "Izz": 0.279039,
+    "Ixy": 0.0,
+    "Ixz": -0.00170174,
+    "Iyz": 0.0
+  }
+}
+
+\end{verbatim}
+\end{SingleSpace}
+
+\section{Da configuração original às tentativas avaliadas}
+A implementação completa da busca mostra onde surgem a configuração original, as propostas e as restrições. A Seção~\ref{sec:estudos-otimizacao} desenvolve a evolução diferencial, incluindo mutação, cruzamento e seleção.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/optimize.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def optimize(inputs: EvaluationInput, directory: Path, settings: SearchSettings) -> StudyResult:
+    directory.mkdir(parents=True)
+    trials: dict[tuple[float, float], Trial] = {}
+
+    def trial_for(factors: Iterable[float]) -> Trial:
+        span, taper = (float(value) for value in factors)
+        key = (span, taper)
+        if key not in trials:
+            trial_dir = directory / f"candidate-{len(trials):03d}"
+            trials[key] = evaluate_trial(inputs, trial_dir, span, taper)
+        return trials[key]
+
+    def objective(factors: Iterable[float]) -> float:
+        evaluation = trial_for(factors).evaluation
+        return -evaluation.lift_to_drag if evaluation is not None else inf
+
+    def stability_margins(factors: Iterable[float]) -> tuple[float, float, float, float]:
+        evaluation = trial_for(factors).evaluation
+        if evaluation is None:
+            return -1.0, -1.0, -1.0, -1.0
+        derivatives = evaluation.derivatives
+        return -derivatives.cm_alpha, -derivatives.cl_beta, derivatives.cn_beta, -evaluation.largest_real_eigenvalue
+
+    stock = (1.0, 1.0)
+    baseline = trial_for(stock)
+    if baseline.evaluation is None:
+        raise AvlError(f"stock evaluation failed: {baseline.error}")
+
+    search = differential_evolution(
+        objective,
+        bounds=(settings.span_bounds, settings.taper_bounds),
+        x0=stock,
+        constraints=(NonlinearConstraint(stability_margins, nextafter(0.0, 1.0), inf),),
+        rng=settings.seed,
+        popsize=5,
+        maxiter=settings.generations,
+        tol=0,
+        atol=0,
+        polish=False,
+    )
+    return compare_trials(
+        baseline, list(trials.values()), directory, settings=settings, stop_reason=str(search.message)
+    )
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{trial_for} memoriza cada par de fatores em um dicionário. A mesma geometria pode ser solicitada pelo objetivo e pelas restrições sem repetir o AVL. O par $(1,1)$ é avaliado primeiro e recebe \campo{candidate-000}. A população tem dez vetores para duas variáveis, pois \campo{popsize=5} é multiplicador da dimensão. Oito gerações são um orçamento escolhido; a configuração original é também inserida por \campo{x0}. O resultado final é classificado entre todas as tentativas aprovadas armazenadas, não apenas entre os dez membros remanescentes.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/study.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def _variant(inputs: EvaluationInput, span_factor: float, taper_factor: float) -> EvaluationInput:
+    if (span_factor, taper_factor) == (1.0, 1.0):
+        return inputs
+
+    stock = inputs.aircraft.wing
+    wing = resize_wing(stock, span_factor, taper_factor)
+    old_chord = surface_dimensions(stock).mean_aerodynamic_chord_m
+    new_chord = surface_dimensions(wing).mean_aerodynamic_chord_m
+    reference = inputs.reference.model_copy(update={
+        "span_m": inputs.reference.span_m * span_factor,
+        "chord_m": inputs.reference.chord_m * new_chord / old_chord,
+    })
+    return inputs.model_copy(update={
+        "aircraft": inputs.aircraft.model_copy(update={"wing": wing}),
+        "reference": reference,
+    })
+\end{verbatim}
+\end{SingleSpace}
+
+\par\noindent\campo{src/aircraft_platform/pipeline/study.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def evaluate_trial(
+    inputs: EvaluationInput, directory: Path, span_factor: float, taper_factor: float = 1.0
+) -> Trial:
+    variant = _variant(inputs, span_factor, taper_factor)
+    dimensions = surface_dimensions(variant.aircraft.wing)
+    trial = Trial(
+        span_factor=span_factor,
+        taper_factor=taper_factor,
+        span_m=dimensions.projected_extent_m,
+        wing_area_m2=dimensions.area_m2,
+        directory=directory,
+        wing_geometry=variant.aircraft.wing,
+    )
+    try:
+        trial.evaluation = evaluate_case(variant, directory)
+    except (AvlError, ValueError) as error:
+        trial.error = str(error)
+    return trial
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{resize_wing} transforma as coordenadas transversais pelo fator de envergadura, modifica a distribuição de cordas pelo parâmetro de afilamento e aplica uma normalização comum para preservar a área. A variante cria novas instâncias para os componentes alterados e mantém empenagens, massa e condições previstas no estudo. \campo{Trial} armazena fatores, dimensões, geometria, diretório, avaliação ou mensagem de erro.
+
+\section{Exportação, trimagem e execução do AVL}
+\campo{evaluate_case} coordena dois repositórios. \campo{AvlRunRepository} grava os arquivos do solver. \campo{RunResultsRepository} conserva os resultados estruturados. \campo{write_inputs} chama \campo{render_geometry}, \campo{render_mass} e \campo{render_run}. A primeira escreve superfícies, seções, comandos e referências em \campo{aircraft.avl}; a segunda escreve unidades, massa, CG e inércias em \campo{aircraft.mass}; a terceira escreve condição e alvos em \campo{aircraft.run}. \campo{_stage_profile} procura os perfis junto da geometria e depois no diretório de exemplos do AVL, copiando-os para \campo{profiles/}. Nomes iguais com conteúdos diferentes produzem erro.
+
+O modo padrão busca planeio equilibrado. Com $C_W=mg/(\bar q S)$, atualiza-se o alvo de sustentação por $C_L=\sqrt{C_W^2-C_D^2}$ e a trajetória por $\gamma=-\arctan(C_D/C_L)$. São permitidas até cinco passagens de trimagem; a atitude é $\theta=\alpha+\gamma$. O último cálculo inclui os modos. O exemplo de replay publicado conserva seu alvo original e tem finalidade de validação, enquanto a busca usa o equilíbrio de planeio.
+
+\par\noindent\campo{src/aircraft_platform/pipeline/evaluate.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def evaluate_case(
+    inputs: EvaluationInput, directory: Path, *, trim_mode: TrimMode = "glide", replay_trim: bool = False
+) -> CandidateEvaluation:
+    if trim_mode not in ("glide", "level"):
+        raise ValueError(f"unknown trim mode: {trim_mode}")
+    if trim_mode == "level" and replay_trim:
+        raise ValueError("level trim cannot replay coefficient targets")
+    repository = AvlRunRepository(directory)
+    results = RunResultsRepository(directory)
+    repository.write_inputs(inputs)
+    if trim_mode == "level":
+        result = _evaluate_level(inputs, repository)
+        results.save_evaluation(result)
+        return result
+
+    targets = inputs.flight.targets
+    if not replay_trim:
+        required, _ = _straight_trim_reference(inputs)
+        targets["CL"], pitch_deg = _trim_glide(inputs, repository, required)
+        repository.write_run(inputs, targets["CL"], pitch_deg)
+
+    run_avl(directory, "aircraft", apply_mass=True)
+    result = repository.load_evaluation(targets)
+    if not replay_trim:
+        forces = result.forces
+        residual = _glide_residual(forces, required)
+        gamma_deg = pitch_deg - forces.alpha_deg
+        if residual > _FORCE_TOLERANCE or abs(forces.beta_deg) > 1e-4:
+            raise AvlError("the final AVL solution did not reproduce the balanced glide")
+        result.glide_trim = GlideTrim(
+            airspeed_m_s=inputs.flight.speed_m_s,
+            flight_path_angle_deg=gamma_deg,
+            pitch_deg=pitch_deg,
+            force_residual_over_weight=residual,
+        )
+    results.save_evaluation(result)
+    return result
+\end{verbatim}
+\end{SingleSpace}
+
+\par\noindent\campo{src/aircraft_platform/solvers/avl/runner.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def run_avl(
+    directory: Path, stem: str, *, apply_mass: bool = False, trim_report: str | None = None,
+    compute_modes: bool = True,
+) -> None:
+    commands = [f"LOAD {stem}.avl", f"MASS {stem}.mass", f"CASE {stem}.run"]
+    if apply_mass:
+        commands.extend(["MSET", "1"])
+    commands.extend(["OPER", "1", "X", "FT", trim_report or "forces.ft"])
+    if trim_report is None:
+        commands.extend(["ST", "stability.st"])
+    commands.append("")
+    if trim_report is None and compute_modes:
+        commands.extend(["MODE", "1", "N", "S", "state-matrix.txt", "W", "modes.eig", ""])
+    commands.extend(["QUIT", ""])
+
+    argv = [os.environ.get("AVL_BIN", "avl")]
+    if shutil.which("xvfb-run"):
+        argv = ["xvfb-run", "-a", *argv]
+
+    name = Path(trim_report).stem if trim_report else "avl"
+    stdout_path, stderr_path = directory / f"{name}.stdout", directory / f"{name}.stderr"
+    try:
+        with stdout_path.open("w") as stdout, stderr_path.open("w") as stderr:
+            process = subprocess.run(
+                argv, cwd=directory, input="\n".join(commands), stdout=stdout, stderr=stderr,
+                text=True, timeout=60,
+            )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise AvlError(f"could not run AVL; see {stdout_path}: {error}") from error
+    if process.returncode:
+        raise AvlError(f"AVL exited with code {process.returncode}; see {stderr_path}")
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{run_avl} resolve o executável pelo ambiente, envia comandos por entrada padrão e executa no diretório da tentativa, com limite de tempo de 60 segundos por processo. \campo{LOAD}, \campo{MASS}, \campo{CASE} e \campo{MSET} carregam arquivos e massa; \campo{OPER}, \campo{X}, \campo{FT} e \campo{ST} calculam e exportam forças e derivadas; \campo{MODE}, \campo{S} e \campo{W} exportam a matriz de estados e os autovalores. O ambiente virtual de tela permite executar o programa sem janela gráfica física.
+
+\campo{AvlRunRepository.load_evaluation} interpreta \campo{forces.ft}, \campo{stability.st} e \campo{modes.eig}. Cria \campo{TotalForces}, \campo{StabilityDerivatives}, \campo{Eigenvalue} e finalmente \campo{CandidateEvaluation}. Os resíduos comparam coeficientes realizados e alvos; acima da tolerância, a tentativa falha. O balanço de forças também produz \campo{GlideTrim}. Os critérios estáticos exigem $C_{m_\alpha}<0$, $C_{l_\beta}<0$ e $C_{n_\beta}>0$. O critério dinâmico exige partes reais negativas nos modos avaliados. A restrição numérica da busca usa margens estritamente positivas, com \campo{nextafter(0,1)} como limite inferior. A Seção~\ref{sec:planeio-perturbado} delimita o significado físico desses critérios.
+
+\section{Retorno ao hospedeiro e ponte MATLAB}
+Concluído o worker, o processo hospedeiro continua na chamada \campo{report_matlab_stability}, com \campo{args.out} e \campo{args.matlab_root}. Os arquivos aparecem no mesmo diretório local pelo bind mount. O MATLAB é iniciado no hospedeiro pelo Engine for Python. A resolução da instalação considera o argumento explícito, a variável de ambiente de configuração e a descoberta de instalações locais. Adiciona-se ao caminho MATLAB a pasta dos scripts do projeto.
+
+\par\noindent\campo{src/aircraft_platform/__main__.py}\par
+\begin{SingleSpace}\scriptsize
+\begin{verbatim}
+def report_matlab_stability(directory: Path, matlab_root: Path | None) -> None:
+    selection = check_candidates(directory, matlab_root)
+    checks = selection.checks
+    if selection.stock is not None and selection.stock not in checks:
+        checks = [selection.stock, *checks]
+    for check in checks:
+        result = check.toolbox
+        if result is None:
+            print(f"{check.candidate}: check failed: {check.error}")
+            continue
+        print(
+            f"{check.candidate}: trim={result.trim_passed}, static={result.static_stability_passed}, "
+            f"dynamic={result.dynamic_stability_passed}, max Re(λ)={result.largest_real_eigenvalue:.5f} 1/s"
+        )
+
+    print(directory / "matlab-stability.json")
+    results = RunResultsRepository(directory)
+    study = results.find_study()
+    if study is not None:
+        if selection.winner is not None:
+            for trial in (study.baseline, *study.trials):
+                if trial.directory.name in (study.baseline.directory.name, selection.winner.directory.name):
+                    if trial.wing_geometry is None:
+                        trial.wing_geometry = AvlRunRepository(directory / trial.directory.name).load_wing_geometry()
+        plot = "poles.png" if (directory / "poles.png").is_file() else None
+        print(results.save_comparison_report(comparison_markdown(study, selection, pole_plot=plot)))
+    if selection.winner is None:
+        print("No candidate passed the final stability checks.")
+        raise SystemExit(1)
+    print(f"Confirmed winner: {selection.winner.candidate} | L/D: {selection.winner.lift_to_drag:.3f}")
+\end{verbatim}
+\end{SingleSpace}
+
+\campo{check_candidates} lê o estudo salvo, verifica se há condição de planeio utilizável e carrega uma sessão MATLAB. \campo{confirm_ranked_trials} confere a configuração original e depois percorre as aprovadas pelo AVL em ordem decrescente de $L/D$. A primeira também aprovada no MATLAB é o vencedor confirmado. Uma tentativa reprovada pode ser seguida pela próxima classificada; a classificação do AVL e a confirmação final ficam separadas nos resultados.
+
+\campo{read_toolbox_input} usa os relatórios de forças e estabilidade, os arquivos de caso e massa e os tensores aparentes de \campo{avl.stdout}. Ele verifica unidades, referências, CG e convenções; converte as grandezas para SI e reúne velocidade, densidade, gravidade, massa, inércia, geometria de referência, atitude, seis coeficientes de força e momento e suas derivadas angulares e de taxas. Esse dicionário vira a entrada de \campo{check_stability.m}. A ponte exige coerência de eixos e de ponto de aplicação dos momentos, além da conversão numérica.
+
+O script cria \campo{Aero.FixedWing}, \campo{Aero.FixedWing.State}, ambiente e objetos de coeficientes do Aerospace Toolbox. O auxiliar \campo{dynamics_at} avalia \campo{nonlinearDynamics}, recupera suas cargas e acrescenta os termos aparentes da formulação do AVL; diferenças centrais constroem a matriz $A$ de oito estados, e \campo{eig(A)} calcula seus polos. Os critérios de trimagem, estabilidade estática e estabilidade dinâmica voltam ao Python em JSON. \campo{ToolboxStability} valida o resultado; \campo{StabilityCheck} o associa ao candidato; \campo{StabilitySelection} registra original, verificações e vencedor. O desenvolvimento das equações e das convenções está no capítulo dedicado ao Toolbox.
+
+\campo{check_candidates} salva a seleção antes de gerar os gráficos. \campo{plot_poles.m} desenha os polos do original e do vencedor, com painéis gerais e ampliações para AVL e MATLAB, e salva \campo{poles.png} e \campo{poles.fig}. A imagem entra em \campo{comparison.md}. Se um estudo antigo não tiver o retrato geométrico no JSON, \campo{load_wing_geometry} o recupera de \campo{aircraft.avl} e da unidade de comprimento do arquivo de massa.
+
+\section{Arquivos finais, falhas e retomada}
+\begin{SingleSpace}\small\begin{verbatim}
+runs/aula-completa/
+  comparison.json             # estudo, configuracao e tentativas
+  comparison.md               # resumo legivel do original e vencedor
+  matlab-stability.json       # verificacoes e vencedor confirmado
+  poles.png                   # grafico exportado pelo MATLAB
+  poles.fig                   # figura MATLAB editavel
+  candidate-000/              # configuracao original
+    aircraft.avl
+    aircraft.mass
+    aircraft.run
+    profiles/                 # perfis copiados
+    forces.ft
+    stability.st
+    modes.eig
+    evaluation.json
+    ...                       # log e arquivos intermediarios
+  candidate-001/
+  ...
+\end{verbatim}
+\end{SingleSpace}
+\campo{RunResultsRepository} escreve avaliações, estudo, seleção e comparativo. O relatório compara os coeficientes do vencedor confirmado, o ganho absoluto e percentual de $L/D$, as dimensões geométricas e os polos dos dois modelos. Os diretórios \campo{runs/} são ignorados pelo Git; a cópia de referência que acompanha este trabalho está em \campo{reports/bubble-dancer/}, incluindo \campo{comparison.md}, dados e figura nativa.
+
+Erros de argumentos e os erros capturados no ponto de entrada chegam a \campo{parser.error}, com mensagem e saída 2. A inexistência de vencedor confirmado gera saída 1. A execução completa bem-sucedida termina com saída 0. Falhas de tentativas individuais ficam registradas no estudo. Uma falha da confirmação MATLAB pode ser investigada sem repetir a busca, por meio do comando abaixo, apontando para os arquivos já produzidos.
+\begin{SingleSpace}\small\begin{verbatim}
+PYTHONPATH=src venv/bin/python -m aircraft_platform matlab-stability runs/aula-completa \
+  --matlab-root /Applications/MATLAB_R2026b.app
+\end{verbatim}
+\end{SingleSpace}
+A conferência do pipeline pode, assim, seguir a mesma cadeia nos dois sentidos. Do comando às funções, cada objeto recebe uma responsabilidade; dos resultados às entradas, cada arquivo permite reconstruir a condição em que a conclusão foi obtida.

@@ -8,6 +8,7 @@ from importlib import import_module
 from math import isclose
 from pathlib import Path
 
+from aircraft_platform.pipeline.comparison import pole_plot_data
 from aircraft_platform.pipeline.study import StudyResult, rank_passing_trials
 from aircraft_platform.repositories.avl import AvlRunRepository
 from aircraft_platform.repositories.results import RunResultsRepository
@@ -21,7 +22,8 @@ class MatlabError(RuntimeError):
 
 def read_toolbox_input(directory: Path) -> dict:
     """Recover a symmetric glide's operating point from the generated AVL case."""
-    case = AvlRunRepository(directory).load_platform_case()
+    repository = AvlRunRepository(directory)
+    case = repository.load_platform_case()
     if case is None:
         raise MatlabError(f"{directory}: run 'evaluate' or 'optimize' to generate the platform AVL inputs")
 
@@ -45,6 +47,13 @@ def read_toolbox_input(directory: Path) -> dict:
 
     coefficients = ("CD", "CY", "CL", "Cl", "Cm", "Cn")
     totals = ("CDtot", "CYtot", "CLtot", "Cl'tot", "Cmtot", "Cn'tot")
+    apparent = repository.load_apparent_mass()
+    density = report_value(run, "density")
+    report_density = report_value(mass, "rho")
+    if report_density <= 0:
+        raise MatlabError("apparent-mass report requires a positive mass-file reference density")
+    # APPSHO prints tensors multiplied by the density from the mass file (RHO0).
+    density_ratio = density / report_density
     return {
         "area_m2": report_value(ft, "Sref") * unit**2,
         "chord_m": report_value(ft, "Cref") * unit,
@@ -53,7 +62,12 @@ def read_toolbox_input(directory: Path) -> dict:
         "center_of_gravity_m": [coordinate * unit for coordinate in (x, y, z)],
         "inertia_diagonal_kg_m2": [value * mass_unit * unit**2 for value in inertia[:3]],
         "products_of_inertia_kg_m2": [value * mass_unit * unit**2 for value in inertia[3:]],
-        "density_kg_m3": report_value(run, "density"),
+        "density_kg_m3": density,
+        "apparent_mass_matrix_kg": [[value * density_ratio for value in row] for row in apparent.mass_matrix_kg],
+        "apparent_inertia_matrix_kg_m2": [
+            [value * density_ratio for value in row] for row in apparent.inertia_matrix_kg_m2
+        ],
+        "profile_drag_coefficient": report_value(run, "CDo"),
         "gravity_m_s2": report_value(run, "grav.acc."),
         "avl_airspeed_m_s": report_value(run, "velocity"),
         "pitch_deg": report_value(run, "elevation"),
@@ -136,10 +150,11 @@ def check_candidates(directory: Path, matlab_root: Path | None = None) -> Stabil
                 )
             else:
                 selection = confirm_ranked_trials(study, directory, check)
+            results.save_matlab_stability(selection)
+            session.plot_poles(json.dumps(pole_plot_data(study, selection)), str(directory.resolve()), nargout=0)
         finally:
             session.quit()
     except (engine.EngineError, engine.MatlabExecutionError) as error:
         raise MatlabError(f"MATLAB stability check failed: {error}") from error
 
-    results.save_matlab_stability(selection)
     return selection

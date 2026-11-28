@@ -1,0 +1,295 @@
+\reportsection{Trimagem e estabilidade estática}
+\subsection{O que a trimagem resolve}
+Uma condição de equilíbrio especifica a trajetória ou o movimento de referência e as variáveis disponíveis para ajustar as forças e os momentos. Em voo reto, nivelado e simétrico, com tração alinhada à trajetória, valem $L=W$, $T=D$ e momentos líquidos nulos em torno do CG. Em planeio retilíneo estacionário, com ângulo de descida $\gamma_d>0$, vale $L=W\cos\gamma_d$ e $D=W\sin\gamma_d$. Se o balanço for resolvido para um peso e velocidade dados, a sustentação prescrita pode vir de $C_{L,0}=W\cos\gamma_d/(\qbar_0 S)$.
+
+\diagram{planeio}{Balanço de forças em planeio estacionário. A sustentação é perpendicular à velocidade, o arrasto se opõe à trajetória e o peso aponta na vertical.}{fig:planeio}
+
+No AVL, é possível especificar diretamente um coeficiente como alvo. O problema numérico procura um vetor de ângulos e deflexões cujo vetor de resíduos, $\mathbf r(\boldsymbol\xi)=\mathbf C(\boldsymbol\xi)-\mathbf C_{\mathrm{alvo}}$, fique suficientemente próximo de zero. No Bubble Dancer, usa-se $\boldsymbol\xi=(\alpha,\beta,\delta_e,\delta_r)$ para atingir $(C_L,C_\ell,C_m,C_n)$. A verificação no Python reproduz a comparação dos quatro coeficientes. Um estado de voo físico exige coerência entre as restrições, o peso, a velocidade e a trajetória.
+
+\subsection{Restituição após uma perturbação}
+Perto do trim, uma variação de ângulo de ataque provoca $\Delta C_m\simeq C_{m_\alpha}\Delta\alpha$, com comandos fixos. Para $C_{m_\alpha}<0$, uma perturbação positiva de $\alpha$ produz momento que tende a baixar o nariz. Para pequenos desvios laterais, $C_{\ell_\beta}<0$ expressa o efeito diedro e $C_{n_\beta}>0$ expressa a tendência direcional de alinhamento.
+
+\diagram{estatica}{Inclinação de $C_m(\alpha)$ no ponto de trim. A inclinação negativa produz momento restaurador para uma perturbação positiva de $\alpha$.}{fig:estatica}
+
+\subsection{Centro de gravidade e ponto neutro}
+O ponto neutro $x_{\mathrm{NP}}$ é a posição do CG para a qual $C_{m_\alpha}=0$, com comandos fixos. Com $x$ em sentido crescente para trás, a margem estática é
+\[
+  \mathrm{ME}=\frac{x_{\mathrm{NP}}-x_{\mathrm{CG}}}{\bar c}
+   \simeq -\frac{C_{m_\alpha}}{C_{L_\alpha}}.
+\]
+O deslocamento do CG muda o braço da força incremental. Em uma configuração convencional, a empenagem horizontal acrescenta momento restaurador por estar a jusante do CG. O efeito depende da área, do braço e da variação do escoamento local devido à asa. A empenagem vertical exerce papel análogo no eixo de guinada, e o diedro e o enflechamento alteram a resposta de rolagem à derrapagem \cite{aulasest,etkin}.
+
+\input{USPSC-TA-Textual/contrato-trim}
+
+\reportsection{Equações de movimento e pequenas perturbações}
+\subsection{Translação e rotação}
+A aeronave é tratada como corpo rígido, com massa e tensor de inércia constantes na análise. Em atmosfera em repouso, $\mathbf V_b=(u,v,w)^T$ é a velocidade inercial expressa nos eixos do corpo e coincide com a velocidade relativa ao ar. Para $\boldsymbol\omega=(p,q,r)^T$, as equações de Newton--Euler em torno do CG são
+\begin{align}
+ m(\dot{\mathbf V}_b+\boldsymbol\omega\times\mathbf V_b)
+   &=\mathbf F_{\mathrm{aero}}+\mathbf F_{\mathrm{prop}}+\mathbf F_g,\\
+ \mathbf I\dot{\boldsymbol\omega}
+   +\boldsymbol\omega\times(\mathbf I\boldsymbol\omega)
+   &=\mathbf M_{\mathrm{aero}}+\mathbf M_{\mathrm{prop}}.
+\end{align}
+O produto vetorial na primeira equação aparece porque os eixos acompanham a aeronave. Por exemplo, na equação em $z_b$, a aceleração inclui $pv-qu$. Se o movimento de referência tiver $u=U_0$ e as taxas iniciais forem nulas, sobra o termo linear $-U_0\Delta q$ à esquerda. Analogamente, o acoplamento lateral inclui $+U_0\Delta r$ à esquerda. O peso tem componentes
+\[
+  \mathbf F_g=mg[-\sin\theta,\ \sin\phi\cos\theta,\ \cos\phi\cos\theta]^T .
+\]
+Diferenciá-las em relação à atitude dá os termos gravitacionais das matrizes de estado. O peso atua no CG, de modo que seu momento em torno do CG é nulo \cite{aula08,etkin}.
+
+\subsection{Cinemática e estados}
+A Figura~\ref{fig:euler-linearizacao} distingue as três rotações de atitude. As taxas de corpo e as derivadas dos ângulos de Euler estão ligadas por
+\[
+ \begin{bmatrix}\dot\phi\\\dot\theta\\\dot\psi\end{bmatrix}=
+ \begin{bmatrix}
+ 1&\sin\phi\tan\theta&\cos\phi\tan\theta\\
+ 0&\cos\phi&-\sin\phi\\
+ 0&\sin\phi/\cos\theta&\cos\phi/\cos\theta
+ \end{bmatrix}
+ \begin{bmatrix}p\\q\\r\end{bmatrix}.
+\]
+Perto de um trim simétrico com rotação nula, $\Delta\dot\theta=\Delta q$ e $\Delta\dot\phi=\Delta p+\tan\theta_0\,\Delta r$. A atitude ainda transforma a velocidade de corpo para obter as derivadas de posição no referencial da Terra.
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,scale=.85]
+\begin{scope}[xshift=0cm]
+ \node[align=center] at (.7,2.2) {\textbf{(a) Guinada $\psi$}\\Vista de cima};
+ \draw[->,black!45] (0,0)--(2.8,0) node[above] {$x_N$};
+ \draw[->,black!45] (0,0)--(0,-2.4) node[below] {$y_E$};
+ \draw[->,thick,blue!60!black] (0,0)--(2.36,-1.10) node[right] {$x_1$};
+ \draw[->,thick,blue!60!black] (0,0)--(-.97,-2.08) node[left] {$y_1$};
+ \draw[->,thick] (.85,0) arc[start angle=0,end angle=-25,radius=.85];
+ \node[fill=white,inner sep=1pt] at (1.18,-.24) {$\psi>0$};
+ \node[fill=white,inner sep=1pt] at (0,0) {$\otimes$};
+ \node[above left] at (-.02,.08) {$z_D=z_1$};
+\end{scope}
+\begin{scope}[xshift=5cm]
+ \node[align=center] at (.7,2.2) {\textbf{(b) Arfagem $\theta$}\\Vista pela direita};
+ \draw[->,black!45] (0,0)--(2.8,0) node[below] {$x_1$};
+ \draw[->,black!45] (0,0)--(0,-2.4) node[below] {$z_1$};
+ \draw[->,thick,blue!60!black] (0,0)--(2.36,1.10) node[right] {$x_2$};
+ \draw[->,thick,blue!60!black] (0,0)--(.97,-2.08) node[right] {$z_2$};
+ \draw[->,thick] (.85,0) arc[start angle=0,end angle=25,radius=.85];
+ \node[fill=white,inner sep=1pt] at (1.18,.25) {$\theta>0$};
+ \node[fill=white,inner sep=1pt] at (0,0) {$\odot$};
+ \node[above left] at (-.02,.08) {$y_1=y_2$};
+\end{scope}
+\begin{scope}[xshift=10cm]
+ \node[align=center] at (.7,2.2) {\textbf{(c) Rolagem $\phi$}\\Vista pela cauda};
+ \draw[->,black!45] (0,0)--(2.8,0) node[above] {$y_2$};
+ \draw[->,black!45] (0,0)--(0,-2.4) node[below] {$z_2$};
+ \draw[->,thick,blue!60!black] (0,0)--(2.36,-1.10) node[right] {$y_b$};
+ \draw[->,thick,blue!60!black] (0,0)--(-.97,-2.08) node[left] {$z_b$};
+ \draw[->,thick] (.85,0) arc[start angle=0,end angle=-25,radius=.85];
+ \node[fill=white,inner sep=1pt] at (1.18,-.24) {$\phi>0$};
+ \node[fill=white,inner sep=1pt] at (0,0) {$\otimes$};
+ \node[above left] at (-.02,.08) {$x_2=x_b$};
+\end{scope}
+\end{tikzpicture}
+\caption{Sequência de Euler 3--2--1: guinada em torno de $z_D$, arfagem em torno de $y_1$ e rolamento em torno de $x_2$. Os eixos cinza precedem cada rotação; os azuis mostram o resultado. Na base local inicial, $x_N$ aponta para o norte, $y_E$ para leste e $z_D$ para baixo. O símbolo $\odot$ aponta para o observador e $\otimes$ se afasta dele. Ângulos ampliados.}
+\label{fig:euler-linearizacao}
+\fonte{Elaboração própria.}
+\end{figure}
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+ \begin{scope}[rotate=20]
+   \draw[black!35,thick] (-1.3,0)--(2.5,0);
+   \draw[black!35] (-1.10,0)--(-.9,.42)--(-.62,0);
+   \draw[black!35] (.12,0)--(.7,-.16)--(1.35,0);
+ \end{scope}
+ \draw[densely dashed,->,black!50] (0,0)--(4.6,0) node[above,pos=.9] {Horizontal local};
+ \draw[->,thick] (0,0)--(20:4.1) node[above right] {$x_b$};
+ \draw[->,thick] (0,0)--(-70:2.6) node[below right] {$z_b$};
+ \draw[->,very thick,blue!60!black] (0,0)--(-20:4.25)
+    node[below right] {$\mathbf V_0\parallel x_{s0}$};
+ \draw[->] (1.5,0) arc[start angle=0,end angle=20,radius=1.5];
+ \node[fill=white,inner sep=1pt] at (1.85,.29) {$\theta_0$};
+ \draw[->] (2.6,0) arc[start angle=0,end angle=-20,radius=2.6];
+ \node[fill=white,inner sep=1pt] at (2.95,-.47) {$\gamma_0<0$};
+ \draw[->,thick] (-20:.85) arc[start angle=-20,end angle=20,radius=.85];
+ \node[fill=white,inner sep=1pt] at (1.07,.01) {$\alpha_0$};
+ \fill (0,0) circle (1.5pt) node[below left] {CG};
+ \node[align=left] at (8,1.2) {$\theta_0=\alpha_0+\gamma_0$\\[3mm]
+     $\theta=\theta_0+\Delta\theta$\\[2mm]
+     $\alpha=\alpha_0+\Delta\alpha$};
+\end{tikzpicture}
+\caption{Atitude, ângulo de ataque e trajetória no ponto de operação de um planeio simétrico. $\theta_0$ é medido entre a horizontal e $x_b$; $\gamma_0$, entre a horizontal e a velocidade; $\alpha_0$, entre a velocidade e $x_b$. A linearização considera pequenas variações em torno desses valores. Esquema sem escala.}
+\label{fig:angulos-trim-linearizacao}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\subsection{Linearização e separação dos blocos}
+Escrevem-se $\mathbf x=\mathbf x_0+\Delta\mathbf x$ e $\boldsymbol\delta=\boldsymbol\delta_0+\Delta\boldsymbol\delta$. A expansão de Taylor de $\dot{\mathbf x}=f(\mathbf x,\boldsymbol\delta)$ em primeira ordem dá
+\[
+ \Delta\dot{\mathbf x}=A\Delta\mathbf x+B\Delta\boldsymbol\delta,\qquad
+ A=\left.\frac{\partial f}{\partial\mathbf x}\right|_0,\qquad
+ B=\left.\frac{\partial f}{\partial\boldsymbol\delta}\right|_0 .
+\]
+A subtração da trajetória de referência cancela o termo constante. Produtos entre perturbações são de ordem superior. Para massa e geometria simétricas e voo de referência simétrico, a primeira ordem permite estudar os estados longitudinais $(\Delta u,\Delta w,\Delta q,\Delta\theta)$ e latero-direcionais $(\Delta v,\Delta p,\Delta r,\Delta\phi)$ em blocos. Com o eixo longitudinal alinhado à velocidade de referência, $\Delta\alpha\simeq\Delta w/U_0$ e $\Delta\beta\simeq\Delta v/U_0$ \cite{aula08,montagem,etkin}.
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,scale=.95]
+\begin{scope}
+ \node[align=center] at (2.2,1.0) {\textbf{(a) Perturbação longitudinal}\\Vista lateral};
+ \draw[->,black!55] (0,0)--(4.8,0) node[right] {$x_{s0}$};
+ \draw[->,black!55] (0,0)--(0,-2) node[below] {$z_{s0}$};
+ \fill[black!55] (3,0) circle(1.3pt) node[above] {$U_0$};
+ \draw[densely dashed] (3.8,0)--(3.8,-1.05);
+ \draw[->,very thick,blue!60!black] (0,0)--(3.8,-1.05) node[below right] {$\mathbf V$};
+ \draw[->,thick,orange!80!black] (3.8,0)--(3.8,-1.05)
+      node[midway,right] {$\Delta w$};
+ \draw[->] (1.05,0) arc[start angle=0,end angle=-15.45,radius=1.05];
+ \node[fill=white,inner sep=1pt] at (1.6,-.24) {$\Delta\alpha$};
+ \node at (2.15,-2.6) {$\displaystyle\Delta\alpha\simeq\frac{\Delta w}{U_0}$};
+\end{scope}
+\begin{scope}[xshift=7.2cm]
+ \node[align=center] at (2.2,1.0) {\textbf{(b) Perturbação lateral}\\Vista de cima};
+ \draw[->,black!55] (0,0)--(4.8,0) node[right] {$x_{s0}$};
+ \draw[->,black!55] (0,0)--(0,-2) node[below] {$y_{s0}$};
+ \fill[black!55] (3,0) circle(1.3pt) node[above] {$U_0$};
+ \draw[densely dashed] (3.8,0)--(3.8,-1.05);
+ \draw[->,very thick,blue!60!black] (0,0)--(3.8,-1.05) node[below right] {$\mathbf V$};
+ \draw[->,thick,orange!80!black] (3.8,0)--(3.8,-1.05)
+      node[midway,right] {$\Delta v$};
+ \draw[->] (1.05,0) arc[start angle=0,end angle=-15.45,radius=1.05];
+ \node[fill=white,inner sep=1pt] at (1.6,-.24) {$\Delta\beta$};
+ \node at (2.15,-2.6) {$\displaystyle\Delta\beta\simeq\frac{\Delta v}{U_0}$};
+\end{scope}
+\end{tikzpicture}
+\caption{Variações dos ângulos aerodinâmicos em uma base alinhada à velocidade no trim. A velocidade longitudinal perturbada é $U_0+\Delta u$; as componentes transversal e lateral são $\Delta w$ e $\Delta v$. Para ângulos pequenos em radianos, a razão entre a componente perpendicular e $U_0$ fornece a variação angular de primeira ordem. Perturbações ampliadas para leitura.}
+\label{fig:angulos-pequenas-perturbacoes}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\input{USPSC-TA-Textual/contrato-dinamica}
+
+\reportsection{Das derivadas do AVL às unidades físicas}
+Uma derivada aerodinâmica é uma inclinação local. Por exemplo, $C_{m_\alpha}$ diz quanto $C_m$ muda por unidade de $\alpha$ perto do trim. Um modelo linear pode combinar os efeitos de estado, taxa e comando:
+\[
+ \Delta C_m \simeq C_{m_\alpha}\Delta\alpha +
+ C_{m_{\hat q}}\Delta\hat q+C_{m_{\delta_e}}\Delta\delta_e
+ +C_{m_{u/U_0}}\frac{\Delta u}{U_0}.
+\]
+As taxas adimensionais no ponto de referência são $\hat p=pb/(2U_0)$, $\hat q=q\bar c/(2U_0)$ e $\hat r=rb/(2U_0)$. Compare as bases antes de usar uma coluna de \code{ST} ou \code{SB}. O primeiro usa derivadas em eixos de estabilidade. O segundo fornece derivadas na base de corpo do AVL, com a orientação indicada na saída. Derivadas angulares de $\alpha$ e $\beta$ são usadas por radiano. Para comandos, confirme a unidade usada na saída e converta antes de misturar graus e radianos \cite{avl,aula09,montagem}.
+
+\subsection{Regra da cadeia e normalização por massa e inércia}
+Com $\qbar_0=\rho U_0^2/2$, exemplos de derivadas dimensionais são
+\begin{align}
+ \frac{\partial M}{\partial q}
+   &=\qbar_0 S\bar c\,C_{m_{\hat q}}\,\frac{\bar c}{2U_0},
+ &\frac{\partial Y}{\partial v}
+   &\simeq\frac{\qbar_0 S}{U_0}C_{Y_\beta},\\
+ \frac{\partial M}{\partial\delta_e}
+   &=\qbar_0 S\bar c\, C_{m_{\delta_e}},
+ &\frac{\partial X}{\partial u}
+   &=\frac{\qbar_0S}{U_0}(2C_{X_0}+C_{X_{u/U_0}}).
+\end{align}
+A última expressão vem de $X=\rho V^2 S C_X/2$ e supõe densidade fixa. O primeiro termo vem da variação da pressão dinâmica, e o segundo da variação do próprio coeficiente. A derivada de força, dividida pela massa, dá um elemento de aceleração translacional. A derivada de momento, dividida pelo momento de inércia apropriado ou aplicada via tensor $\mathbf I$, dá um elemento de aceleração angular.
+
+Para ilustrar, \code{Cmq} no relatório do Bubble Dancer vale $-12{,}192474$ por unidade de $\hat q$. Com $U_0=5{,}64806~\mathrm{m/s}$, $\qbar_0=19{,}54~\mathrm{Pa}$, $S=0{,}64516~\mathrm{m^2}$, $\bar c=0{,}254~\mathrm{m}$ e $I_{yy}=0{,}0775783~\mathrm{kg\,m^2}$, obtém-se
+\[
+  \frac{\partial M}{\partial q}\simeq -0{,}878~\mathrm{N\,m\,s/rad},
+  \qquad \frac{1}{I_{yy}}\frac{\partial M}{\partial q}
+  \simeq -11{,}3~\mathrm{s^{-1}}.
+\]
+Esse termo é um exemplo de amortecimento de arfagem. A taxa positiva de nariz para cima induz uma contribuição de momento no sentido oposto. O polo de Curto Período depende do conjunto de termos acoplados do bloco longitudinal.
+
+\sourcefile{\code{export.py} normaliza as taxas de entrada. \code{reports.py} seleciona três derivadas estáticas. O AVL utiliza um conjunto mais amplo de derivadas para a análise modal.}
+
+\reportsection{Montagem das matrizes de estado e entrada}\label{sec:matrizes}
+Para montar os dois blocos, considere voo simétrico com $w_0=p_0=q_0=r_0=0$ nos eixos de referência, comandos fixos no equilíbrio e aerodinâmica quase estacionária. Nas matrizes abaixo, $X_i,Y_i,Z_i$ são derivadas de forças não gravitacionais \emph{divididas por $m$}, $M_i$ são derivadas do momento de arfagem \emph{divididas por $I_{yy}$}, e $\ell_i,N_i$ são derivadas de momentos em unidades dimensionais, antes da divisão pelas inércias. O subscrito indica a variável de diferenciação. Incluindo as derivadas quase estacionárias presentes no modelo escolhido, uma montagem longitudinal é
+\begin{equation}
+ A_{\mathrm{lon}}=
+ \begin{bmatrix}
+ X_u&X_w&X_q&-g\cos\theta_0\\
+ Z_u&Z_w&U_0+Z_q&-g\sin\theta_0\\
+ M_u&M_w&M_q&0\\
+ 0&0&1&0
+ \end{bmatrix},
+ \qquad
+ B_{\mathrm{lon}}=
+ \begin{bmatrix}X_{\delta_e}\\Z_{\delta_e}\\M_{\delta_e}\\0\end{bmatrix}.
+\end{equation}
+O termo $U_0q$ vem da aceleração em eixos rotativos. Para a dinâmica lateral, com produto de inércia definido pela entrada $-I_{xz}$ na diagonal secundária do bloco $xz$, a matriz de inércia acopla as equações de rolagem e guinada.
+\begin{align}
+ E_{\mathrm{lat}}\Delta\dot{\mathbf x}_{\mathrm{lat}}
+  &=F_{\mathrm{lat}}\Delta\mathbf x_{\mathrm{lat}}+G_{\mathrm{lat}}\Delta\boldsymbol\delta_{\mathrm{lat}},\\
+ E_{\mathrm{lat}}&=
+ \begin{bmatrix}1&0&0&0\\0&I_{xx}&-I_{xz}&0\\0&-I_{xz}&I_{zz}&0\\0&0&0&1\end{bmatrix},
+ &
+ F_{\mathrm{lat}}&=
+ \begin{bmatrix}
+ Y_v&Y_p&Y_r-U_0&g\cos\theta_0\\
+ \ell_v&\ell_p&\ell_r&0\\
+ N_v&N_p&N_r&0\\
+ 0&1&\tan\theta_0&0
+ \end{bmatrix},\\
+ G_{\mathrm{lat}}&=\begin{bmatrix}
+ Y_{\delta_a}&Y_{\delta_r}\\\ell_{\delta_a}&\ell_{\delta_r}\\
+ N_{\delta_a}&N_{\delta_r}\\0&0
+ \end{bmatrix}.
+\end{align}
+A forma explícita é $A_{\mathrm{lat}}=E_{\mathrm{lat}}^{-1}F_{\mathrm{lat}}$ e $B_{\mathrm{lat}}=E_{\mathrm{lat}}^{-1}G_{\mathrm{lat}}$. $\delta_a$ e $\delta_r$ representam aileron e leme no modelo genérico. A inclusão de termos como $Z_{\dot w}$ e $M_{\dot w}$ desloca coeficientes para o lado esquerdo da equação longitudinal antes da solução para $\Delta\dot{\mathbf x}$ \cite{montagem,aula10,etkin}. No menu \code{MODE}, o comando \code{S} permite consultar as matrizes completas do AVL. As matrizes acima correspondem aos blocos reduzidos usados para interpretar o movimento, com posição e rumo cinemático omitidos. A execução automatizada lê os polos calculados pelo próprio AVL.
+
+\subsection{Como interpretar uma linha}
+A segunda linha longitudinal prevê $\Delta\dot w$ devido à velocidade longitudinal, à velocidade normal, à taxa $q$, à atitude e ao profundor. Ela reúne aerodinâmica, cinemática dos eixos girantes e projeção do peso. Na matriz lateral, os termos fora da diagonal em $E_{\mathrm{lat}}$ mostram que as acelerações de rolagem e guinada podem depender simultaneamente de $\ell$ e $N$. Em uma implementação matricial, a resolução de sistemas com $E_{\mathrm{lat}}$ produz os coeficientes de $A_{\mathrm{lat}}$ e $B_{\mathrm{lat}}$.
+
+\input{USPSC-TA-Textual/contrato-estados}
+
+\reportsection{Modos naturais e resposta aos comandos}\label{sec:modos}
+Com o comando fixo, $\Delta\mathbf x(t)=e^{At}\Delta\mathbf x(0)$. Uma forma modal é $\mathbf v e^{\lambda t}$, onde $\mathbf v$ indica a proporção e a fase relativas das componentes do estado. Em um par complexo $\lambda=\sigma\pm\mathrm{i}\omega_d$, o sinal de $\sigma$ distingue crescimento de decaimento e $|\omega_d|$ é a frequência angular amortecida. Um par estável tem período $T=2\pi/|\omega_d|$, frequência natural $\omega_n=|\lambda|$ e razão de amortecimento $\zeta=-\sigma/\omega_n$. Para um polo real estável, a constante de tempo é $\tau=-1/\sigma$ \cite{aula10,notas,ogata}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Modos de voo e estados predominantes}
+\label{tab:modos}
+\begin{SingleSpace}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}X@{}}
+\toprule
+Modo & Movimento predominante \\
+\midrule
+Curto Período & Oscilação rápida associada ao ângulo de ataque e à taxa de arfagem. Depende fortemente da rigidez e do amortecimento em arfagem.\\
+Fugoide & Oscilação lenta em velocidade e atitude, com troca entre energia cinética e potencial. A altitude muda ao longo do ciclo.\\
+Rolamento & Decaimento aperiódico e rápido da taxa $p$. A rolagem tende a induzir um momento contrário à taxa.\\
+Dutch Roll & Oscilação acoplada de derrapagem, guinada e rolagem. A tendência de alinhamento direcional e o efeito diedro participam do movimento.\\
+Espiral & Modo aperiódico lento envolvendo inclinação, derrapagem e guinada. Pode ser convergente ou divergente.\\
+\bottomrule
+\end{tabularx}
+\end{SingleSpace}
+\fonte{Elaboração própria.}
+\end{table}
+
+O autovalor informa a escala temporal. A identificação física usa também os estados que compõem o autovetor. Modelos reduzidos retêm as variáveis dominantes de um modo, como $(\Delta\alpha,\Delta q)$ para Curto Período ou $\Delta p$ no modo Rolamento. A separação de escalas precisa ser verificada no caso analisado \cite{aula10,notas,etkin}.
+
+\subsection{Resposta forçada e saídas}
+Uma deflexão de profundor entra no bloco longitudinal por $B_{\mathrm{lon}}$. O leme entra no lateral e pode gerar simultaneamente força lateral e momentos de rolagem e guinada. Para um comando qualquer, o estado contém a resposta livre e a contribuição forçada:
+\[
+ \Delta\mathbf x(t)=e^{At}\Delta\mathbf x(0)
+  +\int_0^t e^{A(t-\tau)}B\,\Delta\boldsymbol\delta(\tau)\,d\tau .
+\]
+A saída escolhida vem de $\Delta\mathbf y=C\Delta\mathbf x+D\Delta\boldsymbol\delta$. Com condição inicial nula, a matriz de transferência é $G(s)=C(sI-A)^{-1}B+D$. Um degrau no profundor pode ser estudado escolhendo, por exemplo, $\theta$ e $q$ como saídas. O modo de execução do repositório fornece os polos. Uma resposta ao degrau requer recuperar $A$ e $B$, especificar o degrau e integrar o sistema \cite{aula10,ogata,avl}.
+
+
+\subsection{Planeio, entradas de comando e perturbações atmosféricas}
+\label{sec:planeio-perturbado}
+
+A ausência de propulsão torna o planeio um caso instrutivo para relacionar energia, equilíbrio e estabilidade. Uma alteração de atitude ou de velocidade modifica as cargas e a troca entre energia potencial e cinética. O profundor e o leme continuam sendo entradas aerodinâmicas, e uma rajada pode modificar os ângulos relativos ao ar. A necessidade de verificar a estabilidade decorre dessa resposta às perturbações \cite{faa-glider}.
+
+Para representar comandos e vento em um modelo linear, pode-se escrever
+\[
+ \Delta\dot{\mathbf x}
+ =A\Delta\mathbf x+B_\delta\Delta\boldsymbol\delta
+  +B_g\mathbf w_g.
+\]
+A matriz $B_\delta$ associa deflexões às derivadas do estado. A matriz $B_g$ associa as componentes de vento definidas pelo modelo às perturbações aerodinâmicas. Um degrau de profundor pode excitar o movimento longitudinal. Uma rajada vertical participa da velocidade relativa e do ângulo de ataque. O modelo simétrico permite separar os blocos longitudinal e latero-direcional em primeira ordem, mantendo o acoplamento entre os estados de cada bloco.
+
+O fluxo MATLAB implementado mantém comandos fixos e calcula $A$ e seus polos. Isso permite estudar o decaimento local dos oito estados de corpo rígido considerados. Uma resposta temporal forçada exige especificar as entradas e suas matrizes. O terceiro exercício começa com uma condição inicial perturbada e conduz o estudante à formulação de uma entrada de rajada.
+
+O objetivo de projeto deve estabelecer amplitudes e tempos de recuperação aceitáveis. Polos com parte real negativa indicam decaimento assintótico local, enquanto a resposta transitória depende do estado inicial, das entradas e dos acoplamentos. Mesmo após a recuperação das velocidades e da atitude, o deslocamento acumulado pode alterar a posição em relação à trajetória anterior. A comparação didática deve explicitar qual grandeza retorna a qual referência.

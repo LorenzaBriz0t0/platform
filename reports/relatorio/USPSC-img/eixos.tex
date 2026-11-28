@@ -1,0 +1,58 @@
+\begin{tikzpicture}[x=.69cm,y=.87cm,>=Latex,font=\small]
+\tikzset{aircraft/.pic={
+  \filldraw[fill=black!7,draw=black!50]
+    (.55,.60)--(-.55,1.60)--(-1.22,1.48)--(-.70,.60)
+    --(.89,-.68)--(1.57,-.52)--cycle;
+  \filldraw[fill=black!10,draw=black!50]
+    (-2.50,.67)--(-2.82,1.29)--(-2.39,1.29)--(-1.91,.67)--cycle;
+  \filldraw[fill=black!7,draw=black!50]
+    (-3.01,.54)--(-2.66,.72)--(.99,.77)--(2.28,.68)--(2.82,.55)
+    --(2.28,.42)--(.89,.38)--(-2.83,.44)--cycle;
+  \draw[black!28,densely dashed] (-3.15,.55)--(2.99,.55);
+  % Section chords connect points interpolated along the wing edges.
+  \foreach \leadingX/\leadingY/\trailingX/\trailingY in {
+    .02/1.08/-.95/1.02, -.36/1.43/-1.13/1.33,
+    1.04/.06/.06/-.01, 1.39/-.32/.60/-.45
+  } {
+    \draw[black!68,line width=.55pt,dash pattern=on 1.6pt off 1.1pt]
+      (\leadingX,\leadingY)
+      .. controls ({.92*\leadingX+.08*\trailingX},{.92*\leadingY+.08*\trailingY+.19})
+      and ({.35*\leadingX+.65*\trailingX},{.35*\leadingY+.65*\trailingY+.10})
+      .. (\trailingX,\trailingY)
+      .. controls ({.30*\leadingX+.70*\trailingX},{.30*\leadingY+.70*\trailingY-.04})
+      and ({.90*\leadingX+.10*\trailingX},{.90*\leadingY+.10*\trailingY-.09})
+      .. cycle;
+  }
+}}
+\definecolor{geometria}{HTML}{1D5E85}
+\definecolor{corpo}{HTML}{964B21}
+
+\begin{scope}
+  \pic {aircraft};
+  \node[font=\small\bfseries,geometria] at (0,2.63) {Referencial geométrico};
+  \coordinate (origin) at (.55,.60);
+  \draw[->,very thick,geometria] (origin)--++(-3.24,0)
+    node[anchor=north east] {$+x_g$};
+  \draw[->,very thick,geometria] (origin)--++(1.54,-1.09)
+    node[anchor=north west] {$+y_g$};
+  \draw[->,very thick,geometria] (origin)--++(0,1.55)
+    node[right=2pt] {$+z_g$};
+  \fill[geometria] (origin) circle (2pt) node[above right=2pt] {$O_g$};
+  \node[font=\footnotesize,text=black!70] at (2.49,.93) {Nariz};
+\end{scope}
+
+\begin{scope}[xshift=6.6cm]
+  \pic {aircraft};
+  \node[font=\small\bfseries,corpo] at (0,2.63) {Referencial de corpo};
+  \coordinate (cg) at (.12,.67);
+  \draw[->,very thick,corpo] (cg)--++(3.01,0)
+    node[anchor=west] {$+x_b$};
+  \draw[->,very thick,corpo] (cg)--++(1.54,-1.09)
+    node[anchor=north west] {$+y_b$};
+  \draw[->,very thick,corpo] (cg)--++(0,-1.73)
+    node[below] {$+z_b$};
+  \fill[corpo] (cg) circle (2pt) node[above left=2pt] {CG};
+  \node[font=\footnotesize,text=black!70] at (2.49,.99) {Nariz};
+\end{scope}
+
+\end{tikzpicture}

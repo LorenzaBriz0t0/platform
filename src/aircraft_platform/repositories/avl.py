@@ -5,6 +5,7 @@ import shutil
 from functools import partial
 from pathlib import Path
 
+from aircraft_platform.domain.entities import WingSectionType, WingType
 from aircraft_platform.geometry.factories import surface_dimensions
 from aircraft_platform.repositories.flight_cases import FlightCaseRepository
 from aircraft_platform.repositories.geometry import GeometryRepository
@@ -13,7 +14,8 @@ from aircraft_platform.solvers.avl.export import (
     EvaluationInput, ReferenceDimensions, _GeometrySettings, render_geometry, render_mass, render_run,
 )
 from aircraft_platform.solvers.avl.reports import (
-    AvlError, CandidateEvaluation, StabilityDerivatives, TotalForces, parse_total_forces, read_eigenvalues, report_value,
+    ApparentMassProperties, AvlError, CandidateEvaluation, StabilityDerivatives, TotalForces,
+    parse_apparent_mass, parse_total_forces, read_eigenvalues, report_value,
 )
 
 
@@ -42,13 +44,16 @@ class AvlCaseRepository:
         expected = {"alpha": "CL", "beta": "Cl", "elevator": "Cm", "rudder": "Cn"}
         constraints = {constraint.variable: constraint.target_coefficient for constraint in flight.trim_constraints}
         if constraints != expected or len(flight.trim_constraints) != len(expected):
-            raise ValueError("the zero-bank case requires one trim target each for CL, Cl, Cm, and Cn")
+            raise ValueError(
+                "this trim implementation requires exactly these variable-to-target pairs: "
+                "alpha -> CL, beta -> Cl, elevator -> Cm, rudder -> Cn"
+            )
         if flight.targets["CL"] <= 0:
             raise ValueError("trim target CL must be positive")
 
         aircraft = geometries.reconstruct(geometry_text)
         if not {"elevator", "rudder"} <= {control.kind for control in aircraft.control_surfaces}:
-            raise ValueError("the zero-bank trim case requires an elevator and rudder")
+            raise ValueError("this trim implementation requires elevator and rudder controls")
         aircraft.mass_properties = mass_file.to_mass_properties()
         geometry = surface_dimensions(aircraft.wing)
         reference = settings.published_avl_reference or ReferenceDimensions(
@@ -84,8 +89,32 @@ class AvlRunRepository:
     def write_run(self, inputs: EvaluationInput, lift_target: float, pitch_deg: float = 0.0) -> None:
         (self.directory / "aircraft.run").write_text(render_run(inputs, lift_target, pitch_deg))
 
+    def load_wing_geometry(self) -> WingType:
+        """Recover wing geometry from platform exports saved before geometry snapshots."""
+        unit = report_value(self._read_text("aircraft.mass"), "Lunit")
+        lines = [line.strip() for line in self._read_text("aircraft.avl").splitlines()]
+        surface = None
+        root_angle = 0.0
+        sections = []
+        for index, line in enumerate(lines):
+            if line == "SURFACE":
+                surface = lines[index + 1]
+            if surface != "wing":
+                continue
+            if line == "ANGLE":
+                root_angle = float(lines[index + 1])
+            if line == "SECTION":
+                x, y, z, chord, angle, *_ = map(float, lines[index + 1].split())
+                sections.append(WingSectionType.from_projected_chord(
+                    (x * unit, y * unit, z * unit), chord * unit, angle + root_angle,
+                ))
+        return WingType.from_sections(sections)
+
     def load_forces(self, filename: str = "forces.ft") -> TotalForces:
         return parse_total_forces(self._read_text(filename))
+
+    def load_apparent_mass(self) -> ApparentMassProperties:
+        return parse_apparent_mass(self._read_text("avl.stdout"))
 
     def load_platform_case(self) -> tuple[str, str, str, str] | None:
         """Read the force, stability, run, and mass texts of an exported case."""

@@ -1,0 +1,16 @@
+\subsection{Condição de voo e solução das restrições}
+\label{sec:contrato-voo}
+
+No tradutor, \code{FlightCase} reúne os identificadores e arquivos associados, a velocidade em $\mathrm{m/s}$, a densidade em $\mathrm{kg/m^3}$, a gravidade em $\mathrm{m/s^2}$, o número de Mach, o coeficiente de arrasto de perfil e as taxas em $\mathrm{rad/s}$. A condição implementada usa \campo{bank_deg} igual a zero. A velocidade entra nas escalas aerodinâmicas por $V^2$ e nas taxas adimensionais por $1/V$. A densidade multiplica a escala de força e pode alterar a relação entre cargas e massa. O número de Mach decide a condição usada na correção de compressibilidade do solver. No exemplo, Mach zero corresponde à aproximação incompressível configurada.
+
+Cada item de \campo{trim_constraints} contém \campo{variable}, \campo{target_coefficient} e \campo{target_value}. Fixar um coeficiente equivale a determinar a variável livre que produz aquele valor dentro da solução aerodinâmica. Para visualizar a dependência, em torno de uma tentativa de trimagem o resíduo pode ser aproximado por
+\begin{equation}
+  \mathbf r(\boldsymbol\xi+\Delta\boldsymbol\xi)
+  \simeq \mathbf r(\boldsymbol\xi)+J_{\mathrm{trim}}\Delta\boldsymbol\xi,
+  \qquad (J_{\mathrm{trim}})_{ij}=\frac{\partial C_i}{\partial \xi_j}.
+\end{equation}
+A solução local de $J_{\mathrm{trim}}\Delta\boldsymbol\xi=-\mathbf r$ explica por que é importante declarar qual grandeza o solver pode ajustar. O profundor, por exemplo, altera $C_m$ e também pode alterar $C_L$. Para atender a ambos os alvos, a solução pode ajustar o profundor e $\alpha$ simultaneamente.
+
+\code{load\_case} exige correspondência entre o \campo{aircraft_id} do caso, da geometria e da massa. Também exige a lista de quatro pares prevista para o voo sem inclinação, um $C_L$ alvo positivo e a presença de profundor e leme. O exportador escreve os pares no bloco de restrições do \code{.run}. A velocidade, a densidade e as taxas servem de contexto operacional para esses alvos. Os ângulos iniciais escritos pelo exportador constam como parâmetros iniciais da configuração; os valores resolvidos aparecem depois em \code{forces.ft}.
+
+\contract{O campo \campo{target_value} contém um coeficiente adimensional. No caso do $C_L$, o valor $0{,}7$ corresponde, nas referências salvas, a $\bar q S(0{,}7)=8{,}82~\mathrm N$. O valor representa uma força diferente se a mesma restrição for reaplicada com outra área, velocidade ou densidade.}

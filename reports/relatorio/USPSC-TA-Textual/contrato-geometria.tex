@@ -1,0 +1,46 @@
+\subsection{Contrato da geometria e preservação da referência}
+\label{sec:contrato-geometria}
+
+O objeto de domínio \code{Aircraft} contém uma asa obrigatória, empenagens e fuselagem opcionais, comandos e propriedades de massa opcionais. Para a avaliação geométrica, o leitor \code{load\_aircraft} constrói essa representação a partir do arquivo da geometria. O grupo \code{surfaces} identifica asa, empenagem horizontal e empenagem vertical. Cada superfície contém uma lista de seções ordenadas da raiz à ponta. O caso exige massa somente na entrada de avaliação do AVL, onde \code{load\_case} reúne os dados dos arquivos complementares e cria \code{EvaluationInput}. Assim, validar a forma da asa e avaliar a dinâmica têm dependências distintas.
+
+Em cada seção, o campo \campo{leading_edge_xyz_m} contém a posição do bordo de ataque (BA), em metros. O campo \campo{chord_m} contém a \textbf{corda local projetada na direção $x$}, isto é, $c_x = x_{\mathrm{BF}} - x_{\mathrm{BA}}$, onde BF é o bordo de fuga. Mede-se essa distância ao longo do eixo que aponta para trás no referencial geométrico. A corda inclinada, medida diretamente entre os dois bordos, é a hipotenusa do triângulo na Figura~\ref{fig:corda-projetada}. A incidência $i$, dada em graus por \campo{incidence_deg}, é medida entre a linha de corda e a direção $x$.
+
+Para a asa e a empenagem horizontal, uma incidência positiva coloca o bordo de fuga abaixo do bordo de ataque. Como $z$ aponta para cima, o construtor interno calcula
+\[
+\begin{aligned}
+  \tan i &= \frac{z_{\mathrm{BA}} - z_{\mathrm{BF}}}{c_x}, \\
+  (x_{\mathrm{BF}},y_{\mathrm{BF}},z_{\mathrm{BF}})
+  &= (x_{\mathrm{BA}}+c_x,\;y_{\mathrm{BA}},\;z_{\mathrm{BA}}-c_x\tan i).
+\end{aligned}
+\]
+Assim, o produto $c_x\tan i$ é o desnível com sinal. Se a entrada fosse o comprimento $c$ da corda inclinada, usaríamos $c_x=c\cos i$ e o desnível seria $c\sin i$. Para a empenagem vertical, o código mantém $z$ e aplica o deslocamento lateral $y_{\mathrm{BF}}-y_{\mathrm{BA}}=c_x\tan i$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small]
+  \draw[densely dashed, black!60] (0,1.65) -- (4.6,1.65) -- (4.6,0);
+  \draw[very thick, blue!55!black] (0,1.65) -- (4.6,0)
+    node[midway, sloped, below] {Corda inclinada};
+  \node[above] at (2.3,1.65) {$c_x$ (projeção na direção $x$)};
+  \node[right] at (4.6,.80) {$c_x\tan i$};
+  \draw (.9,1.65) arc[start angle=0,end angle=-19.73,radius=.9];
+  \node at (1.19,1.43) {$i$};
+  \fill (0,1.65) circle (1.5pt) node[left] {Bordo de ataque};
+  \fill (4.6,0) circle (1.5pt) node[below] {Bordo de fuga};
+\end{tikzpicture}
+\caption{Corda de uma seção horizontal em vista lateral, com incidência positiva. O eixo $x$ aponta para a direita do desenho e o eixo $z$ aponta para cima. Ângulo ampliado para leitura.}
+\label{fig:corda-projetada}
+\fonte{Elaboração própria.}
+\end{figure}
+
+A convenção do campo vem do AVL. O manual define \code{Chord}, na linha \code{SECTION}, como a distância acrescentada a \code{Xle} para localizar o bordo de fuga na direção $x$ \cite{avl}. Na raiz do Bubble Dancer, o \href{https://web.mit.edu/drela/Public/web/avl/runs/bd.avl}{arquivo original} registra $10{,}5$ polegadas nesse campo. O JSON converte o valor para $0{,}2667~\mathrm{m}$. Com $i=1{,}4^\circ$, o construtor interno obtém um bordo de fuga $6{,}52~\mathrm{mm}$ abaixo do bordo de ataque.
+
+O exportador envia as coordenadas do bordo de ataque, a corda projetada e a incidência ao AVL. O desnível calculado acima fica no modelo interno. No solver, a incidência modifica a condição de tangência da linha média do perfil, mantendo a posição geométrica da seção \cite{avl}. O campo \campo{airfoil_file} aponta para o perfil associado à seção.
+
+A posição de um comando possui duas coordenadas independentes. O par \campo{first_section}, \campo{last_section} indica a primeira e a última seção abrangidas pelo comando. A fração \campo{hinge_chord_fraction} fixa o eixo ao longo da corda. A factory transforma os índices em frações relativas à extensão projetada. Por exemplo, para uma seção de coordenada $s_i$, a fração usada no modelo de domínio é $(s_i-s_{\mathrm{raiz}})/(s_{\mathrm{ponta}}-s_{\mathrm{raiz}})$. A asa e a empenagem horizontal são fornecidas como meias superfícies a serem espelhadas. As seções da empenagem vertical são posicionadas pelo eixo de altura. A factory \campo{make_aircraft} verifica a indicação de espelhamento e os índices. Os construtores das superfícies exigem ao menos duas seções.
+
+O exportador consulta \campo{published_avl_reference} antes de recorrer à geometria calculada. Essa escolha preserva a possibilidade de reproduzir coeficientes publicados. Se um coeficiente de momento de arfagem for comparado entre dois arquivos com $S_1c_1$ e $S_2c_2$ diferentes, o mesmo momento físico é representado por $C_{m,2}=C_{m,1}S_1c_1/(S_2c_2)$, mantida a pressão dinâmica e a origem do momento. Se a origem mudar, a transferência por braço de alavanca deve ser aplicada antes de normalizar. A corda de referência também aparece em $\hat q$ e no cálculo da margem estática. Por isso a referência deve viajar com os coeficientes até o modelo dinâmico ou o pós-processamento.
+
+\diagram{referencias-avl}{As referências do contrato acompanham a escrita do arquivo \texttt{.avl} e a recuperação das cargas dimensionais a partir dos coeficientes.}{fig:referencias-avl}
+
+\contract{O contrato separa a geometria que discretiza a superfície da tripla de referência que normaliza forças, momentos e taxas. Na exportação verificada para o Bubble Dancer, a primeira seção da asa passa de $c=0{,}2667~\mathrm m$ para $10{,}5$ unidades do AVL, e a corda de referência passa de $0{,}254~\mathrm m$ para $10$. A diferença entre os números reflete o papel de cada campo.}

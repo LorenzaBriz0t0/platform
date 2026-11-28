@@ -22,7 +22,7 @@ def run_avl(
         commands.extend(["ST", "stability.st"])
     commands.append("")
     if trim_report is None and compute_modes:
-        commands.extend(["MODE", "1", "N", "W", "modes.eig", ""])
+        commands.extend(["MODE", "1", "N", "S", "state-matrix.txt", "W", "modes.eig", ""])
     commands.extend(["QUIT", ""])
 
     argv = [os.environ.get("AVL_BIN", "avl")]

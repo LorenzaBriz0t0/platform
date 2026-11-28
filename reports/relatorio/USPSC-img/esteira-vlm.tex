@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small]
+\definecolor{ligado}{HTML}{17637C}
+\definecolor{esteira}{HTML}{B95D23}
+\filldraw[fill=black!4,draw=black!60] (0,-1.5) rectangle (3.7,1.5);
+\draw[black!40] (0,0)--(3.7,0);
+\draw[ligado,very thick,-Latex] (.75,1.5)--(.75,.14)
+  node[pos=.42,left] {$\Gamma_1$};
+\draw[ligado,very thick,-Latex] (.75,-.14)--(.75,-1.5)
+  node[pos=.48,left] {$\Gamma_2$};
+\draw[esteira,very thick,-Latex] (.75,.14)--(6.15,.14)
+  node[right,text=black] {$\Gamma_1$};
+\draw[esteira,very thick,-Latex] (6.15,-.14)--(.75,-.14);
+\node[anchor=west] at (6.24,-.32) {$\Gamma_2$};
+\draw[black!55,dashed] (.75,1.5)--(6,1.5);
+\draw[black!55,dashed] (.75,-1.5)--(6,-1.5);
+\draw[dotted] (6.1,.5)--(6.1,1.08)--(7.02,1.08);
+\node[align=left,anchor=west] at (7.07,1.08) {Saldo na\\fronteira comum\\$\Gamma_1-\Gamma_2$};
+\node[anchor=west] at (1.38,1.02) {Painel 1};
+\node[anchor=west] at (1.38,-.99) {Painel 2};
+\end{tikzpicture}

@@ -1,0 +1,613 @@
+\urlstyle{tt}
+\reportsection{Eixos, referências e modelagem geométrica}
+\label{sec:convencoes-eixos}
+
+\subsection{Eixos geométricos e eixos de corpo}
+O projeto usa dois referenciais ligados à aeronave. O \textbf{referencial geométrico} $(x_g,y_g,z_g)$ descreve a posição das seções da asa e das empenagens, a posição do centro de gravidade (CG) e a orientação dos eixos usados para registrar a inércia. Na Aircraft Platform, sua origem é o bordo de ataque da asa na linha de simetria. O \textbf{referencial de corpo} $(x_b,y_b,z_b)$ é usado nas equações de movimento, com origem no CG. A Figura~\ref{fig:eixos} mostra os dois referenciais. A Tabela~\ref{tab:sentidos-eixos} compara os sinais. Direita e esquerda são as do piloto olhando para o nariz \cite{avl,etkin}.
+
+\begin{figure}[H]
+\centering
+\input{USPSC-img/eixos}
+\caption{Referenciais geométrico e de corpo vistos com a aeronave na mesma orientação. As setas indicam os sentidos positivos e os contornos tracejados marcam as seções da asa. A origem geométrica $O_g$ está no bordo de ataque da raiz da asa. A origem dos eixos de corpo está no centro de gravidade (CG). Esquema sem escala.}
+\label{fig:eixos}
+\fonte{Elaboração própria.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Sentidos dos eixos usados na geometria e na dinâmica}
+\label{tab:sentidos-eixos}
+\begin{SingleSpace}
+\begin{tabularx}{\linewidth}{@{}lXXXX@{}}
+\toprule
+Direção & Geometria $+$ & Geometria $-$ & Corpo $+$ & Corpo $-$ \\
+\midrule
+Longitudinal ($x$) & Para a cauda & Para o nariz & Para o nariz & Para a cauda \\
+Lateral ($y$) & Para a direita & Para a esquerda & Para a direita & Para a esquerda \\
+Vertical ($z$) & Para cima & Para baixo & Para baixo & Para cima \\
+\bottomrule
+\end{tabularx}
+\end{SingleSpace}
+\fonte{Elaboração própria com base em \citeonline{avl,etkin}.}
+\end{table}
+
+Os eixos $x$ e $z$ mudam de sentido na passagem da geometria para o corpo. Para converter as coordenadas de um ponto, primeiro se subtrai a posição do CG e depois se aplicam os sinais da nova base. No caso do Bubble Dancer, o CG está em $(0{,}08636,\;0,\;0{,}01270)~\mathrm{m}$ no referencial geométrico. Isso o coloca atrás e acima da origem da geometria, na linha de simetria. Nos eixos de corpo, suas coordenadas são $(0,0,0)$. Para um vetor, a conversão de componentes é $(v_x,v_y,v_z)_g\mapsto(-v_x,v_y,-v_z)_b$.
+
+As taxas $p$, $q$ e $r$ e os respectivos momentos seguem a regra da mão direita em torno de $x_b$, $y_b$ e $z_b$. Na \textbf{rolagem positiva}, a asa direita baixa. Na \textbf{arfagem positiva}, o nariz sobe. Na \textbf{guinada positiva}, o nariz vira à direita. Os sinais negativos correspondem a asa direita subindo, nariz baixando e nariz virando à esquerda, respectivamente. Na asa, a incidência geométrica positiva deixa o bordo de fuga abaixo do bordo de ataque. O cálculo dessa posição é detalhado na Seção~\ref{sec:contrato-geometria}.
+
+\subsection{Eixos de estabilidade e de vento}
+Os eixos de estabilidade são obtidos a partir dos de corpo por uma rotação em torno do eixo lateral pelo ângulo de ataque $\alpha$ do ponto de operação. Na orientação padrão, o eixo longitudinal $x_s$ de estabilidade aponta na direção da projeção da velocidade da aeronave em relação ao ar no plano de simetria. Os eixos de vento também levam em conta o ângulo de derrapagem $\beta$. Seu eixo longitudinal $x_w$ acompanha a velocidade relativa ao ar. As duas bases coincidem para $\beta=0$ \cite{avl,etkin}. A Figura~\ref{fig:eixos-estabilidade-vento} mostra as duas rotações em planos distintos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=Latex, font=\small,
+  corpo/.style={->, gray!85!black, dashed},
+  estabilidade/.style={->, thick, blue!65!black},
+  vento/.style={->, thick, black},
+  angulo/.style={->, thin}]
+  \begin{scope}
+    \node[font=\small\bfseries] at (1.12,1.00) {Vista lateral};
+    \node[font=\footnotesize] at (1.12,.63) {Plano de simetria $x_bz_b$};
+    \draw[corpo] (0,0) -- (3.20,0) node[right] {$x_b$};
+    \draw[corpo] (0,0) -- (0,-1.78) node[below] {$z_b$};
+    \draw[estabilidade] (0,0) -- (-24:3.28)
+      node[right, align=left] {$x_s$\\[-2pt]\scriptsize $\operatorname{proj}_{x_bz_b}\mathbf V$};
+    \draw[estabilidade] (0,0) -- (-114:1.82) node[below] {$z_s$};
+    \draw[angulo] (1.34,0) arc[start angle=0,end angle=-24,radius=1.34];
+    \node at (-12:1.62) {$\alpha$};
+    \fill (0,0) circle (1.6pt) node[above left] {CG};
+  \end{scope}
+  \begin{scope}[xshift=6.10cm]
+    \node[font=\small\bfseries] at (1.12,1.00) {Vista no plano de estabilidade};
+    \node[font=\footnotesize] at (1.12,.63) {Plano $x_sy_s$};
+    \draw[estabilidade] (0,0) -- (3.20,0) node[right] {$x_s$};
+    \draw[estabilidade] (0,0) -- (0,-1.78) node[below] {$y_s$};
+    \draw[vento] (0,0) -- (-24:3.28) node[right] {$x_w$ $(\mathbf V)$};
+    \draw[vento] (0,0) -- (-114:1.82) node[below] {$y_w$};
+    \draw[angulo] (1.34,0) arc[start angle=0,end angle=-24,radius=1.34];
+    \node at (-12:1.62) {$\beta$};
+    \fill (0,0) circle (1.6pt) node[above left] {CG};
+  \end{scope}
+  \begin{scope}[yshift=-4.15cm]
+    \node[font=\small\bfseries] at (1.12,1.35) {Avião em vista lateral};
+    \filldraw[fill=black!9,draw=black!65,line width=.55pt]
+      (-1.42,.02) -- (-1.26,.14) -- (-.82,.16)
+      -- (-.30,.14) -- (.38,.22) -- (.74,.14)
+      .. controls (1.05,.11) and (1.20,.05) .. (1.26,0)
+      .. controls (1.00,-.09) and (.55,-.10) .. (.18,-.09)
+      -- (-1.24,-.05) -- cycle;
+    \filldraw[fill=black!14,draw=black!65,line width=.55pt]
+      (-1.30,.12) -- (-1.43,.55) -- (-1.20,.55)
+      -- (-.86,.14) -- cycle;
+    \draw[black!65,line width=.55pt]
+      (-1.39,.02) -- (-.82,.01) -- (-1.24,-.06);
+    \filldraw[fill=white,draw=black!65,line width=.55pt]
+      (-.29,.05) .. controls (-.12,.22) and (.38,.13)
+      .. (.66,.01) .. controls (.25,-.04) and (-.10,-.05)
+      .. cycle;
+    \draw[black!45,line width=.4pt] (.20,.19) -- (.44,.05) -- (.75,.05);
+    \draw[corpo] (-1.62,0) -- (2.62,0) node[right] {$x_b$};
+    \draw[estabilidade] (0,0) -- (-24:2.82)
+      node[below right] {$\mathbf V_{xz}$};
+    \draw[angulo] (1.61,0) arc[start angle=0,end angle=-24,radius=1.61];
+    \node at (-12:1.90) {$\alpha$};
+    \fill (0,0) circle (1.6pt);
+    \node[above] at (0,.27) {CG};
+  \end{scope}
+  \begin{scope}[xshift=6.10cm,yshift=-4.15cm]
+    \node[font=\small\bfseries] at (1.12,1.35) {Avião visto de cima};
+    \filldraw[fill=black!9,draw=black!65,line width=.55pt]
+      (-.33,.08) -- (-.53,.83) -- (-.12,.83) -- (.30,.08)
+      -- (.30,-.08) -- (-.12,-.83) -- (-.53,-.83) -- (-.33,-.08)
+      -- cycle;
+    \filldraw[fill=black!14,draw=black!65,line width=.55pt]
+      (-1.15,.06) -- (-1.36,.37) -- (-1.06,.37) -- (-.85,.06)
+      -- (-.85,-.06) -- (-1.06,-.37) -- (-1.36,-.37) -- (-1.15,-.06)
+      -- cycle;
+    \filldraw[fill=black!7,draw=black!65,line width=.55pt]
+      (-1.48,0) -- (-1.14,.06) -- (-.17,.12) -- (.68,.13)
+      .. controls (.97,.10) and (1.20,.05) .. (1.26,0)
+      .. controls (1.20,-.05) and (.97,-.10) .. (.68,-.13)
+      -- (-.17,-.12) -- (-1.14,-.06) -- cycle;
+    \draw[black!45,line width=.4pt] (.20,.10) -- (.68,.07) -- (.68,-.07) -- (.20,-.10);
+    \draw[estabilidade] (-1.62,0) -- (2.62,0) node[right] {$x_s$};
+    \draw[vento] (0,0) -- (-24:2.82) node[below right] {$\mathbf V$};
+    \draw[angulo] (1.61,0) arc[start angle=0,end angle=-24,radius=1.61];
+    \node at (-12:1.90) {$\beta$};
+    \fill (0,0) circle (1.6pt) node[above=2pt] {CG};
+  \end{scope}
+\end{tikzpicture}
+\vspace{5mm} \caption{Construção dos eixos de estabilidade e de vento para $\alpha>0$ e $\beta>0$. À esquerda, $x_s$ acompanha a projeção da velocidade da aeronave em relação ao ar, $\mathbf V$, no plano de simetria, e $y_s=y_b$ fica perpendicular ao desenho. À direita, $x_w$ acompanha $\mathbf V$ no plano $x_sy_s$, e $z_w=z_s$ fica perpendicular ao desenho. Com $\beta=0$, os eixos de vento coincidem com os de estabilidade. Abaixo, as silhuetas mostram a orientação da aeronave em relação à velocidade. Na vista lateral, $\mathbf V_{xz}$ é a projeção de $\mathbf V$ no plano de simetria. Na vista de cima, a aeronave é representada por uma projeção ao longo de $z_s$, com a direita do piloto para baixo do desenho. Ângulos ampliados e silhuetas sem escala.}
+\label{fig:eixos-estabilidade-vento}
+\fonte{Elaboração própria com base em \citeonline{avl,etkin}.}
+\end{figure}
+
+O ângulo de ataque é positivo quando o nariz aponta acima da direção dessa velocidade no plano longitudinal. A derrapagem é positiva quando o vento relativo vem da direita. O relatório do AVL identifica a orientação padrão pelo cabeçalho \code{X fwd, Z down}. Os rótulos dos campos também importam. Por exemplo, \code{Cltot} é o momento de rolagem nos eixos de corpo, e \code{Cl'tot} é o momento de rolagem nos eixos de estabilidade. Para o planeio simétrico deste estudo, sustentação positiva aponta no sentido $-z_s$ (para cima nos eixos de estabilidade) e arrasto positivo no sentido $-x_s$ (oposto ao movimento em relação ao ar) \cite{avl}.
+
+\subsection{Ponto de referência e escalas dos coeficientes}
+\label{sec:referencia-momentos}
+Na plataforma, \code{Xref}, \code{Yref} e \code{Zref} recebem as coordenadas do CG no referencial geométrico, cuja origem é o bordo de ataque da raiz da asa na linha de simetria. No Bubble Dancer, esse ponto está em $(0{,}08636,0,0{,}01270)~\mathrm m$. A adoção do CG como referência permite usar os momentos reportados pelo AVL diretamente na trimagem e nas equações de rotação. Suas componentes são expressas na base de eixos indicada pelo solver.
+
+
+
+O AVL permite escolher outro ponto de referência $O$. A força aerodinâmica resultante $\mathbf F$ é a soma vetorial das forças exercidas pelo ar sobre toda a aeronave, incluindo as contribuições de sustentação, arrasto e força lateral na base adotada. As cargas são distribuídas pela superfície da aeronave. Para representar seu efeito sobre o corpo rígido, elas podem ser reduzidas a uma força resultante e a um momento em torno de um ponto escolhido.
+
+Se $\mathbf F_i$ atua na posição $\mathbf r_i$, essa redução, em torno de $O$, é escrita como
+\[
+ \mathbf F=\sum_i\mathbf F_i,
+ \qquad
+ \mathbf M_O=\sum_i(\mathbf r_i-\mathbf r_O)\times\mathbf F_i.
+\]
+A soma das forças permanece a mesma quando se troca o ponto de referência. O que muda é o braço usado para calcular cada contribuição ao momento. A Figura~\ref{fig:transferencia-momento} mostra a distribuição de cargas e as duas representações equivalentes.
+
+No sistema equivalente referido a $O$, a força resultante $\mathbf F$ é representada como aplicada em $O$ e acompanhada do momento $\mathbf M_O$. Esse par força--momento reproduz o efeito das cargas distribuídas sobre o corpo rígido. Para representar as mesmas cargas no CG, aplica-se ali a mesma força $\mathbf F$ e ajusta-se o momento pelo braço entre os dois pontos. Com $\mathbf r_O$ e $\mathbf r_{\mathrm{CG}}$ expressos na mesma base,
+\begin{equation}
+ \mathbf M_{\mathrm{CG}}
+ =\mathbf M_O+
+ (\mathbf r_O-\mathbf r_{\mathrm{CG}})\times\mathbf F.
+ \label{eq:transferencia-momento-cg}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small,
+  carga/.style={->,very thick,blue!65!black},
+  momento/.style={->,thick,orange!65!black},
+  braco/.style={->,thick,black!70}]
+  \node[font=\small\bfseries] at (4.1,2.70) {Cargas aerodinâmicas distribuídas};
+  \begin{scope}[xshift=4.1cm,yshift=1.25cm]
+    \filldraw[fill=black!8,draw=black!60,line width=.6pt]
+      (-2.6,0) -- (-2.35,.12) -- (-1.2,.14) -- (.25,.22)
+      .. controls (1.2,.25) and (2.25,.10) .. (2.55,0)
+      .. controls (2.15,-.12) and (.8,-.15) .. (.15,-.12)
+      -- (-2.4,-.06) -- cycle;
+    \filldraw[fill=black!15,draw=black!60]
+      (-2.45,.10) -- (-2.6,.60) -- (-2.25,.60) -- (-1.85,.12) -- cycle;
+    \filldraw[fill=white,draw=black!60]
+      (-.75,.08) .. controls (-.35,.38) and (.35,.20) .. (1.15,.02)
+      .. controls (.35,-.05) and (-.35,-.06) .. cycle;
+    \draw[carga] (-1.9,.08) -- (-1.9,.75) node[above] {$\mathbf F_1$};
+    \draw[carga] (-.25,.18) -- (-.25,.85) node[above] {$\mathbf F_2$};
+    \draw[carga] (.65,.10) -- (.65,.70) node[above] {$\mathbf F_3$};
+    \draw[carga] (1.65,0) -- (1.15,0) node[midway,below=3pt] {$\mathbf F_4$};
+  \end{scope}
+  \node[font=\small] at (4.1,.10)
+    {$\mathbf F=\sum_i\mathbf F_i$ \quad e \quad
+     $\mathbf M_O=\sum_i(\mathbf r_i-\mathbf r_O)\times\mathbf F_i$};
+  \begin{scope}[xshift=1.1cm,yshift=-2.40cm]
+    \node[font=\small\bfseries,align=center] at (.7,1.55)
+      {Sistema equivalente\\referido a $O$};
+    \draw[black!35,dashed] (0,0) -- (1.5,0);
+    \fill (0,0) circle (1.8pt) node[below=13pt] {$O$};
+    \fill (1.5,0) circle (1.8pt) node[below=13pt] {CG};
+    \draw[carga] (0,0) -- (-.26,1.0) node[left] {$\mathbf F$};
+    \draw[momento] (140:.40)
+      arc[start angle=140,end angle=430,radius=.40];
+    \node[orange!65!black,left] at (-.47,.15) {$\mathbf M_O$};
+    \draw[black!35,densely dotted] (0,-.70) -- (0,-1.03);
+    \draw[black!35,densely dotted] (1.5,-.70) -- (1.5,-1.03);
+    \draw[braco] (1.5,-.95) -- (0,-.95);
+    \node[below] at (.75,-1.03) {$\mathbf d=\mathbf r_O-\mathbf r_{\mathrm{CG}}$};
+  \end{scope}
+  \begin{scope}[xshift=6.0cm,yshift=-2.40cm]
+    \node[font=\small\bfseries,align=center] at (.7,1.55)
+      {Sistema equivalente\\referido ao CG};
+    \draw[black!35,dashed] (0,0) -- (1.5,0);
+    \fill (0,0) circle (1.8pt) node[below=13pt] {$O$};
+    \fill (1.5,0) circle (1.8pt) node[below=13pt] {CG};
+    \draw[carga] (1.5,0) -- (1.24,1.0) node[left] {$\mathbf F$};
+    \draw[momento] (1.5,0) ++(140:.40)
+      arc[start angle=140,end angle=430,radius=.40];
+    \node[orange!65!black,left] at (1.03,.15) {$\mathbf M_{\mathrm{CG}}$};
+    \node[align=center] at (.75,-1.25)
+      {$\mathbf M_{\mathrm{CG}}=\mathbf M_O+\mathbf d\times\mathbf F$};
+  \end{scope}
+\end{tikzpicture}
+\vspace{3mm}
+\caption{Redução das cargas aerodinâmicas distribuídas a uma força resultante e a um momento, usando dois pontos de referência. No painel esquerdo, $\mathbf F$ é aplicada em $O$ e acompanhada de $\mathbf M_O$; no direito, a mesma força é aplicada no CG e acompanhada de $\mathbf M_{\mathrm{CG}}$. Ao representá-la no CG, o momento deve incluir a contribuição do braço $\mathbf d$ orientado do CG para $O$. As forças locais são ilustrativas, e os arcos representam os momentos resultantes nos pontos indicados. Esquema sem escala.}
+\label{fig:transferencia-momento}
+\fonte{Elaboração própria com base em \citeonline{etkin}.}
+\end{figure}
+
+O produto vetorial representa a contribuição do braço entre o CG e o ponto de referência. A relação decorre de decompor o vetor posição de cada força em sua parcela relativa a $O$ e no deslocamento de $O$ em relação ao CG. Quando $O$ coincide com o CG, esse braço se anula e o momento reportado já corresponde ao necessário nas equações de rotação \cite{etkin}.
+
+A implementação escreve as coordenadas do CG nesses campos em todos os casos que exporta. A trimagem verifica se os momentos nesse ponto atendem às condições de equilíbrio. Ao preparar a análise no MATLAB, o adaptador também confere se as referências dos momentos do AVL coincidem com o CG informado no arquivo de massa, conforme o fluxo detalhado no apêndice. A adoção desse ponto simplifica a integração entre os dois ambientes.
+
+A área $S_{\mathrm{ref}}$, a corda $c_{\mathrm{ref}}$ e a envergadura $b_{\mathrm{ref}}$ são as escalas geométricas adotadas para normalizar as cargas aerodinâmicas. Esses valores são informados no arquivo de entrada do AVL e não precisam coincidir exatamente com as dimensões calculadas a partir das seções da asa. Com a pressão dinâmica $\bar q$, as forças usam a escala $\bar qS_{\mathrm{ref}}$. O momento de arfagem usa $\bar qS_{\mathrm{ref}}c_{\mathrm{ref}}$, e os momentos de rolagem e guinada usam $\bar qS_{\mathrm{ref}}b_{\mathrm{ref}}$ \cite{avl}.
+
+No caso original do Bubble Dancer disponibilizado com o AVL, foram adotados $S_{\mathrm{ref}}=1000~\mathrm{pol^2}$, $c_{\mathrm{ref}}=10~\mathrm{pol}$ e $b_{\mathrm{ref}}=116{,}6~\mathrm{pol}$. A plataforma preserva essas referências para o modelo original, convertendo-as para $0{,}64516~\mathrm{m^2}$, $0{,}25400~\mathrm m$ e $2{,}96164~\mathrm m$, respectivamente. Portanto, são valores herdados do arquivo original de análise. Em particular, $c_{\mathrm{ref}}$ é uma corda nominal de referência; o arquivo não a identifica como corda média aerodinâmica nem como projeção de uma corda específica.
+
+Separadamente, a plataforma integra a geometria entre as seções e obtém a área projetada da asa $S_{\mathrm{asa}}=0{,}65093~\mathrm{m^2}$ e a corda média aerodinâmica $\bar c_{\mathrm{asa}}=0{,}22767~\mathrm m$. Nesse cálculo, as cordas locais são as projeções na direção longitudinal do referencial geométrico, definidas por $c(y)=x_{\mathrm{BF}}(y)-x_{\mathrm{BA}}(y)$, e a integração é feita na direção lateral. Assim, $\bar c_{\mathrm{asa}}$ é calculada a partir dessas cordas projetadas e difere de $c_{\mathrm{ref}}$. Já $b_{\mathrm{ref}}$ coincide, neste modelo, com a envergadura projetada na direção lateral. Para recuperar forças e momentos dimensionais a partir dos coeficientes, devem ser utilizadas as referências efetivamente empregadas pelo solver.
+A Figura~\ref{fig:area-corda-projetada} relaciona essas medidas à geometria da asa. O trecho destacado em planta é ampliado para mostrar como as cordas e a distância lateral entre as seções determinam sua área. O perfil em vista lateral distingue o comprimento da corda geométrica de sua projeção longitudinal. A comparação inferior separa a corda média calculada da referência adotada para normalização.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\fontsize{9}{11}\selectfont,
+ medida/.style={<->,thick,blue!65!black},
+ guia/.style={black!45,densely dashed},
+ chamada/.style={->,black!65,thin}]
+\path[use as bounding box] (-.15,-3.1) rectangle (13.1,11.85);
+\node[font=\fontsize{9}{11}\selectfont\bfseries] at (6.5,11.50)
+  {(a) Asa original vista de cima, projetada no plano $x_gy_g$};
+\filldraw[fill=blue!5,draw=black!70,thick] (0.42864,9.04488) -- (0.49737,9.14382) -- (0.69420,9.23108) -- (2.16153,9.30523) -- (4.62548,9.38334) -- (6.50000,9.40000) -- (8.37452,9.38334) -- (10.83847,9.30523) -- (12.30580,9.23108) -- (12.50263,9.14382) -- (12.57136,9.04488) -- (12.57136,8.69341) -- (12.50263,8.68560) -- (12.30580,8.65831) -- (10.83847,8.47211) -- (8.37452,8.34194) -- (6.50000,8.30653) -- (4.62548,8.34194) -- (2.16153,8.47211) -- (0.69420,8.65831) -- (0.49737,8.68560) -- (0.42864,8.69341) -- cycle;
+\fill[blue!25] (8.37452,9.38334) -- (10.83847,9.30523) -- (10.83847,8.47211) -- (8.37452,8.34194) -- cycle;
+\draw[black!40,densely dashed] (4.62548,9.38334) -- (4.62548,8.34194);
+\draw[black!40,densely dashed] (2.16153,9.30523) -- (2.16153,8.47211);
+\draw[black!40,densely dashed] (0.69420,9.23108) -- (0.69420,8.65831);
+\draw[black!40,densely dashed] (0.49737,9.14382) -- (0.49737,8.68560);
+\draw[black!40,densely dashed] (0.42864,9.04488) -- (0.42864,8.69341);
+\draw[black!40,densely dashed] (6.50000,9.40000) -- (6.50000,8.30653);
+\draw[black!40,densely dashed] (8.37452,9.38334) -- (8.37452,8.34194);
+\draw[black!40,densely dashed] (10.83847,9.30523) -- (10.83847,8.47211);
+\draw[black!40,densely dashed] (12.30580,9.23108) -- (12.30580,8.65831);
+\draw[black!40,densely dashed] (12.50263,9.14382) -- (12.50263,8.68560);
+\draw[black!40,densely dashed] (12.57136,9.04488) -- (12.57136,8.69341);
+\draw[->,thick] (0,9.7) -- (0,8.7) node[below] {$+x_g$};
+\node[font=\fontsize{8}{10}\selectfont,align=center] at (.25,10.35) {Nariz\\$\uparrow$};
+\draw[->,thick] (6.5,9.95) -- (8.15,9.95) node[right] {$+y_g$};
+\fill (6.5,9.4) circle (1.4pt);
+\node[align=center] at (6.5,10.65) {Raiz\\$y=0$};
+\draw[chamada] (6.5,10.26) -- (6.5,9.47);
+\node at (3.25,10.25) {Bordo de ataque (BA)};
+\draw[chamada] (3.25,10.02) -- (3.25,9.32);
+\node at (3.2,7.98) {Bordo de fuga (BF)};
+\draw[chamada] (3.2,8.18) -- (3.2,8.45);
+\node[align=center] at (10.8,10.45) {Trecho entre\\duas seções};
+\draw[chamada] (10.35,10.05) -- (9.75,8.94);
+\draw[guia] (.42864,8.55) -- (.42864,7.42);
+\draw[guia] (12.57136,8.55) -- (12.57136,7.42);
+\draw[medida] (.42864,7.55) -- (12.57136,7.55)
+  node[midway,below=4pt,fill=white,inner sep=1pt]
+  {$b_{\mathrm{asa}}=b_{\mathrm{ref}}=2{,}96164~\mathrm m$};
+
+\node[font=\fontsize{9}{11}\selectfont\bfseries] at (3.1,6.55)
+  {(b) Área de um trecho da semiasa};
+\filldraw[fill=blue!15,draw=black!65,thick]
+  (1,5.60) -- (4.70,5.15) -- (4.70,3.85) -- (1,3.20) -- cycle;
+\draw[medida] (.55,5.60) -- (.55,3.20) node[midway,left] {$c_i$};
+\draw[medida] (5.15,5.15) -- (5.15,3.85) node[midway,right] {$c_{i+1}$};
+\draw[<->,very thick,orange!75!black] (2.7,5.393) -- (2.7,3.499)
+  node[midway,fill=blue!15,inner sep=2pt] {$c(y)$};
+\node[blue!65!black] at (3.85,4.55) {$S_i$};
+\node[below] at (1,3.08) {$y_i$};
+\node[below] at (4.7,3.48) {$y_{i+1}$};
+\draw[guia] (1,2.72) -- (1,2.42);
+\draw[guia] (4.7,3.08) -- (4.7,2.42);
+\draw[medida] (1,2.50) -- (4.7,2.50)
+  node[midway,below=4pt] {$\Delta y_i=y_{i+1}-y_i$};
+\node at (3.1,1.56) {$S_i=\dfrac{c_i+c_{i+1}}{2}\,\Delta y_i$};
+\node[align=center] at (3.1,.40)
+  {$S_{\mathrm{asa}}=2\displaystyle\sum_i S_i=0{,}65093~\mathrm{m^2}$\\[3pt]
+   \fontsize{8}{10}\selectfont Simetria entre as duas semiasas};
+
+\node[font=\fontsize{9}{11}\selectfont\bfseries] at (9.6,6.55)
+  {(c) Corda local e sua projeção};
+\begin{scope}[xshift=7.4cm,yshift=5.35cm]
+ \draw[->,black!45] (-.15,0) -- (4.55,0) node[right] {$x_g$};
+ \begin{scope}[rotate=-13]
+  \filldraw[fill=black!8,draw=black!65,thick]
+   (0,0) .. controls (.4,.48) and (2.1,.38) .. (4,0)
+   .. controls (2.6,-.11) and (.5,-.21) .. (0,0);
+  \draw[orange!75!black,thick,dashed] (0,0) -- (4,0);
+ \end{scope}
+ \fill (0,0) circle (1.4pt) node[above left] {BA};
+ \fill (3.89748,-.89980) circle (1.4pt) node[right=3pt] {BF};
+ \node[orange!75!black] at (2.1,.63) {$c_{\mathrm{geom}}$};
+ \draw[chamada,orange!75!black] (2.1,.42) -- (2.1,-.48);
+ \draw[black!60] (1.1,0) arc[start angle=0,end angle=-13,radius=1.1];
+ \node[font=\fontsize{8}{10}\selectfont] at (1.4,-.15) {$i$};
+ \draw[guia] (0,-.12) -- (0,-1.65);
+ \draw[guia] (3.89748,-1.02) -- (3.89748,-1.65);
+ \draw[medida] (0,-1.55) -- (3.89748,-1.55)
+   node[midway,below=4pt] {$c(y)=x_{\mathrm{BF}}-x_{\mathrm{BA}}$};
+\end{scope}
+\node at (9.6,2.80) {$c(y)=c_{\mathrm{geom}}\cos i$};
+\node at (9.6,1.56)
+ {$\bar c_{\mathrm{asa}}=\dfrac{2}{S_{\mathrm{asa}}}\displaystyle\int_0^{b/2}c(y)^2\,\mathrm dy$};
+\node[align=center,font=\fontsize{8}{10}\selectfont] at (9.6,.55)
+ {Média das cordas ponderada pela área\\
+  $\bar c_{\mathrm{asa}}=0{,}22767~\mathrm m$};
+
+\draw[black!15] (.4,-.55) -- (12.6,-.55);
+\node[font=\fontsize{9}{11}\selectfont\bfseries] at (6.5,-1.03)
+ {(d) Comprimentos distintos, representados na mesma escala};
+\node at (3.35,-1.75)
+ {$\bar c_{\mathrm{asa}}=0{,}22767~\mathrm m$};
+\draw[medida] (1.0733,-2.20) -- (5.6267,-2.20);
+\node at (9.7,-1.75) {$c_{\mathrm{ref}}=0{,}25400~\mathrm m$};
+\draw[<->,thick,orange!75!black] (7.16,-2.20) -- (12.24,-2.20);
+\node[font=\fontsize{8}{10}\selectfont] at (3.35,-2.65) {Calculada a partir da geometria};
+\node[font=\fontsize{8}{10}\selectfont] at (9.7,-2.65) {Adotada no arquivo original do AVL};
+\end{tikzpicture}}
+\vspace{4mm}
+\caption{Medidas calculadas da geometria e referências de normalização do Bubble Dancer original. Em (a), o contorno em planta e as posições das seções seguem os dados do modelo. Em (b), a área de cada trecho é calculada como a de um trapézio. Em (c), $i$ é a incidência geométrica e $c_{\mathrm{geom}}$ é a distância entre BA e BF na seção. O detalhe do trecho, o perfil e a incidência foram ampliados para facilitar a leitura. Em (d), os dois comprimentos usam a mesma escala.}
+\label{fig:area-corda-projetada}
+\fonte{Elaboração própria a partir dos dados geométricos do Bubble Dancer disponibilizados com o AVL \cite{avl}.}
+\end{figure}
+
+Os arquivos \campo{bd.geom.txt} e \campo{bd.mass.txt}, em \campo{examples/bubble-dancer}, registram essas grandezas. O Apêndice~\ref{ap:workflow} mostra os documentos, sua leitura e as conversões até o solver.
+
+\subsection{Do arquivo aos objetos}
+\label{sec:entidades-geometria}
+
+A descrição da aeronave ganha utilidade computacional quando seus valores passam a integrar objetos com significado e regras de construção. Um arquivo JSON registra nomes, números e relações. A leitura interpreta esse texto, e as factories constroem as seções, superfícies e comandos usados pela análise. A extensão \campo{.txt} dos exemplos preserva o formato JSON de seu conteúdo.
+
+\subsubsection{Orientação a Objetos e domínio}
+
+Na orientação a objetos, uma classe define os dados e comportamentos de suas instâncias. A seção possui coordenadas e incidência. A asa reúne seções e oferece propriedades, como a razão ponta/raiz. A aeronave compõe asa, empenagens, fuselagem, comandos e massa. Esse encadeamento aproxima a linguagem do programa dos conceitos sobre os quais o estudante já raciocina.
+
+O Domain-Driven Design orienta a atenção para o domínio e para a consistência do modelo dentro de um contexto delimitado. A Aircraft Platform utiliza essa inspiração ao separar descrição física, construção, acesso aos arquivos e execução dos solvers. A classe \campo{Aircraft} centraliza a composição de uma configuração. A identidade dos registros é conferida pelos identificadores dos documentos e pelo contexto de cada execução. Os objetos permanecem acessíveis e mutáveis, e a consistência inicial depende das factories e dos validadores empregados.
+
+Os modelos Pydantic aplicam regras durante sua construção. As anotações Python documentam os tipos esperados, e o Pydantic executa a validação dos dados recebidos. Propriedades calculadas permitem consultar grandezas derivadas. A alteração posterior de um atributo exige observar as garantias efetivamente configuradas no modelo.
+
+\subsubsection{Repositórios, factories e validação}
+
+Os repositórios concentram a leitura e a gravação. \campo{GeometryRepository} obtém o texto geométrico. A factory \campo{make_aircraft} interpreta suas superfícies e constrói a composição. \campo{MassRepository} e \campo{FlightCaseRepository} carregam as propriedades inerciais e a condição de voo. \campo{AvlCaseRepository} verifica a associação entre documentos e entrega o caso completo ao avaliador. O Apêndice~\ref{ap:workflow} acompanha cada chamada e os caminhos que ela recebe.
+
+As factories podem ser funções ou métodos de classe. \campo{from_projected_chord} calcula o bordo de fuga de uma seção. \campo{from_sections} deduz atributos da superfície. \campo{make_surface} escolhe sua classe, e \campo{make_aircraft} reúne os componentes. Os validadores verificam as condições que tornam essa representação utilizável. \campo{field_validator} atua sobre um campo, como um intervalo de busca. \campo{model_validator} pode comparar os campos de um objeto, como início e fim de um comando.
+
+A separação dessas operações estabelece uma possibilidade importante de investigação. Uma regra de construção pode ser testada antes de iniciar o AVL. Um texto pode ser novamente interpretado a partir do arquivo salvo. Uma mesma aeronave pode ser fornecida a outro adaptador, desde que suas convenções sejam explicitadas. O primeiro exercício retoma essas passagens entre sistemas.
+
+\subsection{Seções, superfícies e respectivas factories}
+\label{sec:construcao-geometria}
+\label{sec:contrato-geometria}
+
+\campo{WingSectionType} descreve uma seção pelos bordos de ataque e fuga, corda projetada, incidência e perfil opcional. \campo{Coordinates} exige três números finitos; \campo{PositiveFiniteFloat}, um número finito positivo; \campo{AirfoilFilePath}, um caminho textual não vazio. A factory recebe o bordo de ataque e calcula o de fuga:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{SingleSpace}\small\begin{verbatim}
+class WingSectionType(BaseModel):
+    leading_edge_xyz_coordinates: Coordinates
+    trailing_edge_xyz_coordinates: Coordinates
+    chord_m: PositiveFiniteFloat
+    incidence_deg: FiniteFloat
+    airfoil_file_path: AirfoilFilePath | None = None
+
+# Inside from_projected_chord:
+x, y, z = leading_edge_xyz_m
+x_trailing_edge = x + chord_m
+incidence_offset_m = chord_m * tan(radians(incidence_deg))
+trailing_edge = (
+    (x_trailing_edge, y + incidence_offset_m, z)
+    if vertical else (x_trailing_edge, y, z - incidence_offset_m)
+)
+\end{verbatim}
+\end{SingleSpace}
+\end{minipage}\par
+
+A corda é o cateto projetado em $x$, não o comprimento inclinado. Por isso, o deslocamento transversal vale $c_x\tan i$. O método rejeita incidências fora de $(-90^\circ,90^\circ)$. Na raiz do Bubble Dancer, $c_x=0{,}2667~\mathrm m$ e $i=1{,}4^\circ$ colocam o bordo de fuga $6{,}52~\mathrm{mm}$ abaixo do bordo de ataque. Na superfície vertical, a incidência positiva desloca o bordo de fuga para a direita. A Figura~\ref{fig:corda-projetada} apresenta essa relação.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex, font=\small]
+  \draw[densely dashed, black!60] (0,1.65) -- (4.6,1.65) -- (4.6,0);
+  \draw[very thick, blue!55!black] (0,1.65) -- (4.6,0)
+    node[midway, sloped, below] {Corda inclinada};
+  \node[above] at (2.3,1.65) {$c_x$ (projeção na direção $x$)};
+  \node[right] at (4.6,.80) {$c_x\tan i$};
+  \draw (.9,1.65) arc[start angle=0,end angle=-19.73,radius=.9];
+  \node at (1.19,1.43) {$i$};
+  \fill (0,1.65) circle (1.5pt) node[left] {Bordo de ataque};
+  \fill (4.6,0) circle (1.5pt) node[below] {Bordo de fuga};
+\end{tikzpicture}
+\caption{Corda de uma seção horizontal em vista lateral, com incidência positiva. O eixo $x$ aponta para a direita do desenho e o eixo $z$ aponta para cima. Ângulo ampliado para leitura.}
+\label{fig:corda-projetada}
+\fonte{Elaboração própria.}
+\end{figure}
+
+As superfícies guardam \campo{airfoil_distribution}, cordas da raiz e ponta, enflechamento e referência geométrica. Os demais campos e métodos são:
+
+\begin{table}[!htbp]
+\centering
+\caption{Classes de superf\'icie e constru\c{c}\~{a}o a partir das se\c{c}\~{o}es}
+\begin{SingleSpace}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.29\linewidth}X@{}}
+\toprule
+Classe e factory & Parâmetros e restrições \\
+\midrule
+\campo{WingType}; \campo{from_sections} & Metade direita, raiz em $y=0$ e posições $y$ crescentes. Calcula envergadura completa, incidência da raiz e diedro. As propriedades \campo{taper_ratio} e \campo{twist_distribution_deg} fornecem afilamento e incidências relativas à raiz. \\
+\campo{HorizontalTailType}; \campo{from_sections} & Mesma ordenação lateral e duplicação da extensão. Guarda incidência da raiz; não possui campo agregado de diedro. \\
+\campo{VerticalTailType}; \campo{from_sections} & Seções crescentes em $z$, sem espelhamento. Calcula altura, sem duplicação, e mantém incidências locais nas seções. \\
+\bottomrule
+\end{tabularx}\end{SingleSpace}
+\fonte{Elaboração própria a partir de \campo{domain/entities.py}.}
+\end{table}
+
+{\emergencystretch=10em
+Toda superfície exige ao menos duas seções e dimensões positivas. \campo{HorizontalSections} e \campo{validate_horizontal_sections} compartilham as regras horizontais; \campo{VerticalTailType.validate_section_order} confere a ordem vertical. O auxiliar \campo{_surface_parameters} extrai cordas, referência e enflechamento das seções extremas. Para a asa, $b=2\Delta y$, o diedro é $\operatorname{atan2}(\Delta z,\Delta y)$ e o enflechamento é $\operatorname{atan2}(\Delta x,\Delta y)$, convertidos para graus. A torção é $i_j-i_{\mathrm{raiz}}$; no exemplo, vale $-1^\circ$ na ponta.\par}
+
+\campo{make_section} é um nome alternativo de \campo{WingSectionType.from_projected_chord}. \campo{make_surface} seleciona a factory conforme o nome registrado no arquivo:
+
+\par\noindent\begin{minipage}{\linewidth}
+\begin{SingleSpace}\small\begin{verbatim}
+constructors = {
+    "wing": WingType.from_sections,
+    "horizontal_tail": HorizontalTailType.from_sections,
+    "vertical_tail": VerticalTailType.from_sections,
+}
+return constructors[name](sections)
+\end{verbatim}
+\end{SingleSpace}
+\end{minipage}\par
+
+\subsection{Fuselagem, comandos, massa e composição}
+
+O modelo admite fuselagem por seções e por arquivo de contorno. O Bubble Dancer utiliza \campo{FuselageProfileType}, com \campo{fuseBD.dat} e uma translação geométrica. O exportador exige essa representação quando há fuselagem. Os comandos são descritos por tipo, superfície de aplicação, alcance e dobradiça. A construção converte os índices de seções em frações físicas de envergadura ou altura, preservando seu significado quando os espaçamentos são desiguais.
+
+\campo{MassProperties} guarda massa, CG e seis componentes de inércia em SI. As propriedades são fornecidas para a aeronave completa. A geometria da asa pode mudar durante a busca enquanto esses valores permanecem fixos. Essa escolha permite isolar uma comparação aerodinâmica e precisa acompanhar a interpretação do ganho obtido.
+
+A asa é obrigatória na composição de \campo{Aircraft}. As empenagens, a fuselagem, os comandos e a massa completam o objeto conforme os dados disponíveis. \campo{FlightCase} descreve a condição utilizada pelo fluxo AVL. \campo{FlightCondition} e \campo{AtmosphericConditions} são modelos disponíveis no domínio, sem participação na montagem desse caso e sem cálculo automático de atmosfera a partir da altitude.
+
+\subsection{Validação e passagem para a análise}
+
+A construção exige seções ordenadas, dimensões positivas e comandos com alcance válido. A montagem do caso verifica os identificadores dos três documentos, a existência dos comandos de trimagem e os alvos esperados. A origem de cada verificação permanece identificável no código. Essa distinção será utilizada no exercício de integração para localizar uma falha antes de atribuí-la ao solver.
+
+\reportsection{Geometria e modelagem das superfícies}
+Cada superfície sustentadora é descrita por seções discretas. Uma seção fornece a posição do bordo de ataque, a corda projetada, a incidência e, quando disponível, um arquivo de perfil. O bordo de ataque fixa a posição da seção. No modelo interno, a corda projetada e a incidência determinam as coordenadas do bordo de fuga (Seção~\ref{sec:contrato-geometria}). No AVL, a linha média do perfil e a incidência entram na condição de tangência. O deslocamento entre seções define o enflechamento e o diedro. Uma mudança de incidência com a envergadura introduz torção geométrica e modifica a distribuição de carga.
+
+\subsection{Grandezas calculadas a partir das seções}
+Para um trecho de largura projetada $\Delta s_i$ e cordas extremas $c_i,c_{i+1}$, a interpolação linear da corda dá
+\begin{align}
+ S_i &= \frac{\Delta s_i}{2}(c_i+c_{i+1}), &
+ \int_i c^2\,ds &=\frac{\Delta s_i}{3}(c_i^2+c_ic_{i+1}+c_{i+1}^2).
+\end{align}
+Somando os trechos e contando a parcela espelhada nas superfícies horizontais, obtêm-se a área projetada $S$, a extensão projetada e a corda média aerodinâmica $\bar c=S^{-1}\int c^2 ds$. Para a asa, o alongamento é $b^2/S$. A empenagem vertical é integrada na coordenada de altura. As áreas e cordas calculadas descrevem a geometria de entrada. Se o caso fornece referências aerodinâmicas publicadas, o exportador usa esses valores na normalização do AVL.
+
+\diagram{planta}{Projeção em planta da asa e da empenagem horizontal do Bubble Dancer. As linhas transversais marcam as seções que definem a geometria. Elaborado a partir de \code{bd.geom.txt}.}{fig:planta}
+
+
+\campo{surface_dimensions} soma essas parcelas entre seções consecutivas e aplica o espelhamento. \campo{SurfaceDimensions} reúne extensão, área, MAC e alongamento; \campo{aircraft_dimensions} mede asa e empenagens presentes, sem atribuir área à fuselagem.
+
+\subsection{Factory de variantes da asa}
+\label{sec:variantes-asa}
+
+A função \campo{resize_wing} recebe uma asa e dois fatores positivos e finitos: $a$ para envergadura e $t$ para a mudança de afilamento. Seja $\eta_i=y_i/(b/2)$ a posição relativa de uma seção. Antes de conservar a área, ela calcula $\widetilde c_i=c_i[1+(t-1)\eta_i]$ e $y'_i=a y_i$. Em seguida, integra a área provisória $\widetilde S$ e aplica a todas as cordas o mesmo fator $k=S_0/\widetilde S$. Assim, $c'_i=k\widetilde c_i$ e a área final é $S_0$.
+
+Quando $t=1$, a variação de envergadura é compensada por uma mudança uniforme nas cordas. Quando $t$ muda, a raiz mantém o fator preliminar 1 e a ponta recebe $t$; após a multiplicação comum por $k$, a razão ponta/raiz fica multiplicada por $t$. Os trechos intermediários acompanham sua posição relativa. A função conserva as coordenadas $x$ e $z$ dos bordos de ataque, as incidências e os arquivos de perfil. Como $y$ muda e $z$ é conservado, o diedro calculado pode mudar. O enflechamento também pode mudar, pois sua extensão lateral muda para o mesmo deslocamento longitudinal.
+
+Cada seção modificada passa novamente por \campo{WingSectionType.from_projected_chord}, e a superfície é refeita por \campo{WingType.from_sections}. A transformação altera uma geometria efetiva e recalcula seus atributos. No estudo atual, massa, CG e inércia continuam iguais aos do modelo original; não há dimensionamento estrutural ou atualização automática da distribuição de massa. A interpretação da otimização deve conservar essa hipótese.
+
+\sourcefile{\code{geometry/factories.py} calcula as dimensões projetadas a partir das seções.}
+
+% Figura da corda integrada à construção das seções.
+
+\reportsection{Forças, momentos e condição de voo}
+A velocidade relativa ao ar tem componentes $(u,v,w)$ nos eixos de corpo. A velocidade total é $V=\sqrt{u^2+v^2+w^2}$. Define-se $\alpha=\operatorname{atan2}(w,u)$ para o ângulo de ataque e $\beta=\arcsin(v/V)$ para a derrapagem. A Figura~\ref{fig:eixos} indica os eixos sobre os quais agem os momentos de rolagem, arfagem e guinada. As convenções de sinal são apresentadas na Seção~\ref{sec:convencoes-eixos}.
+
+\subsection{Por que usar coeficientes}
+Com densidade do ar $\rho$, a pressão dinâmica é $\qbar=\rho V^2/2$. Multiplicá-la pela área de referência $S_{\mathrm{ref}}$ dá uma escala de força. Para os momentos, a escala inclui também a envergadura $b_{\mathrm{ref}}$ ou a corda de referência $c_{\mathrm{ref}}$.
+\begin{align}
+ L&=\qbar S_{\mathrm{ref}} C_L, & D&=\qbar S_{\mathrm{ref}} C_D, & Y&=\qbar S_{\mathrm{ref}} C_Y,\\
+ \ell&=\qbar S_{\mathrm{ref}} b_{\mathrm{ref}} C_\ell, & M&=\qbar S_{\mathrm{ref}} c_{\mathrm{ref}} C_m, & N&=\qbar S_{\mathrm{ref}} b_{\mathrm{ref}} C_n.
+\end{align}
+Sustentação $L$ e arrasto $D$ são medidos em relação ao escoamento. $Y$ representa a componente lateral na base usada para $C_Y$. O símbolo $C_L$ representa sustentação e $C_\ell$ representa momento de rolagem. A razão $C_L/C_D$ expressa a eficiência aerodinâmica local quando ambos usam a mesma referência.
+
+\subsection{Peso, momento e ponto de referência}
+O peso tem módulo $mg$ e atua no CG. A tração entra nas equações pelo seu vetor de força e pelo momento associado à sua linha de ação. A plataforma adota o CG como referência dos momentos aerodinâmicos, conforme a Seção~\ref{sec:referencia-momentos}. Se as cargas forem reportadas em outro ponto, aplica-se a Equação~\ref{eq:transferencia-momento-cg} antes de verificar o equilíbrio ou montar a dinâmica.
+
+\reportsection{Método da rede de vórtices: malha e circulação}
+O método da rede de vórtices (\textit{vortex lattice method}, VLM) aproxima o escoamento externo sobre superfícies finas. A espessura da asa é substituída pela sua superfície média. A superfície é dividida ao longo da corda e da envergadura, e a circulação associada a cada painel determina a intensidade da carga local. O AVL emprega uma formulação estendida com vórtices em ferradura e, para corpos esbeltos, oferece uma aproximação por linhas de fontes e dipolos \cite{avl,nasa}.
+
+A Figura~\ref{fig:vlm} mostra a semiasa direita do Bubble Dancer em planta e destaca uma ferradura. O adaptador grava em \code{SURFACE} o número e o espaçamento de painéis definidos para a superfície. A divisão ilustrada serve para ler o modelo, enquanto o arquivo \code{.avl} contém a discretização usada no cálculo. A Figura~\ref{fig:painel-vlm} isola a construção clássica em planta e marca as duas posições na corda local.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\filldraw[fill=black!5,draw=black!65] (0.000,-0.000)--(2.470,-0.049)--(5.717,-0.277)--(7.650,-0.494)--(7.909,-0.750)--(8.000,-1.039)--(8.000,-2.068)--(7.909,-2.091)--(7.650,-2.171)--(5.717,-2.716)--(2.470,-3.097)--(0.000,-3.200)--cycle;
+\fill[blue!11] (2.47,-.811)--(3.75,-.847)--(3.75,-1.549)--(2.47,-1.573)--cycle;
+\draw[black!28] (0.000,-0.800)--(2.470,-0.811)--(5.717,-0.887)--(7.650,-0.913)--(7.909,-1.085)--(8.000,-1.297);
+\draw[black!28] (0.000,-1.600)--(2.470,-1.573)--(5.717,-1.497)--(7.650,-1.333)--(7.909,-1.420)--(8.000,-1.554);
+\draw[black!28] (0.000,-2.400)--(2.470,-2.335)--(5.717,-2.106)--(7.650,-1.752)--(7.909,-1.756)--(8.000,-1.811);
+\draw[black!28] (2.470,-0.049)--(2.470,-3.097);
+\draw[black!28] (5.717,-0.277)--(5.717,-2.716);
+\draw[black!28] (7.650,-0.494)--(7.650,-2.171);
+\draw[black!28] (7.909,-0.750)--(7.909,-2.091);
+\draw[black!28] (3.75,-.139)--(3.75,-2.961);
+\draw[densely dashed,black!65] (0,.19)--(0,-4.38) node[below] {linha de simetria};
+\draw[->,thick] (1.2,1.02)--(1.2,.27) node[midway,left] {$V_\infty$};
+\node at (5.1,.62) {Semiasa direita do Bubble Dancer RES};
+\draw[orange!75!black,densely dashed,thick,-Latex] (2.47,-1)--(2.47,-4.28);
+\draw[orange!75!black,densely dashed,thick] (3.75,-1.023)--(3.75,-4.28);
+\draw[orange!75!black,thick,-Latex] (3.75,-3.92)--(3.75,-3.43);
+\draw[blue!65!black,very thick,-Latex] (3.75,-1.023)--(2.47,-1.002);
+\fill[blue!65!black] (3.11,-1.38) circle (2pt);
+\draw[black!65] (2.76,-1)--(2.05,-.52)--(.24,-.52) node[above right,fill=white,inner sep=1.5pt] {Segmento ligado};
+\draw[black!65] (3.11,-1.38)--(4.04,-1.87)--(6.64,-1.87) node[below left,fill=white,inner sep=1.5pt] {Ponto de colocação};
+\draw[black!65] (3.75,-3.22)--(4.57,-3.68)--(7.1,-3.68) node[below left,inner sep=1.5pt] {Ramos de esteira};
+\end{tikzpicture}
+\caption{Rede de vórtices sobre a semiasa direita do Bubble Dancer RES, em planta. O contorno segue as seções de \code{bd.geom.txt}, com a corda ampliada para leitura. A divisão em painéis é esquemática. A Figura~\ref{fig:painel-vlm} detalha as posições ao longo da corda do painel.}
+\label{fig:vlm}
+\fonte{Elaboração própria com base na geometria do caso e em \citeonline[p.~233, Fig.~5.23]{houghton2003}.}
+\end{figure}
+
+\diagram{painel-vlm}{Geometria do painel em uma formulação clássica do VLM. O segmento ligado fica a um quarto da corda local e a condição de impermeabilidade é imposta a três quartos, no ponto de colocação. Baseado em \cite{avl,nasa}.}{fig:painel-vlm}
+
+\subsection{Modelo potencial, circulação e esteira}
+Na formulação incompressível de referência, a velocidade fora da superfície e da esteira pode ser descrita pela soma da corrente livre e do gradiente de um potencial perturbado, $\mathbf V=\mathbf V_\infty+\nabla\phi$. Fora das singularidades, a conservação de massa impõe $\nabla\cdot\mathbf V=0$ e, portanto, $\nabla^2\phi=0$. A circulação $\Gamma=\oint \mathbf V\cdot d\mathbf l$ em torno de um contorno que envolve o segmento ligado representa o efeito de sustentação da distribuição vorticosa. O modelo concentra a vorticidade em filamentos para avaliar a indução sem resolver a camada limite.
+
+Numa asa finita, a circulação ligada tende a variar da raiz à ponta. Considere dois vórtices em ferradura de painéis adjacentes. Em uma fronteira comum, seus ramos de esteira têm orientações opostas. A contribuição que permanece é proporcional à diferença entre as circulações dos dois painéis. A esteira é, assim, uma consequência da distribuição de sustentação ao longo da envergadura. Isso explica por que conhecer somente o $C_L$ total é insuficiente para reconstruir o arrasto induzido e por que o plano de Trefftz acrescenta informação sobre a eficiência da distribuição \cite{avl,nasa}.
+
+Na representação contínua de uma asa finita, essa diferença entre painéis corresponde à variação de $\Gamma(y)$ na direção da envergadura. Com a orientação adotada na dedução de Houghton e Carpenter, a intensidade desprendida entre duas seções vizinhas é $-\frac{d\Gamma}{dy}\,dy$. Uma região em que a circulação varia mais rapidamente contribui mais para a vorticidade na esteira. Já a sustentação de uma seção depende da circulação local, que, na aproximação da linha sustentadora, dá a força por unidade de envergadura $\rho V_\infty\Gamma(y)$ \cite[p.~231--237]{houghton2003}.
+
+\diagram{esteira-vlm}{Ramos dos vórtices de painéis vizinhos na fronteira comum. As duas linhas estão deslocadas para tornar visíveis suas orientações opostas.}{fig:esteira-vlm}
+
+\subsection{Quando um painel influencia os outros}
+Um vórtice em ferradura soma um segmento ligado à superfície e dois ramos de esteira. Sua circulação $\Gamma$ tem unidade $\mathrm{m^2/s}$. A lei de Biot--Savart fornece a contribuição diferencial de um filamento orientado por $d\mathbf l$ em um ponto à distância vetorial $\mathbf r$:
+\begin{equation}
+  d\mathbf v=\frac{\Gamma}{4\pi}\frac{d\mathbf l\times\mathbf r}{\|\mathbf r\|^3}.
+\end{equation}
+Ao integrar a expressão sobre os três segmentos, obtém-se a velocidade induzida no ponto de interesse. Um painel sente a indução de todos os vórtices, inclusive de superfícies distintas. Assim, a asa pode alterar o escoamento visto pela empenagem horizontal e, por consequência, a sua contribuição para o momento de arfagem. Houghton e Carpenter ilustram esse acoplamento com uma ferradura que representa a asa e induz velocidade na posição da empenagem. No AVL, a interação passa pelas contribuições dos painéis das duas superfícies à matriz de influência \cite[p.~224--225]{houghton2003}.
+
+\subsection{Condição de contorno e sistema linear}
+A condição de impermeabilidade exige que a velocidade relativa total tenha componente normal nula em cada ponto de controle. Seja $\mathbf n_i$ a normal do painel $i$, $\mathbf V_{\mathrm{imp},i}$ a velocidade imposta localmente, e $\mathbf v^{(1)}_{ij}$ a velocidade induzida no ponto $i$ pelo vórtice $j$ para circulação unitária. Então
+\begin{equation}
+  \underbrace{\sum_j\big(\mathbf n_i\cdot\mathbf v^{(1)}_{ij}\big)\Gamma_j}
+    _{\text{indução normal de todos os vórtices}}
+  =-\mathbf n_i\cdot\mathbf V_{\mathrm{imp},i}.
+\end{equation}
+Uma equação é escrita para cada painel. Os coeficientes do lado esquerdo formam a matriz de influência $\mathcal A$. A condição de incidência, derrapagem e rotação contribui para o escoamento imposto. O AVL representa a ação de comandos aerodinâmicos inclinando as normais relevantes. A solução de $\mathcal A\boldsymbol\Gamma=\mathbf b$ fornece uma circulação por painel \cite{avl}.
+
+\reportsection{Da circulação às cargas do AVL}
+\subsection{Forças, momentos e arrasto induzido}
+A relação de Kutta--Joukowski associa à circulação a força sobre um segmento ligado, $d\mathbf F=\rho\Gamma\,\mathbf V_{\mathrm{local}}\times d\mathbf l$, com a orientação adotada para o filamento. A velocidade local inclui o escoamento incidente e a indução calculada. A força elementar gera um momento $\mathbf r\times d\mathbf F$ em relação ao ponto de referência. A soma sobre os segmentos fornece cargas globais, que o AVL converte em coeficientes com $S$, $b$ e $\bar c$.
+
+A esteira de uma asa finita induz velocidades verticais. O escoamento local associado à sustentação fica inclinado e surge uma componente na direção do arrasto. Esse é o arrasto induzido. O plano de Trefftz é uma seção transversal distante a jusante, na qual o AVL usa a distribuição da esteira para estimar o arrasto induzido. O balanço de forças de superfície e o cálculo no plano de Trefftz são saídas distintas do programa \cite{avl}.
+
+A Figura~\ref{fig:downwash-houghton} mostra esse mecanismo em uma seção. Se $w$ é a magnitude da velocidade induzida para baixo, o ângulo induzido é $\varepsilon=\arctan(w/V_\infty)$ no esquema simplificado, e a incidência efetiva é $\alpha-\varepsilon$. A força circulatória fica inclinada em relação à sustentação definida nos eixos de vento. Sua projeção ao longo da corrente livre é a parcela induzida. Essa leitura ajuda a interpretar \code{CDind} e \code{CDff} como estimativas obtidas de formas distintas e a distinguir ambas do arrasto de perfil \code{CDvis} \cite[p.~237--239]{houghton2003}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[anchor=west,font=\small\bfseries] at (0,3.13) {Velocidades na seção};
+\node[anchor=west,font=\small\bfseries] at (4.35,3.13) {Força circulatória na seção};
+\draw[->,thick] (.15,2.15)--(2.8,2.15) node[midway,above] {$V_\infty$};
+\draw[->,thick,orange!75!black] (2.8,2.15)--(2.8,1.1) node[midway,right] {$w$};
+\draw[->,very thick,blue!65!black] (.15,2.15)--(2.8,1.1) node[midway,below left] {$V_{\mathrm{loc}}$};
+\draw (.87,2.15) arc[start angle=0,end angle=-21.6,radius=.72];
+\node at (1.09,1.97) {$\varepsilon$};
+\draw[dashed,black!55] (4.3,.25)--(7.64,.25) node[right] {$V_\infty$};
+\draw[->,thick] (5.1,.25)--(5.1,2.34) node[midway,left] {$L$};
+\draw[->,thick,orange!75!black] (5.1,.25)--(5.93,.25) node[midway,below] {$D_i$};
+\draw[dotted] (5.1,2.34)--(5.93,2.34)--(5.93,.25);
+\draw[->,very thick,blue!65!black] (5.1,.25)--(5.93,2.34) node[above right] {$F_\Gamma$};
+\end{tikzpicture}
+\caption{Efeito do escoamento induzido sobre uma seção da asa. O \textit{downwash} $w$ inclina a velocidade local em relação à corrente livre. A força circulatória $F_\Gamma$, perpendicular à velocidade local neste esquema, tem uma componente de arrasto induzido $D_i$.}
+\label{fig:downwash-houghton}
+\fonte{Elaboração própria com base em \citeonline[p.~238, Fig.~5.28]{houghton2003}.}
+\end{figure}
+
+\diagram{trefftz}{Vista conceitual do plano de Trefftz a jusante da superfície sustentadora. Os traços representam a esteira, e as setas ilustram a velocidade induzida no plano.}{fig:trefftz}
+
+\begin{table}[!htbp]
+\centering
+\caption{Campos de forças do AVL e uso no caso nativo}
+\label{tab:ft}
+\begin{SingleSpace}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Campo do AVL & Leitura no caso Bubble Dancer \\
+\midrule
+\code{CLtot} & Sustentação total normalizada. É a grandeza usada no alvo de trimagem.\\
+\code{CDvis} & Parcela de arrasto de perfil registrada no caso, igual a $0{,}01700$.\\
+\code{CDind} & Parcela induzida usada na composição do arrasto total.\\
+\code{CDtot} & Arrasto total usado pelo Python no cálculo de $C_L/C_D$.\\
+\code{CDff} & Estimativa de arrasto induzido no plano de Trefftz.\\
+\bottomrule
+\end{tabularx}
+\end{SingleSpace}
+\fonte{Elaboração própria.}
+\end{table}
+
+\subsection{Como escolher e inspecionar a malha}
+Indicadores de espelhamento, número de painéis e espaçamento definem a discretização real do solver. A configuração pode concentrar painéis em regiões com mudanças de corda, perfil ou diedro, nas pontas e junto aos limites de comandos. Linhas de esteira muito próximas de pontos de controle de outra superfície podem afetar a solução. O manual descreve o alinhamento das seções e as opções de núcleo finito para essas interações \cite{avl}.
+
+Um estudo de sensibilidade mantém a geometria, a velocidade, a densidade e o procedimento de trimagem constantes. Aumenta-se a resolução na corda e na envergadura e registram-se, para cada malha, $\alpha_0$, $C_D$, $C_{m_\alpha}$ e os polos mais sensíveis. Como $C_L$ é alvo fixado, a sua repetição confirma a restrição, enquanto mudanças em $\alpha_0$ ou $C_D$ ajudam a detectar a influência da malha. O estudo de caso deste relatório usa a malha publicada do exemplo.
+
+\subsection{Hipóteses e regime de aplicação}
+O AVL é voltado a escoamento predominantemente aderido. Sua dinâmica usa aerodinâmica quase estacionária, apropriada quando o período característico do movimento é longo em comparação com o tempo de passagem do ar pela corda. O arrasto viscoso precisa de dados adicionais, e transientes rápidos exigem modelos ou medições complementares \cite{avl}.
+
+\sourcefile{\code{.avl} define superfícies, perfis, corpo e discretização. O executável AVL resolve a circulação e escreve os coeficientes.}
+
+\input{USPSC-TA-Textual/contrato-aerodinamica}

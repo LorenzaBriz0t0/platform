@@ -6,7 +6,8 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from aircraft_platform.__main__ import main
-from aircraft_platform.pipeline.study_models import StudyResult, Trial
+from aircraft_platform.pipeline.optimize import main as worker_main
+from aircraft_platform.pipeline.study_models import SearchSettings, StudyResult, Trial
 from aircraft_platform.repositories.results import RunResultsRepository
 from aircraft_platform.solvers.matlab.models import StabilitySelection
 
@@ -31,10 +32,10 @@ class RunCommandTests(TestCase):
                 self.assertTrue(check)
                 calls.append(command[2])
                 if command[2] == "exec":
-                    self.assertIn("optimize", command)
+                    self.assertIn("aircraft_platform.pipeline.optimize", command)
                     self.assertIn("case.json", command)
                     self.assertIn("runs/study", command)
-                    self.assertEqual(command[command.index("--seed") + 1], "11")
+                    self.assertEqual(SearchSettings.model_validate_json(command[-1]).seed, 11)
                     directory.mkdir(parents=True)
                     results.save_study(study)
 
@@ -85,3 +86,33 @@ class RunCommandTests(TestCase):
             self.assertEqual(exit_status.exception.code, 2)
             matlab.assert_not_called()
             self.assertFalse(directory.exists())
+
+
+    def test_worker_loads_case_and_uses_host_settings(self):
+        settings = SearchSettings(span_bounds=(0.95, 1.05), generations=3, seed=11)
+        with (
+            patch.object(sys, "argv", [
+                "worker", "case.json", "runs/study", settings.model_dump_json(),
+            ]),
+            patch("aircraft_platform.repositories.avl.AvlCaseRepository.load") as load,
+            patch("aircraft_platform.pipeline.optimize.optimize") as optimize,
+            patch("aircraft_platform.pipeline.study.print_summary") as summary,
+        ):
+            worker_main()
+
+        load.assert_called_once_with(Path("case.json"))
+        optimize.assert_called_once_with(load.return_value, Path("runs/study"), settings)
+        summary.assert_called_once_with(optimize.return_value, Path("runs/study"))
+
+    def test_public_help_lists_run_and_matlab_retry(self):
+        from io import StringIO
+
+        with (
+            patch.object(sys, "argv", ["aircraft-platform", "--help"]),
+            patch("sys.stdout", new_callable=StringIO) as output,
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            main()
+
+        self.assertEqual(exit_status.exception.code, 0)
+        self.assertIn("{run,matlab-stability}", output.getvalue())

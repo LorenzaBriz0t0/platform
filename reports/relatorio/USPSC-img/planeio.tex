@@ -1,0 +1,19 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\definecolor{forca}{HTML}{17637C}
+\coordinate (cg) at (0,0);
+\draw[black!40,dashed] (-3.2,0)--(3.4,0);
+\draw[black!50,dashed] (160:3.2)--(-20:3.5);
+\begin{scope}[rotate=-20]
+  \filldraw[fill=black!8,draw=black!62]
+    (-1.32,.1)--(-1.22,.3)--(-.74,.13)--(.82,.11)--(1.23,.02)
+    to[out=-35,in=0] (.69,-.11)--(-1.25,-.07)--cycle;
+  \draw[black!55] (-.55,.13)--(-.92,.29)--(.18,.15);
+\end{scope}
+\draw[very thick,forca,-Latex] (cg)--(70:2.09) node[above] {$L$};
+\draw[very thick,forca,-Latex] (cg)--(160:1.63) node[above left] {$D$};
+\draw[very thick,forca,-Latex] (cg)--(270:2.31) node[below] {$W$};
+\draw[thick,-Latex] (-20:1.25)--(-20:3.25) node[below right] {$\mathbf V$};
+\draw[black!65] (1.8,0) arc[start angle=0,end angle=-20,radius=1.8];
+\node at (2,-.31) {$\gamma_d$};
+\fill (cg) circle (1.9pt);
+\end{tikzpicture}
